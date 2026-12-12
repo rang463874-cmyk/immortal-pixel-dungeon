@@ -115,10 +115,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 12 2026 (0.24.7): inner world phantoms had far too much HP for high-level heroes (over 10000 even at low ranks): lowered.
 - Dec 12 2026 (0.24.8): battle treasures are wielded in the weapon slot (craft aids stay in the artifact slots); the hero's
   ring slash on a killing blow no longer spins, it lies across the blow's direction.
+- Dec 12 2026 (0.24.9): battle treasures' weapon tiers run 2..8 over the nine grades.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.8 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1060 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.9 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1061 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -593,6 +594,8 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   TreasureForge (`pool` tells aids by `Treasure.Aid.aid`); `Treasure.random` returns Item. `Belongings.restoreFromBundle` puts a
   non-artifact found in the artifact/misc slot (an old battle treasure) into the backpack; ScrollOfTransmutation refuses
   treasures. `HeroFx.Slash`: the ring slash is turned `ang + 90` (across the blow) and no longer spins.
+- 0.24.9 (Dec 12 2026): `Treasure.weaponTier(grade)` = 2 + round((grade-1) x 6/8): 2/3/4/4/5/6/7/7/8 (MeleeWeapon's damage
+  formulas past tier 5 just extend; transmutation, the only tier-indexed table, already refuses treasures).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

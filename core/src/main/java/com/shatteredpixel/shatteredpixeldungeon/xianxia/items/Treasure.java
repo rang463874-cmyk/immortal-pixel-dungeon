@@ -125,9 +125,9 @@ public abstract class Treasure extends MeleeWeapon implements Refinable {
 		charge = chargeCap;
 	}
 
-	/** grade 1-2 = a tier 2 weapon, 3-4 = 3, 5-6 = 4, 7-9 = 5 */
+	/** 0.24.9 (owner): weapon tiers 2..8 over the nine grades: 2, 3, 4, 4, 5, 6, 7, 7, 8 */
 	public static int weaponTier(int grade) {
-		return Math.min(5, 1 + (grade + 1) / 2);
+		return Math.max(2, Math.min(8, 2 + Math.round((grade - 1) * 6 / 8f)));
 	}
 
 	public int tier() { return grade; }
