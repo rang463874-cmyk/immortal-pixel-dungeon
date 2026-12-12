@@ -153,18 +153,19 @@ public class MonsterLoot {
 			GameScene.selectItem(new WndBag.ItemSelector() {
 				@Override public String textPrompt() { return Messages.get(ForgeMaterial.class, "prompt"); }
 				@Override public boolean itemSelectable(Item item) {
-					return item instanceof Treasure && item.level() < ((Treasure) item).cap();
+					return item instanceof Refinable && item.level() < ((Refinable) item).cap(); //0.24.8: battle treasures and aids
 				}
 				@Override public void onSelect(Item item) {
-					if (!(item instanceof Treasure)) return;
-					self.temper(hero, (Treasure) item);
+					if (!(item instanceof Refinable)) return;
+					self.temper(hero, item);
 				}
 			});
 		}
 
-		void temper(Hero hero, Treasure t) {
+		void temper(Hero hero, Item t) {
+			Refinable r = (Refinable) t;
 			int before = t.level();
-			for (int i = 0; i < steps() && t.level() < t.cap(); i++) t.temperStep(hero);
+			for (int i = 0; i < steps() && t.level() < r.cap(); i++) r.temperStep(hero);
 			detach(hero.belongings.backpack);
 			GLog.p(Messages.get(ForgeMaterial.class, "tempered", t.name(), t.level() - before));
 			if (hero.sprite != null) {

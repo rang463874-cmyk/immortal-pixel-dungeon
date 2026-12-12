@@ -601,7 +601,7 @@ public class Destiny extends Buff {
 		for (Fate f : fates) {
 			int t = f.v(Stat.TREASURE);
 			if (t > 0) {
-				Treasure tr = Treasure.random(1, 0);
+				com.shatteredpixel.shatteredpixeldungeon.items.Item tr = Treasure.random(1, 0);
 				if (t > 1) tr.level(3);
 				tr.identify().collect();
 			}

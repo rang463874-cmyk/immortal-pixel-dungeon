@@ -76,8 +76,8 @@ public class TreasureForge extends Recipe {
 		ArrayList<Class<?>> out = new ArrayList<>();
 		for (Class<?> c : Treasure.ofTier(tier)) {
 			try {
-				Treasure t = (Treasure) c.newInstance();
-				if (t.aid == kind) out.add(c);
+				Object t = c.newInstance();
+				if ((t instanceof Treasure.Aid ? ((Treasure.Aid) t).aid : BATTLE) == kind) out.add(c); //0.24.8: aids are Treasure.Aid
 			} catch (Exception ignored) { }
 		}
 		return out;
@@ -100,9 +100,9 @@ public class TreasureForge extends Recipe {
 		int kind = kindOf(ingredients);
 		for (Item i : ingredients) i.quantity(i.quantity() - 1);
 		ArrayList<Class<?>> pool = pool(tier, kind);
-		Treasure out;
+		Item out;
 		try {
-			out = (Treasure) Random.element(pool).newInstance();
+			out = (Item) Random.element(pool).newInstance();
 		} catch (Exception e) {
 			out = new Treasure.QinggangSword();
 		}
@@ -132,7 +132,7 @@ public class TreasureForge extends Recipe {
 			ArrayList<Class<?>> pool = pool(this.tier, this.kind);
 			image = com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet.TREASURES;
 			try {
-				if (!pool.isEmpty()) image = ((Treasure) pool.get(0).newInstance()).image();
+				if (!pool.isEmpty()) image = ((Item) pool.get(0).newInstance()).image();
 			} catch (Exception ignored) { }
 		}
 

@@ -113,10 +113,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   more varied than plain dodging (patterns, a final converging wave, tempering and lingering tiles: design Claude's).
 - Dec 12 2026 (0.24.6): the heart demon tribulation (심마겁) and the fire tribulation (화겁) as kinds of tribulation wave (design Claude's).
 - Dec 12 2026 (0.24.7): inner world phantoms had far too much HP for high-level heroes (over 10000 even at low ranks): lowered.
+- Dec 12 2026 (0.24.8): battle treasures are wielded in the weapon slot (craft aids stay in the artifact slots); the hero's
+  ring slash on a killing blow no longer spins, it lies across the blow's direction.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.7 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1059 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.8 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1060 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -583,6 +585,14 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.24.7 (Dec 12 2026): `ArtSpirit.setup` HP = max(10, the hero's average hit x (8 + rank)) for the hit-to-kill arts (the
   old floor of half the hero's HT made high-level phantoms 10000+ HP); `UpperBoss.softThreshold()` (default max(12, HT/12)),
   ArtSpirit softens only past HT/3. Phantoms already in a running trial keep their saved HP.
+- 0.24.8 (Dec 12 2026): `xianxia/items/Treasure` (battle treasures) extends MeleeWeapon now: `grade` 1..9 (`tier()`), weapon tier
+  `weaponTier(grade)` 2/2/3/3/4/4/5/5/5, `STRReq` 10, not upgradable, charges/exp/partialcharge kept under the old bundle keys
+  (`restoreFromBundle` adds the missing `augment`), `Keeper` is a plain Buff attached in `activate`/detached in `doUnequip` and
+  recharges only while wielded; `worn(h)` = the weapon slot. Craft aids are `Treasure.Aid` (Artifact; `wornAids`, `aidPower`,
+  `onCraft`); `wearing(h, Class)` checks both. `xianxia/items/Refinable` (tier/cap/temperStep/usableBy) for ForgeMaterial and
+  TreasureForge (`pool` tells aids by `Treasure.Aid.aid`); `Treasure.random` returns Item. `Belongings.restoreFromBundle` puts a
+  non-artifact found in the artifact/misc slot (an old battle treasure) into the backpack; ScrollOfTransmutation refuses
+  treasures. `HeroFx.Slash`: the ring slash is turned `ang + 90` (across the blow) and no longer spins.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

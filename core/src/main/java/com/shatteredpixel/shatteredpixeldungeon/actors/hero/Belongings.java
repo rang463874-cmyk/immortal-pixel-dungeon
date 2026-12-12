@@ -216,10 +216,15 @@ public class Belongings implements Iterable<Item> {
 		armor = (Armor)bundle.get( ARMOR );
 		if (armor() != null)        armor().activate( owner );
 
-		artifact = (Artifact) bundle.get(ARTIFACT);
+		//Xianxia 0.24.8: battle treasures became weapons; one saved in an artifact slot goes back to the pack
+		com.watabou.utils.Bundlable art = bundle.get(ARTIFACT);
+		if (art instanceof Artifact) artifact = (Artifact) art;
+		else if (art instanceof Item) backpack.items.add((Item) art);
 		if (artifact() != null)     artifact().activate(owner);
 
-		misc = (KindofMisc) bundle.get(MISC);
+		com.watabou.utils.Bundlable mis = bundle.get(MISC);
+		if (mis instanceof KindofMisc) misc = (KindofMisc) mis;
+		else if (mis instanceof Item) backpack.items.add((Item) mis);
 		if (misc() != null)         misc().activate( owner );
 
 		ring = (Ring) bundle.get(RING);

@@ -154,7 +154,8 @@ public class HeroFx {
 			life = left = ring ? 0.4f : 0.28f;
 			base = (ring ? 26f : 24f) / width;
 			origin.set(width / 2f, height / 2f);
-			angle = ring ? Random.Float(360f) : ang + Random.Float(-25f, 25f);
+			//0.24.8: the ring slash no longer spins: it lies across the blow, like a sweep of the blade
+			angle = ring ? ang + 90f : ang + Random.Float(-25f, 25f);
 			double r = Math.toRadians(ang);
 			dx = (float) Math.cos(r) * 6f;
 			dy = (float) Math.sin(r) * 6f;
@@ -176,8 +177,7 @@ public class HeroFx {
 			float p = 1f - left / life;
 			place(p);
 			if (ring) {
-				angle += 540f * Game.elapsed;
-				scale.set(base * (0.8f + 0.3f * p));
+				scale.set(base * (0.85f + 0.2f * p));
 			}
 			alpha(p < 0.5f ? 1f : 1f - (p - 0.5f) / 0.5f);
 		}

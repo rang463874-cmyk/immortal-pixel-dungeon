@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -71,12 +72,16 @@ import java.util.Collections;
 import java.util.HashSet;
 
 /**
- * 0.13: treasures (법보·선보) from the owner's treasure book, worn in the artifact slots. Nine grades by realm
- * (법기 .. 선천지보), six battle treasures and four craft aids (연단/제부/연기/포진) per grade. Battle treasures hold
- * charges that refill over time and are used with USE; aids work while worn. Every use (or craft, for aids) refines
- * the treasure: levels 0..10, +6% power each. Effects are Claude's.
+ * 0.13: treasures (법보·선보) from the owner's treasure book. Nine grades by realm (법기 .. 선천지보), six battle
+ * treasures and four craft aids (연단/제부/연기/포진) per grade. Battle treasures hold charges that refill over time
+ * and are used with USE; aids work while worn. Every use (or craft, for aids) refines the treasure: levels 0..10,
+ * +6% power each. Effects are Claude's.
+ * 0.24.8 (owner): battle treasures are wielded in the weapon slot (this class is a MeleeWeapon now: the hero strikes
+ * with it too, weapon tier from the grade, no strength needed, no upgrade scrolls); the craft aids are {@link Aid}s,
+ * still worn in the artifact/misc slots. Old saves with a battle treasure in a misc slot get it back in the pack
+ * (Belongings.restoreFromBundle).
  */
-public abstract class Treasure extends Artifact {
+public abstract class Treasure extends MeleeWeapon implements Refinable {
 
 	public static final String AC_USE = "USE";
 
@@ -90,20 +95,29 @@ public abstract class Treasure extends Artifact {
 	/** strength against the floors the grade turns up on (damage already scales with depth) */
 	private static final float[] TIER_MULT = {0, 1f, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f, 1.6f, 1.8f, 2f};
 
-	protected int tier = 1, icon = 0, recharge = 60, aid = 0;
+	/** the treasure's grade 1..9 (MeleeWeapon's own `tier` is the weapon tier, from the grade) */
+	protected int grade = 1, icon = 0, recharge = 60;
 	protected Target target = Target.SELF;
 
+	public int charge = 0, chargeCap = 0;
+	protected float partialCharge = 0;
+	protected int exp = 0;
+	protected int levelCap = 10;
+
+	private Buff keeper;
+
 	{
-		levelCap = 10;
 		defaultAction = AC_USE;
 		unique = false;
 		levelKnown = true;
 		cursedKnown = true;
+		tier = 2;
 	}
 
 	/** set by every treasure's initializer */
 	protected void spec(int tier, int icon, Target target, int charges, int recharge) {
-		this.tier = tier;
+		this.grade = tier;
+		this.tier = weaponTier(tier);
 		this.icon = icon;
 		this.target = target;
 		this.recharge = recharge;
@@ -111,12 +125,12 @@ public abstract class Treasure extends Artifact {
 		charge = chargeCap;
 	}
 
-	protected void aid(int tier, int icon, int kind) {
-		spec(tier, icon, Target.PASSIVE, 0, 0);
-		aid = kind;
+	/** grade 1-2 = a tier 2 weapon, 3-4 = 3, 5-6 = 4, 7-9 = 5 */
+	public static int weaponTier(int grade) {
+		return Math.min(5, 1 + (grade + 1) / 2);
 	}
 
-	public int tier() { return tier; }
+	public int tier() { return grade; }
 
 	@Override
 	public int image() {
@@ -128,19 +142,46 @@ public abstract class Treasure extends Artifact {
 	}
 
 	public boolean usableBy(Hero h) {
-		return h.lvl >= realmLevel(tier);
+		return h.lvl >= realmLevel(grade);
 	}
 
 	@Override
 	public boolean isIdentified() { return true; }
 
 	@Override
+	public boolean isUpgradable() { return false; }
+
+	/** spiritual weapons: no strength needed */
+	@Override
+	public int STRReq(int lvl) { return 10; }
+
+	static boolean gate(Hero hero, int grade) {
+		if (hero.lvl >= realmLevel(grade)) return true;
+		GLog.w(Messages.get(Treasure.class, "too_weak", com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.fullName(realmLevel(grade))));
+		return false;
+	}
+
+	@Override
 	public boolean doEquip(Hero hero) {
-		if (!usableBy(hero)) {
-			GLog.w(Messages.get(Treasure.class, "too_weak", com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.fullName(realmLevel(tier))));
-			return false;
+		return gate(hero, grade) && super.doEquip(hero);
+	}
+
+	@Override
+	public void activate(Char ch) {
+		super.activate(ch);
+		if (keeper != null && keeper.target != null) keeper.detach();
+		keeper = new Keeper();
+		keeper.attachTo(ch);
+	}
+
+	@Override
+	public boolean doUnequip(Hero hero, boolean collect, boolean single) {
+		if (super.doUnequip(hero, collect, single)) {
+			if (keeper != null && keeper.target != null) keeper.detach();
+			keeper = null;
+			return true;
 		}
-		return super.doEquip(hero);
+		return false;
 	}
 
 	@Override
@@ -170,7 +211,7 @@ public abstract class Treasure extends Artifact {
 			return;
 		}
 		if (!usableBy(hero)) {
-			GLog.w(Messages.get(Treasure.class, "too_weak", com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.fullName(realmLevel(tier))));
+			GLog.w(Messages.get(Treasure.class, "too_weak", com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.fullName(realmLevel(grade))));
 			return;
 		}
 		if (charge <= 0) {
@@ -230,39 +271,41 @@ public abstract class Treasure extends Artifact {
 	public int cap() { return levelCap; }
 
 	/** a treasure material (MonsterLoot.ForgeMaterial): one whole refinement step */
-	void temperStep(Hero h) {
+	public void temperStep(Hero h) {
 		if (level() >= levelCap) return;
 		exp = Math.max(exp, 2 + level());
 		gainExp(h);
 	}
 
-	/** refinement: 3 + level uses (crafts for an aid) per level */
+	/** refinement: 3 + level uses per level */
 	protected void gainExp(Hero h) {
 		if (level() >= levelCap) return;
 		exp++;
 		if (exp >= 3 + level()) {
 			exp = 0;
-			upgrade();
+			super.upgrade();
 			GLog.p(Messages.get(Treasure.class, "refined", name(), level()));
 		}
 	}
 
-	/** tier x refinement x the forging aid */
+	/** grade x refinement x the forging aid */
 	public float power(Hero h) {
-		return TIER_MULT[tier] * (1f + 0.06f * level()) * (1f + 0.08f * aidPower(h, FORGE));
+		return TIER_MULT[grade] * (1f + 0.06f * level()) * (1f + 0.08f * aidPower(h, FORGE));
+	}
+
+	static String gradeLines(Item it, int grade, int chargeCap, int recharge, int levelCap) {
+		StringBuilder s = new StringBuilder(Messages.get(it, "desc"));
+		s.append("\n\n").append(Messages.get(it, "effect"));
+		s.append("\n\n").append(Messages.get(Treasure.class, "grade_" + grade));
+		s.append(" ").append(Messages.get(Treasure.class, "needs", com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.fullName(realmLevel(grade))));
+		if (chargeCap > 0) s.append("\n").append(Messages.get(Treasure.class, "charges", chargeCap, recharge));
+		s.append("\n").append(Messages.get(Treasure.class, "refine", it.level(), levelCap));
+		return s.toString();
 	}
 
 	@Override
 	public String desc() {
-		Hero h = Dungeon.hero;
-		StringBuilder s = new StringBuilder(Messages.get(this, "desc"));
-		s.append("\n\n").append(Messages.get(this, "effect"));
-		s.append("\n\n").append(Messages.get(Treasure.class, "grade_" + tier));
-		s.append(" ").append(Messages.get(Treasure.class, "needs", com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.fullName(realmLevel(tier))));
-		if (chargeCap > 0) s.append("\n").append(Messages.get(Treasure.class, "charges", chargeCap, recharge));
-		s.append("\n").append(Messages.get(Treasure.class, "refine", level(), levelCap));
-		if (aid > 0 && h != null) s.append("\n").append(Messages.get(Treasure.class, "aid_" + aid, Math.round(aidValue() * 10) / 10f));
-		return s.toString();
+		return gradeLines(this, grade, chargeCap, recharge, levelCap) + "\n" + Messages.get(Treasure.class, "wielded");
 	}
 
 	@Override
@@ -273,7 +316,7 @@ public abstract class Treasure extends Artifact {
 
 	@Override
 	public int value() {
-		return 60 * tier * tier + 20 * level();
+		return 60 * grade * grade + 20 * level();
 	}
 
 	@Override
@@ -281,36 +324,152 @@ public abstract class Treasure extends Artifact {
 		return this;
 	}
 
+	private static final String EXP = "exp", CHARGE = "charge", PARTIAL = "partialcharge";
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put(EXP, exp);
+		bundle.put(CHARGE, charge);
+		bundle.put(PARTIAL, partialCharge);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		//0.24.8: battle treasures saved as artifacts have no weapon fields
+		if (!bundle.contains("augment")) bundle.put("augment", Augment.NONE);
+		super.restoreFromBundle(bundle);
+		exp = bundle.getInt(EXP);
+		charge = chargeCap > 0 ? Math.min(chargeCap, bundle.getInt(CHARGE)) : bundle.getInt(CHARGE);
+		partialCharge = bundle.getFloat(PARTIAL);
+	}
+
+	// ---- craft aids: still artifacts ----
+
+	public static abstract class Aid extends Artifact implements Refinable {
+
+		protected int grade = 1, icon = 0, aid = 0;
+
+		{
+			levelCap = 10;
+			unique = false;
+			levelKnown = true;
+			cursedKnown = true;
+			defaultAction = AC_EQUIP;
+		}
+
+		protected void aid(int tier, int icon, int kind) {
+			this.grade = tier;
+			this.icon = icon;
+			this.aid = kind;
+		}
+
+		public int tier() { return grade; }
+
+		@Override
+		public int image() {
+			return ItemSpriteSheet.TREASURES + icon;
+		}
+
+		public boolean usableBy(Hero h) {
+			return h.lvl >= realmLevel(grade);
+		}
+
+		@Override
+		public boolean isIdentified() { return true; }
+
+		@Override
+		public boolean doEquip(Hero hero) {
+			return gate(hero, grade) && super.doEquip(hero);
+		}
+
+		@Override
+		public String defaultAction() { return AC_EQUIP; }
+
+		/** Artifact.activate needs a buff; aids work through wornAids */
+		@Override
+		protected ArtifactBuff passiveBuff() { return new ArtifactBuff(); }
+
+		public int cap() { return levelCap; }
+
+		public void temperStep(Hero h) {
+			if (level() >= levelCap) return;
+			exp = Math.max(exp, 2 + level());
+			gainExp(h);
+		}
+
+		/** refinement: 3 + level crafts per level */
+		protected void gainExp(Hero h) {
+			if (level() >= levelCap) return;
+			exp++;
+			if (exp >= 3 + level()) {
+				exp = 0;
+				upgrade();
+				GLog.p(Messages.get(Treasure.class, "refined", name(), level()));
+			}
+		}
+
+		/** an aid's strength: its grade, +5% per refinement level */
+		float aidValue() {
+			return grade * (1f + 0.05f * level());
+		}
+
+		@Override
+		public String desc() {
+			String s = gradeLines(this, grade, 0, 0, levelCap);
+			if (Dungeon.hero != null) s += "\n" + Messages.get(Treasure.class, "aid_" + aid, Math.round(aidValue() * 10) / 10f);
+			return s;
+		}
+
+		@Override
+		public String status() { return null; }
+
+		@Override
+		public int value() {
+			return 60 * grade * grade + 20 * level();
+		}
+
+		@Override
+		public Item random() {
+			return this;
+		}
+	}
+
 	// ---- worn treasures and aids ----
 
+	/** the wielded battle treasure (weapon slot) */
 	public static ArrayList<Treasure> worn(Hero h) {
 		ArrayList<Treasure> list = new ArrayList<>();
 		if (h == null || h.belongings == null) return list;
-		if (h.belongings.artifact() instanceof Treasure) list.add((Treasure) h.belongings.artifact());
-		if (h.belongings.misc() instanceof Treasure) list.add((Treasure) h.belongings.misc());
+		if (h.belongings.weapon() instanceof Treasure) list.add((Treasure) h.belongings.weapon());
 		return list;
 	}
 
-	public static <T extends Treasure> T wearing(Hero h, Class<T> c) {
-		for (Treasure t : worn(h)) if (c.isInstance(t) && t.usableBy(h)) return c.cast(t);
-		return null;
+	/** the craft aids worn in the artifact/misc slots */
+	public static ArrayList<Aid> wornAids(Hero h) {
+		ArrayList<Aid> list = new ArrayList<>();
+		if (h == null || h.belongings == null) return list;
+		if (h.belongings.artifact() instanceof Aid) list.add((Aid) h.belongings.artifact());
+		if (h.belongings.misc() instanceof Aid) list.add((Aid) h.belongings.misc());
+		return list;
 	}
 
-	/** an aid's strength: its grade, +5% per refinement level */
-	float aidValue() {
-		return tier * (1f + 0.05f * level());
+	public static <T> T wearing(Hero h, Class<T> c) {
+		for (Treasure t : worn(h)) if (c.isInstance(t) && t.usableBy(h)) return c.cast(t);
+		for (Aid t : wornAids(h)) if (c.isInstance(t) && t.usableBy(h)) return c.cast(t);
+		return null;
 	}
 
 	/** the strongest worn aid of a kind, 0 if none */
 	public static float aidPower(Hero h, int kind) {
 		float best = 0;
-		for (Treasure t : worn(h)) if (t.aid == kind && t.usableBy(h)) best = Math.max(best, t.aidValue());
+		for (Aid t : wornAids(h)) if (t.aid == kind && t.usableBy(h)) best = Math.max(best, t.aidValue());
 		return best;
 	}
 
 	/** a craft of that kind refines the worn aid */
 	public static void onCraft(Hero h, int kind) {
-		for (Treasure t : worn(h)) if (t.aid == kind && t.usableBy(h)) t.gainExp(h);
+		for (Aid t : wornAids(h)) if (t.aid == kind && t.usableBy(h)) t.gainExp(h);
 	}
 
 	public static float alchemyMult(Hero h) { return 1f + 0.08f * aidPower(h, ALCHEMY); }
@@ -368,21 +527,18 @@ public abstract class Treasure extends Artifact {
 
 	// ---- the passive buff: recharge and immunities ----
 
-	@Override
-	protected ArtifactBuff passiveBuff() {
-		return new Keeper();
-	}
 
 	protected void immunities(HashSet<Class> immune, HashSet<Class> resist) { }
 
-	public class Keeper extends ArtifactBuff {
+	public class Keeper extends Buff {
 		{
 			Treasure.this.immunities(immunities, resistances);
 		}
 
 		@Override
 		public boolean act() {
-			if (chargeCap > 0 && charge < chargeCap && recharge > 0 && target instanceof Hero && usableBy((Hero) target)) {
+			if (chargeCap > 0 && charge < chargeCap && recharge > 0 && target instanceof Hero && usableBy((Hero) target)
+					&& isEquipped((Hero) target)) {
 				partialCharge += (1f + 0.05f * level()) / recharge;
 				while (partialCharge >= 1f && charge < chargeCap) {
 					partialCharge -= 1f;
@@ -601,11 +757,11 @@ public abstract class Treasure extends Artifact {
 		return Math.max(1, Math.min(5, (depth - 1) / 5 + 1));
 	}
 
-	public static Treasure random(int depth, int bonus) {
+	public static Item random(int depth, int bonus) {
 		int top = Math.min(9, maxTier(depth) + bonus);
 		int t = Random.Int(3) == 0 ? Math.max(1, top - 1) : top;
 		try {
-			return (Treasure) Random.element(BY_TIER[t]).newInstance();
+			return (Item) Random.element(BY_TIER[t]).newInstance();
 		} catch (Exception e) {
 			return new QinggangSword();
 		}
@@ -666,10 +822,10 @@ public abstract class Treasure extends Artifact {
 		{ spec(1, 5, Target.PASSIVE, 0, 0); }
 	}
 
-	public static class CopperCauldron extends Treasure { { aid(1, 6, ALCHEMY); } }
-	public static class WolfBrush extends Treasure { { aid(1, 7, TALISMAN); } }
-	public static class FireFan extends Treasure { { aid(1, 8, FORGE); } }
-	public static class SpiritCompass extends Treasure { { aid(1, 9, FORMATION); } }
+	public static class CopperCauldron extends Aid { { aid(1, 6, ALCHEMY); } }
+	public static class WolfBrush extends Aid { { aid(1, 7, TALISMAN); } }
+	public static class FireFan extends Aid { { aid(1, 8, FORGE); } }
+	public static class SpiritCompass extends Aid { { aid(1, 9, FORMATION); } }
 
 	// =================== 2. 축기기: 극품 법기 ===================
 
@@ -748,10 +904,10 @@ public abstract class Treasure extends Artifact {
 		}
 	}
 
-	public static class JadeFurnace extends Treasure { { aid(2, 16, ALCHEMY); } }
-	public static class JadeInkstone extends Treasure { { aid(2, 17, TALISMAN); } }
-	public static class DarkIronHammer extends Treasure { { aid(2, 18, FORGE); } }
-	public static class FiveElementDisk extends Treasure { { aid(2, 19, FORMATION); } }
+	public static class JadeFurnace extends Aid { { aid(2, 16, ALCHEMY); } }
+	public static class JadeInkstone extends Aid { { aid(2, 17, TALISMAN); } }
+	public static class DarkIronHammer extends Aid { { aid(2, 18, FORGE); } }
+	public static class FiveElementDisk extends Aid { { aid(2, 19, FORMATION); } }
 
 	// =================== 3. 결단기: 영기 ===================
 
@@ -840,10 +996,10 @@ public abstract class Treasure extends Artifact {
 		GameScene.updateFog();
 	}
 
-	public static class GoldenCrowCauldron extends Treasure { { aid(3, 26, ALCHEMY); } }
-	public static class CloudBrush extends Treasure { { aid(3, 27, TALISMAN); } }
-	public static class DragonFurnace extends Treasure { { aid(3, 28, FORGE); } }
-	public static class HeavenBaguaDisk extends Treasure { { aid(3, 29, FORMATION); } }
+	public static class GoldenCrowCauldron extends Aid { { aid(3, 26, ALCHEMY); } }
+	public static class CloudBrush extends Aid { { aid(3, 27, TALISMAN); } }
+	public static class DragonFurnace extends Aid { { aid(3, 28, FORGE); } }
+	public static class HeavenBaguaDisk extends Aid { { aid(3, 29, FORMATION); } }
 
 	// =================== 4. 원영기: 법보 ===================
 
@@ -915,10 +1071,10 @@ public abstract class Treasure extends Artifact {
 		}
 	}
 
-	public static class PurpleBaguaFurnace extends Treasure { { aid(4, 36, ALCHEMY); } }
-	public static class VoidBrush extends Treasure { { aid(4, 37, TALISMAN); } }
-	public static class BeastFireCauldron extends Treasure { { aid(4, 38, FORGE); } }
-	public static class StarFlags extends Treasure { { aid(4, 39, FORMATION); } }
+	public static class PurpleBaguaFurnace extends Aid { { aid(4, 36, ALCHEMY); } }
+	public static class VoidBrush extends Aid { { aid(4, 37, TALISMAN); } }
+	public static class BeastFireCauldron extends Aid { { aid(4, 38, FORGE); } }
+	public static class StarFlags extends Aid { { aid(4, 39, FORMATION); } }
 
 	// =================== 5. 화신기 ~ 연허기: 통천영보 ===================
 
@@ -996,10 +1152,10 @@ public abstract class Treasure extends Artifact {
 		}
 	}
 
-	public static class CreationCauldron extends Treasure { { aid(5, 46, ALCHEMY); } }
-	public static class DaoBrush extends Treasure { { aid(5, 47, TALISMAN); } }
-	public static class FiveElementFurnace extends Treasure { { aid(5, 48, FORGE); } }
-	public static class SpaceDisk extends Treasure { { aid(5, 49, FORMATION); } }
+	public static class CreationCauldron extends Aid { { aid(5, 46, ALCHEMY); } }
+	public static class DaoBrush extends Aid { { aid(5, 47, TALISMAN); } }
+	public static class FiveElementFurnace extends Aid { { aid(5, 48, FORGE); } }
+	public static class SpaceDisk extends Aid { { aid(5, 49, FORMATION); } }
 
 	// =================== 6. 합체기 ~ 대승기: 후천영보 (상계) ===================
 
@@ -1087,10 +1243,10 @@ public abstract class Treasure extends Artifact {
 		}
 	}
 
-	public static class SoulReturnFurnace extends Treasure { { aid(6, 56, ALCHEMY); } }
-	public static class JudgeBrush extends Treasure { { aid(6, 57, TALISMAN); } }
-	public static class WorldFurnace extends Treasure { { aid(6, 58, FORGE); } }
-	public static class RiverVeinMap extends Treasure { { aid(6, 59, FORMATION); } }
+	public static class SoulReturnFurnace extends Aid { { aid(6, 56, ALCHEMY); } }
+	public static class JudgeBrush extends Aid { { aid(6, 57, TALISMAN); } }
+	public static class WorldFurnace extends Aid { { aid(6, 58, FORGE); } }
+	public static class RiverVeinMap extends Aid { { aid(6, 59, FORMATION); } }
 
 	// =================== 7. 진선 ~ 금선: 후천선보 ===================
 
@@ -1164,10 +1320,10 @@ public abstract class Treasure extends Artifact {
 		}
 	}
 
-	public static class TaishangFurnace extends Treasure { { aid(7, 66, ALCHEMY); } }
-	public static class HeavenBookBrush extends Treasure { { aid(7, 67, TALISMAN); } }
-	public static class DivineAnvil extends Treasure { { aid(7, 68, FORGE); } }
-	public static class StarDisk extends Treasure { { aid(7, 69, FORMATION); } }
+	public static class TaishangFurnace extends Aid { { aid(7, 66, ALCHEMY); } }
+	public static class HeavenBookBrush extends Aid { { aid(7, 67, TALISMAN); } }
+	public static class DivineAnvil extends Aid { { aid(7, 68, FORGE); } }
+	public static class StarDisk extends Aid { { aid(7, 69, FORMATION); } }
 
 	// =================== 8. 태을선: 선천선보 ===================
 
@@ -1245,10 +1401,10 @@ public abstract class Treasure extends Artifact {
 		}
 	}
 
-	public static class QiankunCauldron extends Treasure { { aid(8, 76, ALCHEMY); } }
-	public static class CangjieBrush extends Treasure { { aid(8, 77, TALISMAN); } }
-	public static class PrimalFurnace extends Treasure { { aid(8, 78, FORGE); } }
-	public static class HeavenGoBoard extends Treasure { { aid(8, 79, FORMATION); } }
+	public static class QiankunCauldron extends Aid { { aid(8, 76, ALCHEMY); } }
+	public static class CangjieBrush extends Aid { { aid(8, 77, TALISMAN); } }
+	public static class PrimalFurnace extends Aid { { aid(8, 78, FORGE); } }
+	public static class HeavenGoBoard extends Aid { { aid(8, 79, FORMATION); } }
 
 	// =================== 9. 대라선: 선천지보 ===================
 
@@ -1312,8 +1468,8 @@ public abstract class Treasure extends Artifact {
 		}
 	}
 
-	public static class WujiCauldron extends Treasure { { aid(9, 86, ALCHEMY); } }
-	public static class EdictSlip extends Treasure { { aid(9, 87, TALISMAN); } }
-	public static class GenesisHammer extends Treasure { { aid(9, 88, FORGE); } }
-	public static class ChaosDisk extends Treasure { { aid(9, 89, FORMATION); } }
+	public static class WujiCauldron extends Aid { { aid(9, 86, ALCHEMY); } }
+	public static class EdictSlip extends Aid { { aid(9, 87, TALISMAN); } }
+	public static class GenesisHammer extends Aid { { aid(9, 88, FORGE); } }
+	public static class ChaosDisk extends Aid { { aid(9, 89, FORMATION); } }
 }

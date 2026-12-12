@@ -69,6 +69,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 
 	@Override
 	protected boolean usableOnItem(Item item) {
+		if (item instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure) return false; //Xianxia 0.24.8: battle treasures are weapons now
 		//all melee weapons, except pickaxe when in a mining level
 		if (item instanceof MeleeWeapon){
 			return !(item instanceof Pickaxe && Dungeon.level instanceof MiningLevel);
