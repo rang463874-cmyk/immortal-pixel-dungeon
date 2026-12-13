@@ -116,10 +116,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 12 2026 (0.24.8): battle treasures are wielded in the weapon slot (craft aids stay in the artifact slots); the hero's
   ring slash on a killing blow no longer spins, it lies across the blow's direction.
 - Dec 12 2026 (0.24.9): battle treasures' weapon tiers run 2..8 over the nine grades.
+- Dec 13 2026 (0.25.0): the upper realm gets its own tileset from the owner's tile pictures, one tile per picture (prompts in
+  `tools/xianxiaart/tile_art/PROMPTS.md`, concept Claude's: white jade palace above a sea of clouds); floors first.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.9 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1061 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.25.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1062 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -596,6 +598,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   treasures. `HeroFx.Slash`: the ring slash is turned `ang + 90` (across the blow) and no longer spins.
 - 0.24.9 (Dec 12 2026): `Treasure.weaponTier(grade)` = 2 + round((grade-1) x 6/8): 2/3/4/4/5/6/7/7/8 (MeleeWeapon's damage
   formulas past tier 5 just extend; transmutation, the only tier-indexed table, already refuses treasures).
+- 0.25.0 (Dec 13 2026): `tools/xianxiaart/make_upper_tiles.py`: the owner's 1024px tile pictures `tile_art/src/<name>.png` (sparkle
+  painted out) -> 16x16 by a per-block accent pick (keeps the gold seams/cracks) mixed with a box average (`ACCENT`, embers 0.85,
+  else 0.5) -> pasted over a copy of tiles_city.png -> `environment/tiles_upper.png` (`Assets.Environment.TILES_UPPER`,
+  `UpperRealmLevel.tilesTex`). Done: floor_a/b/c (FLOOR, ALT_1, ALT_2, DECO), floor_sp, embers, grass, high_grass (flat/raised
+  + overhang = its top green rows; furrowed = `withered` high grass). Walls, doors, stairs, water/chasm edges, objects are
+  still the city's until their pictures arrive (32 prompts in PROMPTS.md).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

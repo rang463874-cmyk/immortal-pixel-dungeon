@@ -43,6 +43,8 @@ public class Assets {
 		public static final String TILES_PRISON = "environment/tiles_prison.png";
 		public static final String TILES_CAVES  = "environment/tiles_caves.png";
 		public static final String TILES_CITY   = "environment/tiles_city.png";
+		//Xianxia 0.25.0: the upper realm's own tiles (tools/xianxiaart/make_upper_tiles.py)
+		public static final String TILES_UPPER  = "environment/tiles_upper.png";
 		public static final String TILES_HALLS  = "environment/tiles_halls.png";
 
 		public static final String TILES_CAVES_CRYSTAL  = "environment/tiles_caves_crystal.png";

@@ -41,6 +41,12 @@ public class UpperRealmLevel extends CityLevel {
 		UpperMobs.decorate(this, Dungeon.depth);
 	}
 
+	/** 0.25.0: the owner's white jade floors (tools/xianxiaart/make_upper_tiles.py); the rest is still the city's */
+	@Override
+	public String tilesTex() {
+		return com.shatteredpixel.shatteredpixeldungeon.Assets.Environment.TILES_UPPER;
+	}
+
 	@Override
 	protected int standardRooms(boolean forceMax) {
 		return super.standardRooms(forceMax) + 1;
