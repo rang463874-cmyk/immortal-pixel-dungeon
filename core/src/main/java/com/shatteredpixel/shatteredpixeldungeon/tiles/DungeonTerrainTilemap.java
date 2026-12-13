@@ -41,6 +41,10 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 
 	@Override
 	protected int getTileVisual(int pos, int tile, boolean flat) {
+		//Xianxia 0.25.2: the upper realm's exit shows its seal while the floor's boss lives
+		if (tile == Terrain.EXIT && com.shatteredpixel.shatteredpixeldungeon.xianxia.UpperRealmLevel.sealedExit()) {
+			return com.shatteredpixel.shatteredpixeldungeon.xianxia.UpperRealmLevel.SEALED_EXIT;
+		}
 		int visual = DungeonTileSheet.directVisuals.get(tile, -1);
 		if (visual != -1) {
 			if (visual == DungeonTileSheet.FLOOR_DECO && Dungeon.level instanceof MiningLevel) {

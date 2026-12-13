@@ -37,19 +37,21 @@ def unsparkle(a):
     return a
 
 
-def shrink(path, n=16, accent=0.5, crop=None):
-    """accent share 1 = only the accent pick (sharp, strong seams), 0 = a plain box average (soft)"""
+def shrink(path, n=16, accent=0.5, crop=None, rows=None):
+    """accent share 1 = only the accent pick (sharp, strong seams), 0 = a plain box average (soft);
+    rows: the output height when it isn't square (the crop box keeps square output pixels)"""
     a = np.array(Image.open(path).convert('RGB'))
     a = unsparkle(a)
+    nh = rows or n
     if crop:
-        a = np.array(Image.fromarray(a).crop(crop).resize((1024, 1024), Image.NEAREST))
-    soft = np.array(Image.fromarray(a).resize((n, n), Image.BOX)).astype(float)
+        a = np.array(Image.fromarray(a).crop(crop).resize((1024, 1024 * nh // n), Image.NEAREST))
+    soft = np.array(Image.fromarray(a).resize((n, nh), Image.BOX)).astype(float)
     h, w, _ = a.shape
     base = np.median(a.reshape(-1, 3), axis=0)
-    out = np.zeros((n, n, 3), np.uint8)
-    for y in range(n):
+    out = np.zeros((nh, n, 3), np.uint8)
+    for y in range(nh):
         for x in range(n):
-            blk = a[y * h // n:(y + 1) * h // n, x * w // n:(x + 1) * w // n].reshape(-1, 3).astype(float)
+            blk = a[y * h // nh:(y + 1) * h // nh, x * w // n:(x + 1) * w // n].reshape(-1, 3).astype(float)
             # ignore the outer quarter so neighbouring features don't bleed in
             d = np.sqrt(((blk - base) ** 2).sum(axis=1))
             acc = d > ACCENT_DIST
@@ -87,6 +89,11 @@ def overhang(t, rows=4):
 
 
 FACE_SHADE = 0.88
+# 0.25.2: the door pictures' frame (x 170..850 of 1024) fills the tile; DOOR_TOP rows above the door tile go into the
+# cell above it
+DOOR_TOP = 3
+STAIRS_CONTRAST = 1.8
+DOOR_BOX = (170, 1020 - 680 * (16 + DOOR_TOP) // 16, 850, 1020)
 GOLD = np.array([241, 211, 120])
 JADE_DARK = np.array([196, 216, 206])
 JADE_LIGHT = np.array([238, 246, 240])
@@ -113,6 +120,58 @@ def rim(tile):
                 f = (lum[y, x] - lo) / max(1, hi - lo)
                 out[y, x, :3] = JADE_DARK + (JADE_LIGHT - JADE_DARK) * f
     return Image.fromarray(out.clip(0, 255).astype(np.uint8))
+
+
+LACQUER_DARK = np.array([110, 26, 28])
+LACQUER_LIGHT = np.array([214, 72, 62])
+
+
+def recolour(tile, floor=None):
+    """0.25.2: a city door-side tile in the palace's colours: stone -> white jade (gold where it meets the black wall
+    mass), the dark wooden door -> red lacquer, black and the crystal's teal kept; with floor, the city's blue-grey
+    floor pixels are replaced by that floor tile"""
+    a = np.array(tile).astype(int)
+    fl = np.array(floor).astype(int) if floor is not None else None
+    rgb, al = a[..., :3], a[..., 3]
+    lum = rgb.mean(axis=2)
+    black = (al > 0) & (lum < 25)
+    out = a.copy()
+    for y in range(16):
+        for x in range(16):
+            if al[y, x] == 0 or black[y, x]:
+                continue
+            r, g, b = rgb[y, x]
+            if g > r + 30 and b > r + 30 and lum[y, x] > 60:
+                continue                                                  # crystal
+            if fl is not None and b > r + 6 and lum[y, x] < 110:
+                out[y, x] = fl[y, x]                                      # city floor
+                continue
+            if lum[y, x] < 85:
+                f = min(1, max(0, (lum[y, x] - 25) / 60))
+                out[y, x, :3] = LACQUER_DARK + (LACQUER_LIGHT - LACQUER_DARK) * f
+            elif black[max(0, y - 1):y + 2, max(0, x - 1):x + 2].any():
+                out[y, x, :3] = GOLD
+            else:
+                f = min(1, max(0, (lum[y, x] - 85) / 120))
+                out[y, x, :3] = JADE_DARK + (JADE_LIGHT - JADE_DARK) * f
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8))
+
+
+def contrast(t, k):
+    """the stairs are white on white: their gold step edges and shadows stretched away from the mean"""
+    a = np.array(t).astype(float)
+    m = a[..., :3].reshape(-1, 3).mean(axis=0)
+    a[..., :3] = m + (a[..., :3] - m) * k
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+def door(name, top=DOOR_TOP):
+    """a doorway picture: the frame's width fills the tile; the top rows rise into the cell above (the door overhang)"""
+    t = shrink(os.path.join(SRC, name + '.png'), accent=0.5, crop=DOOR_BOX, rows=16 + top)
+    body = t.crop((0, top, 16, 16 + top))
+    over = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    over.paste(t.crop((0, 0, 16, top)), (0, 16 - top))
+    return body, over
 
 
 def edged(t, right, left):
@@ -192,6 +251,32 @@ def main():
         # WALLS_INTERNAL (48) and WALL_OVERHANG/_DECO/_WOODEN (12): the wall tops
         for idx in list(range(9 * 16, 12 * 16)) + list(range(12 * 16, 12 * 16 + 12)):
             put(sheet, rim(get(sheet, idx)), idx)
+    # 0.25.2: doors, barricade, stairs
+    if os.path.exists(os.path.join(SRC, 'door_closed.png')):
+        closed, closed_o = door('door_closed')
+        put(sheet, closed, 7 * 16 + 0); put(sheet, closed, 3 * 16 + 8)          # RAISED_DOOR, FLAT_DOOR
+        put(sheet, closed_o, 14 * 16 + 0)                                       # DOOR_OVERHANG
+        for name, raised, flat, over in (('door_open', 1, 9, 1), ('door_locked', 2, 10, None),
+                                         ('door_crystal', 3, 11, 2)):
+            if os.path.exists(os.path.join(SRC, name + '.png')):
+                b, o = door(name)
+                put(sheet, b, 7 * 16 + raised); put(sheet, b, 3 * 16 + flat)
+                if over is not None:
+                    put(sheet, o, 14 * 16 + over)
+        floor = t.get('floor_a')
+        put(sheet, recolour(get(sheet, 7 * 16 + 4), floor), 7 * 16 + 4)      # RAISED_DOOR_SIDEWAYS
+        for idx in list(range(13 * 16, 14 * 16)) + [14 * 16 + 3, 14 * 16 + 4, 14 * 16 + 5]:
+            put(sheet, recolour(get(sheet, idx)), idx)                          # sideways door overhangs / DOOR_SIDEWAYS*
+    if os.path.exists(os.path.join(SRC, 'barricade.png')):
+        b, o = door('barricade')
+        put(sheet, b, 7 * 16 + 9); put(sheet, b, 4 * 16 + 1)                    # RAISED_BARRICADE, FLAT_BARRICADE
+        put(sheet, o, 14 * 16 + 9)                                              # BARRICADE_OVERHANG
+    for name, idxs in (('stairs_up', (16, 22)), ('stairs_down', (17,)), ('stairs_down_sealed', (23,))):
+        p = os.path.join(SRC, name + '.png')
+        if os.path.exists(p):
+            st = contrast(shrink(p, accent=0.85), STAIRS_CONTRAST)
+            for i in idxs:
+                put(sheet, st, i)                                               # ENTRANCE(_SP), EXIT, sealed exit (23)
     sheet.save(OUT)
     print('wrote', OUT)
 

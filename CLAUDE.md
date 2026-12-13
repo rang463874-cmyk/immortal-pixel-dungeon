@@ -119,10 +119,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 13 2026 (0.25.0): the upper realm gets its own tileset from the owner's tile pictures, one tile per picture (prompts in
   `tools/xianxiaart/tile_art/PROMPTS.md`, concept Claude's: white jade palace above a sea of clouds); floors first.
 - Dec 13 2026 (0.25.1): the owner's six wall pictures (wall face, two decorated faces, wall top, two bookshelves) for the upper tileset.
+- Dec 13 2026 (0.25.2): the owner's door/stairs pictures (closed, open, locked, crystal doors, bamboo barricade, stairs up, down,
+  sealed down) for the upper tileset; the sealed stairs show while the floor's boss lives (Claude's use of that picture).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.25.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1063 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.25.2 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1064 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -610,6 +612,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   variants by `edged` (x`FACE_SHADE` 0.88, shadow foot row, darker end column), and the flat wall row; `wall_top` only switches
   on `rim`: the city's WALLS_INTERNAL (48) and WALL_OVERHANG/_DECO/_WOODEN (12) recoloured (pixels touching the black = gold
   line, the rest white jade keeping the stone's shading). Doors, stairs, water/chasm edges, objects still the city's.
+- 0.25.2 (Dec 13 2026): `make_upper_tiles.py` `door(name)`: the picture's frame (`DOOR_BOX`) fills the tile width, `DOOR_TOP` 3 rows
+  above it become the overhang tile (DOOR_OVERHANG/_OPEN/_CRYSTAL, BARRICADE_OVERHANG); RAISED_DOOR/_OPEN/_LOCKED/_CRYSTAL,
+  FLAT_DOOR*, RAISED/FLAT_BARRICADE; sideways-door pieces (RAISED_DOOR_SIDEWAYS, row 13, DOOR_SIDEWAYS*) are the city's
+  recoloured by `recolour` (stone -> jade/gold, dark wood -> red lacquer, teal kept, city floor -> floor_a). Stairs (`contrast`
+  x`STAIRS_CONTRAST` 1.8): ENTRANCE/ENTRANCE_SP, EXIT, and ground slot 23 = `UpperRealmLevel.SEALED_EXIT`, which
+  `DungeonTerrainTilemap.getTileVisual` (//Xianxia) shows for EXIT while `UpperRealmLevel.sealedExit()` (an UpperBoss alive on an
+  upper floor); `UpperBoss.die` updates the exit cell. Water/chasm and objects still the city's.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

@@ -47,6 +47,13 @@ public class UpperRealmLevel extends CityLevel {
 		return com.shatteredpixel.shatteredpixeldungeon.Assets.Environment.TILES_UPPER;
 	}
 
+	/** 0.25.2: tiles_upper.png ground slot 23 (unused by vanilla): the exit stairs under a gold seal formation */
+	public static final int SEALED_EXIT = 23;
+
+	public static boolean sealedExit() {
+		return Dungeon.level instanceof UpperRealmLevel && UpperMobs.bossAlive(Dungeon.level);
+	}
+
 	@Override
 	protected int standardRooms(boolean forceMax) {
 		return super.standardRooms(forceMax) + 1;

@@ -443,6 +443,8 @@ public abstract class UpperBoss extends UpperMob {
 		}
 		LevelTransition exit = Dungeon.level.getTransition(LevelTransition.Type.REGULAR_EXIT);
 		if (exit != null) GLog.p(Messages.get(UpperBoss.class, "unsealed"));
+		//0.25.2: the exit's seal picture goes away
+		if (exit != null) com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene.updateMap(exit.cell());
 	}
 
 	protected void dropRewards() {
