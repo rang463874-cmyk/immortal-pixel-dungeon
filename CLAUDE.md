@@ -118,10 +118,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 12 2026 (0.24.9): battle treasures' weapon tiers run 2..8 over the nine grades.
 - Dec 13 2026 (0.25.0): the upper realm gets its own tileset from the owner's tile pictures, one tile per picture (prompts in
   `tools/xianxiaart/tile_art/PROMPTS.md`, concept Claude's: white jade palace above a sea of clouds); floors first.
+- Dec 13 2026 (0.25.1): the owner's six wall pictures (wall face, two decorated faces, wall top, two bookshelves) for the upper tileset.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.25.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1062 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.25.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1063 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -604,6 +605,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `UpperRealmLevel.tilesTex`). Done: floor_a/b/c (FLOOR, ALT_1, ALT_2, DECO), floor_sp, embers, grass, high_grass (flat/raised
   + overhang = its top green rows; furrowed = `withered` high grass). Walls, doors, stairs, water/chasm edges, objects are
   still the city's until their pictures arrive (32 prompts in PROMPTS.md).
+- 0.25.1 (Dec 13 2026): walls in `make_upper_tiles.py`: `wall_face` -> RAISED_WALL/_DOOR (+ALT flipped), `wall_face_deco` ->
+  _DECO, `wall_face_deco2` -> _DECO_ALT, `bookshelf`/`bookshelf_2` (zoomed by `CROP`) -> _BOOKSHELF/_ALT, all 4 open-side
+  variants by `edged` (x`FACE_SHADE` 0.88, shadow foot row, darker end column), and the flat wall row; `wall_top` only switches
+  on `rim`: the city's WALLS_INTERNAL (48) and WALL_OVERHANG/_DECO/_WOODEN (12) recoloured (pixels touching the black = gold
+  line, the rest white jade keeping the stone's shading). Doors, stairs, water/chasm edges, objects still the city's.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
