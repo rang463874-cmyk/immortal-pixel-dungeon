@@ -12,6 +12,8 @@ import java.util.ArrayList;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.levels.CityLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 
 //Xianxia: the upper realm (상계), floors 27..46, reached only by the ascension (상계 비승) on floor 26.
 //The city's look and rooms (own art later) with the upper realm's own monsters and bosses (xianxia.mobs.UpperMobs);
@@ -45,6 +47,50 @@ public class UpperRealmLevel extends CityLevel {
 	@Override
 	public String tilesTex() {
 		return com.shatteredpixel.shatteredpixeldungeon.Assets.Environment.TILES_UPPER;
+	}
+
+	/** 0.25.3: the owner's spirit spring water */
+	@Override
+	public String waterTex() {
+		return com.shatteredpixel.shatteredpixeldungeon.Assets.Environment.WATER_UPPER;
+	}
+
+	/** 0.25.3: the region decoration is the owner's tortoise stele here: no green flame on it */
+	@Override
+	public com.watabou.noosa.Group addWallVisuals() {
+		//Level.addWallVisuals without CityLevel's flames on REGION_DECO
+		if (wallVisuals == null || wallVisuals.parent == null) {
+			wallVisuals = new com.watabou.noosa.Group();
+		} else {
+			wallVisuals.clear();
+			wallVisuals.camera = null;
+		}
+		return wallVisuals;
+	}
+
+	/** 0.25.3: names/descriptions for the palace's water, stairs, statues and steles (the rest falls back to the city's) */
+	@Override
+	public String tileName(int tile) {
+		switch (tile) {
+			case Terrain.WATER: return Messages.get(UpperRealmLevel.class, "water_name");
+			case Terrain.CHASM: return Messages.get(UpperRealmLevel.class, "chasm_name");
+			case Terrain.REGION_DECO: case Terrain.REGION_DECO_ALT: return Messages.get(UpperRealmLevel.class, "region_deco_name");
+			default: return super.tileName(tile);
+		}
+	}
+
+	@Override
+	public String tileDesc(int tile) {
+		switch (tile) {
+			case Terrain.WATER: return Messages.get(UpperRealmLevel.class, "water_desc");
+			case Terrain.CHASM: return Messages.get(UpperRealmLevel.class, "chasm_desc");
+			case Terrain.ENTRANCE: case Terrain.ENTRANCE_SP: return Messages.get(UpperRealmLevel.class, "entrance_desc");
+			case Terrain.EXIT: return Messages.get(UpperRealmLevel.class, sealedExit() ? "exit_sealed_desc" : "exit_desc");
+			case Terrain.STATUE: return Messages.get(UpperRealmLevel.class, "statue_desc");
+			case Terrain.STATUE_SP: return Messages.get(UpperRealmLevel.class, "statue_sp_desc");
+			case Terrain.REGION_DECO: case Terrain.REGION_DECO_ALT: return Messages.get(UpperRealmLevel.class, "region_deco_desc");
+			default: return super.tileDesc(tile);
+		}
 	}
 
 	/** 0.25.2: tiles_upper.png ground slot 23 (unused by vanilla): the exit stairs under a gold seal formation */

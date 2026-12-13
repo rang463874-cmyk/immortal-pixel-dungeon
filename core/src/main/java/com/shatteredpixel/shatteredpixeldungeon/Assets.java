@@ -54,6 +54,7 @@ public class Assets {
 		public static final String WATER_PRISON = "environment/water1.png";
 		public static final String WATER_CAVES  = "environment/water2.png";
 		public static final String WATER_CITY   = "environment/water3.png";
+		public static final String WATER_UPPER  = "environment/water_upper.png"; //Xianxia 0.25.3: the upper realm's spirit spring
 		public static final String WATER_HALLS  = "environment/water4.png";
 
 		public static final String CARPET           = "environment/custom_tiles/carpet.png";

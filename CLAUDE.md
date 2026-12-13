@@ -121,10 +121,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 13 2026 (0.25.1): the owner's six wall pictures (wall face, two decorated faces, wall top, two bookshelves) for the upper tileset.
 - Dec 13 2026 (0.25.2): the owner's door/stairs pictures (closed, open, locked, crystal doors, bamboo barricade, stairs up, down,
   sealed down) for the upper tileset; the sealed stairs show while the floor's boss lives (Claude's use of that picture).
+- Dec 13 2026 (0.25.3): the owner's water, chasm, chasm edge and object pictures (two statues, lotus pedestal, well, empty well,
+  alchemy pot, tortoise stele) for the upper tileset; the stele takes the city's flaming pedestal (REGION_DECO) slot.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.25.2 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1064 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.25.3 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1065 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -619,6 +621,15 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   x`STAIRS_CONTRAST` 1.8): ENTRANCE/ENTRANCE_SP, EXIT, and ground slot 23 = `UpperRealmLevel.SEALED_EXIT`, which
   `DungeonTerrainTilemap.getTileVisual` (//Xianxia) shows for EXIT while `UpperRealmLevel.sealedExit()` (an UpperBoss alive on an
   upper floor); `UpperBoss.die` updates the exit cell. Water/chasm and objects still the city's.
+- 0.25.3 (Dec 13 2026): `make_upper_tiles.py`: `water` -> `environment/water_upper.png` (32x32, `Assets.Environment.WATER_UPPER`,
+  `UpperRealmLevel.waterTex`) and the 16 WATER lips redrawn with floor_a (city shading kept); `chasm` -> CHASM, `chasm_edge`
+  (`CHASM_EDGE_BOX`) -> CHASM_FLOOR/_SP, _WALL (shaded), CHASM_WATER = chasm with the city's transparent top; green-screen objects
+  by `cutout` (green cut, cropped, premultiplied box shrink) and `standing` (bottom 16 rows on floor_a, the rest in the overhang):
+  statue -> STATUE, statue_beast -> STATUE_SP, sign (tortoise stele) -> REGION_DECO (+ALT mirrored), alchemy_pot, each with its
+  OTHER_OVERHANG and flat tile; pedestal -> PEDESTAL, well (the water pixels cut so the spring layer shows) -> WELL, well_empty.
+  `UpperRealmLevel.addWallVisuals` drops the city's green flames; `tileName/tileDesc` give the spring, sea of clouds, stairs,
+  sealed exit, statues and stele their own lines (`xianxia.upperrealmlevel.*` in actors*.properties). The upper tileset is
+  complete (all 32 PROMPTS.md pictures).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

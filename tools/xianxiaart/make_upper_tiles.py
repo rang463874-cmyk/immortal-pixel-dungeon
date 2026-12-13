@@ -14,6 +14,7 @@ SRC = os.path.join(HERE, 'tile_art', 'src')
 ASSETS = os.path.join(HERE, '..', '..', 'core', 'src', 'main', 'assets', 'environment')
 CITY = os.path.join(ASSETS, 'tiles_city.png')
 OUT = os.path.join(ASSETS, 'tiles_upper.png')
+WATER_OUT = os.path.join(ASSETS, 'water_upper.png')
 
 ACCENT_DIST = 60
 ACCENT_SHARE = 0.22
@@ -93,6 +94,8 @@ FACE_SHADE = 0.88
 # cell above it
 DOOR_TOP = 3
 STAIRS_CONTRAST = 1.8
+# 0.25.3: the chasm edge picture without its first brick row, so the floor lip is ~4 px like the vanilla ones
+CHASM_EDGE_BOX = (128, 256, 896, 1024)
 DOOR_BOX = (170, 1020 - 680 * (16 + DOOR_TOP) // 16, 850, 1020)
 GOLD = np.array([241, 211, 120])
 JADE_DARK = np.array([196, 216, 206])
@@ -172,6 +175,40 @@ def door(name, top=DOOR_TOP):
     over = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     over.paste(t.crop((0, 0, 16, top)), (0, 16 - top))
     return body, over
+
+
+def cutout(name, w, h):
+    """0.25.3: a green-screen object picture: green (and the sparkle on it) cut, cropped to the object, shrunk to fit w x h
+    (premultiplied box average, alpha threshold), returned as a w-wide RGBA image of its own height"""
+    a = np.array(Image.open(os.path.join(SRC, name + '.png')).convert('RGB')).astype(int)
+    green = (a[..., 1] - np.maximum(a[..., 0], a[..., 2])) > 60
+    ys, xs = np.nonzero(~green)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    a, m = a[y0:y1, x0:x1], (~green[y0:y1, x0:x1]).astype(float)
+    sc = min(w / (x1 - x0), h / (y1 - y0))
+    ow, oh = max(1, round((x1 - x0) * sc)), max(1, round((y1 - y0) * sc))
+    pre = Image.fromarray((a * m[..., None]).clip(0, 255).astype(np.uint8)).resize((ow, oh), Image.BOX)
+    al = np.array(Image.fromarray((m * 255).astype(np.uint8)).resize((ow, oh), Image.BOX)).astype(float)
+    rgb = np.array(pre).astype(float) / np.maximum(al[..., None] / 255, 1e-3)
+    out = np.zeros((oh, ow, 4), np.uint8)
+    out[..., :3] = rgb.clip(0, 255)
+    out[..., 3] = np.where(al > 110, 255, 0)
+    return Image.fromarray(out)
+
+
+def standing(obj, ground, total=None):
+    """an object standing on its cell: the bottom 16 rows over `ground` (or transparent) in the cell, the rest (its top)
+    at the bottom of a transparent overhang tile for the cell above"""
+    oh = obj.height
+    canvas = Image.new('RGBA', (16, max(16, oh)), (0, 0, 0, 0))
+    canvas.alpha_composite(obj, ((16 - obj.width) // 2, canvas.height - oh - 1 if oh < 16 else canvas.height - oh))
+    extra = canvas.height - 16
+    cell = ground.copy() if ground is not None else Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    cell.alpha_composite(canvas.crop((0, extra, 16, extra + 16)))
+    over = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    if extra:
+        over.paste(canvas.crop((0, 0, 16, extra)), (0, 16 - extra))
+    return cell, over
 
 
 def edged(t, right, left):
@@ -277,6 +314,67 @@ def main():
             st = contrast(shrink(p, accent=0.85), STAIRS_CONTRAST)
             for i in idxs:
                 put(sheet, st, i)                                               # ENTRANCE(_SP), EXIT, sealed exit (23)
+    # 0.25.3: water, chasm, objects
+    floor = t.get('floor_a')
+    if os.path.exists(os.path.join(SRC, 'water.png')):
+        w = np.array(Image.open(os.path.join(SRC, 'water.png')).convert('RGB'))
+        Image.fromarray(unsparkle(w)).resize((32, 32), Image.BOX).save(WATER_OUT)
+        if floor is not None:
+            # WATER stitching (16): the city's floor lips over the water, drawn with the jade floor (city shading kept)
+            fa = np.array(floor).astype(float)
+            for i in range(16):
+                c = np.array(get(sheet, 2 * 16 + i)).astype(float)
+                op = c[..., 3] > 0
+                if not op.any():
+                    continue
+                lum = c[..., :3].mean(axis=2)
+                k = (lum / max(1, np.median(lum[op]))).clip(0.6, 1.1)
+                c[..., :3] = np.where(op[..., None], fa[..., :3] * k[..., None], 0)
+                put(sheet, Image.fromarray(c.clip(0, 255).astype(np.uint8)), 2 * 16 + i)
+    if os.path.exists(os.path.join(SRC, 'chasm.png')):
+        ch = shrink(os.path.join(SRC, 'chasm.png'), accent=0.3)
+        city_water_edge = np.array(get(sheet, 24 + 4))
+        put(sheet, ch, 24)                                                      # CHASM
+        edge = shrink(os.path.join(SRC, 'chasm_edge.png'), accent=0.5, crop=CHASM_EDGE_BOX) \
+            if os.path.exists(os.path.join(SRC, 'chasm_edge.png')) else ch
+        put(sheet, edge, 25); put(sheet, edge, 26)                              # CHASM_FLOOR(_SP)
+        put(sheet, edged(edge, False, False), 27)                               # CHASM_WALL (the face's shade)
+        cw = np.array(ch).copy()
+        cw[..., 3] = np.where(city_water_edge[..., 3] == 0, 0, 255)            # CHASM_WATER: the water shows above
+        put(sheet, Image.fromarray(cw), 28)
+    if floor is not None:
+        def obj(name, w, h, cell_idx=None, over_idx=None, flat_idx=None, ground=floor, mirror_to=None):
+            if not os.path.exists(os.path.join(SRC, name + '.png')):
+                return
+            o = cutout(name, w, h)
+            for k, (ci, oi, fi) in enumerate(((cell_idx, over_idx, flat_idx),) + ((mirror_to,) if mirror_to else ())):
+                oo = o if k == 0 else o.transpose(Image.FLIP_LEFT_RIGHT)
+                cell, over = standing(oo, ground)
+                if ci is not None: put(sheet, cell, ci)
+                if oi is not None: put(sheet, over, oi)
+                if fi is not None:
+                    flat = ground.copy() if ground is not None else Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+                    small = oo if oo.height <= 16 else oo.resize((max(1, oo.width * 16 // oo.height), 16), Image.NEAREST)
+                    flat.alpha_composite(small, ((16 - small.width) // 2, 16 - small.height))
+                    put(sheet, flat, fi)
+        raised, over_row = 8 * 16, 14 * 16 + 8
+        obj('statue', 15, 22, raised + 0, over_row + 8, 4 * 16 + 8)            # STATUE, overhang, flat
+        obj('statue_beast', 16, 20, raised + 1, over_row + 9, 4 * 16 + 9)      # STATUE_SP
+        obj('sign', 15, 20, raised + 2, over_row + 10, 4 * 16 + 10,             # REGION_DECO (+ALT mirrored): the stele
+            mirror_to=(raised + 3, over_row + 11, 4 * 16 + 11))
+        obj('alchemy_pot', 16, 19, 7 * 16 + 8, over_row + 0, 4 * 16 + 0)       # ALCHEMY_POT
+        obj('pedestal', 16, 13, 20)                                             # PEDESTAL
+        obj('well_empty', 16, 16, 19)                                           # EMPTY_WELL
+        if os.path.exists(os.path.join(SRC, 'well.png')):
+            o = np.array(cutout('well', 16, 16))
+            rgb = o[..., :3].astype(int)
+            water = (rgb[..., 2] - rgb[..., 0] > 30) & (o[..., 3] > 0)          # the spring shows the water layer
+            o[..., 3] = np.where(water, 0, o[..., 3])
+            cell = floor.copy()
+            cell.alpha_composite(Image.fromarray(o), ((16 - o.shape[1]) // 2, 16 - o.shape[0]))
+            c = np.array(cell); c[..., 3] = np.where(np.pad(water, ((16 - o.shape[0], 0), ((16 - o.shape[1]) // 2,
+                16 - o.shape[1] - (16 - o.shape[1]) // 2))), 0, c[..., 3])
+            put(sheet, Image.fromarray(c), 18)                                  # WELL
     sheet.save(OUT)
     print('wrote', OUT)
 
