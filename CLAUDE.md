@@ -123,10 +123,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   sealed down) for the upper tileset; the sealed stairs show while the floor's boss lives (Claude's use of that picture).
 - Dec 13 2026 (0.25.3): the owner's water, chasm, chasm edge and object pictures (two statues, lotus pedestal, well, empty well,
   alchemy pot, tortoise stele) for the upper tileset; the stele takes the city's flaming pedestal (REGION_DECO) slot.
+- Dec 13 2026 (0.25.4): tall statues may stick out above their tile.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.25.3 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1065 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.25.4 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1066 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -630,6 +631,7 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `UpperRealmLevel.addWallVisuals` drops the city's green flames; `tileName/tileDesc` give the spring, sea of clouds, stairs,
   sealed exit, statues and stele their own lines (`xianxia.upperrealmlevel.*` in actors*.properties). The upper tileset is
   complete (all 32 PROMPTS.md pictures).
+- 0.25.4 (Dec 13 2026): `STATUE_H, STATUE_SP_H, STELE_H` 28/23/25 px (width 16): up to 12 rows stand in the overhang tile above.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

@@ -96,6 +96,8 @@ DOOR_TOP = 3
 STAIRS_CONTRAST = 1.8
 # 0.25.3: the chasm edge picture without its first brick row, so the floor lip is ~4 px like the vanilla ones
 CHASM_EDGE_BOX = (128, 256, 896, 1024)
+# 0.25.4 (owner): tall statues may stand well above their tile (up to a whole tile into the cell above)
+STATUE_H, STATUE_SP_H, STELE_H = 28, 23, 25
 DOOR_BOX = (170, 1020 - 680 * (16 + DOOR_TOP) // 16, 850, 1020)
 GOLD = np.array([241, 211, 120])
 JADE_DARK = np.array([196, 216, 206])
@@ -358,9 +360,9 @@ def main():
                     flat.alpha_composite(small, ((16 - small.width) // 2, 16 - small.height))
                     put(sheet, flat, fi)
         raised, over_row = 8 * 16, 14 * 16 + 8
-        obj('statue', 15, 22, raised + 0, over_row + 8, 4 * 16 + 8)            # STATUE, overhang, flat
-        obj('statue_beast', 16, 20, raised + 1, over_row + 9, 4 * 16 + 9)      # STATUE_SP
-        obj('sign', 15, 20, raised + 2, over_row + 10, 4 * 16 + 10,             # REGION_DECO (+ALT mirrored): the stele
+        obj('statue', 16, STATUE_H, raised + 0, over_row + 8, 4 * 16 + 8)            # STATUE, overhang, flat
+        obj('statue_beast', 16, STATUE_SP_H, raised + 1, over_row + 9, 4 * 16 + 9)      # STATUE_SP
+        obj('sign', 16, STELE_H, raised + 2, over_row + 10, 4 * 16 + 10,             # REGION_DECO (+ALT mirrored): the stele
             mirror_to=(raised + 3, over_row + 11, 4 * 16 + 11))
         obj('alchemy_pot', 16, 19, 7 * 16 + 8, over_row + 0, 4 * 16 + 0)       # ALCHEMY_POT
         obj('pedestal', 16, 13, 20)                                             # PEDESTAL
