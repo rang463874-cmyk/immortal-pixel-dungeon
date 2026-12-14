@@ -25,7 +25,7 @@ public class DaoLoot {
 
 	/** methods: the immortal grades are found only in the upper realm (27-31 immortal, 32-38 divine, 39+ saint) */
 	public static int maxGrade(int depth) {
-		if (XianxiaHooks.isUpper(depth)) return depth <= 31 ? 4 : depth <= 38 ? 5 : 6;
+		if (XianxiaHooks.isUpper(depth)) { depth = XianxiaHooks.legacyDepth(depth); return depth <= 31 ? 4 : depth <= 38 ? 5 : 6; } //0.27: old floor numbers
 		if (depth <= 5) return 0;
 		if (depth <= 10) return 1;
 		if (depth <= 20) return 2;

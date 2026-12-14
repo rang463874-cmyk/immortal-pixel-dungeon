@@ -28,7 +28,7 @@ import com.watabou.utils.Random;
 public class Samsara {
 
 	public static final int BRANCH = 7;
-	public static final int[] GATE_DEPTHS = {3, 8, 13, 18, 23, 29, 34, 39, 44};
+	public static final int[] GATE_DEPTHS = {3, 8, 13, 18, 23, 29, 33, 37, 41}; //0.27: the third floor of each upper band
 	public static final float ART_INSIGHT = 25f;
 
 	public static boolean gateDepth(int depth) {

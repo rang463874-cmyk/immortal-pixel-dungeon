@@ -19,8 +19,8 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 /**
- * Xianxia 0.26 (owner, Dec 14 2026): the upper realm's boss floors (31, 36, 41, 46) are halls of their own, like the
- * lower realm's arenas, instead of a boss by the exit of a regular floor; each band keeps four regular floors. White
+ * Xianxia 0.26 (owner, Dec 14 2026): the upper realm's boss floors (31, 36, 41, 46; 0.27: 30, 34, 38, 42) are halls of their own, like the
+ * lower realm's arenas, instead of a boss by the exit of a regular floor; each band keeps three regular floors (0.27). White
  * jade hall in the upper tileset, the way up at the top behind the boss, the way down at the bottom; the boss waits in
  * the middle (UpperBoss is PASSIVE until it sees the hero) and seals the way up while it lives. Each floor gets a look of
  * its own: spirit spring pools (the flood dragon king), a blood circle (the blood sea patriarch), rows of sage statues
@@ -89,7 +89,7 @@ public class UpperBossLevel extends Level {
 		put(CX, BOTTOM + 2, Terrain.ENTRANCE);
 
 		switch (Dungeon.depth) {
-			case 31: //the dragon's spring: four pools of spirit water, grass on the banks
+			case 30: //the dragon's spring: four pools of spirit water, grass on the banks
 				for (int[] p : new int[][]{{CX - 6, CY - 5}, {CX + 6, CY - 5}, {CX - 6, CY + 5}, {CX + 6, CY + 5}}) {
 					for (int y = p[1] - 2; y <= p[1] + 2; y++) {
 						for (int x = p[0] - 2; x <= p[0] + 2; x++) {
@@ -100,7 +100,7 @@ public class UpperBossLevel extends Level {
 					}
 				}
 				break;
-			case 36: //the blood sea altar: a circle of marked stones, embers round it
+			case 34: //the blood sea altar: a circle of marked stones, embers round it
 				for (int y = TOP; y <= BOTTOM; y++) {
 					for (int x = LEFT; x <= RIGHT; x++) {
 						int dx = x - CX, dy = y - CY, r2 = dx * dx + dy * dy;
@@ -109,14 +109,14 @@ public class UpperBossLevel extends Level {
 					}
 				}
 				break;
-			case 41: //the sword pavilion: two rows of sage statues along the way up
+			case 38: //the sword pavilion: two rows of sage statues along the way up
 				for (int y = TOP + 2; y <= BOTTOM - 2; y += 4) {
 					put(CX - 5, y, Terrain.STATUE);
 					put(CX + 5, y, Terrain.STATUE);
 				}
 				put(CX, CY, Terrain.EMPTY_SP);
 				break;
-			default: //46: the heart's mirror: a bare floor ringed by steles and qilin
+			default: //42: the heart's mirror: a bare floor ringed by steles and qilin
 				for (int[] p : new int[][]{{CX - 7, CY - 7}, {CX + 7, CY - 7}, {CX - 7, CY + 7}, {CX + 7, CY + 7}}) {
 					put(p[0], p[1], Terrain.REGION_DECO);
 				}

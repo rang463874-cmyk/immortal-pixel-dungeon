@@ -20,6 +20,7 @@ import com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperMob;
 public class RealmSuppression {
 
 	public static int realmOfDepth(int d) {
+		d = XianxiaHooks.legacyDepth(d); //0.27: the shorter upper realm keeps the old bands
 		if (d <= 26) return Math.max(0, Math.min(4, (d - 1) / 5));
 		if (d <= 31) return 5;
 		if (d <= 38) return 6;

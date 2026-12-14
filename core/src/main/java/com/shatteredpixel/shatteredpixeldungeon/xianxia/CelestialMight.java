@@ -39,7 +39,7 @@ public class CelestialMight extends ChampionEnemy {
 	}
 
 	public static void apply(Mob mob){
-		int tier = Dungeon.depth - XianxiaHooks.UPPER_FIRST + 1;
+		int tier = XianxiaHooks.legacyDepth(Dungeon.depth) - XianxiaHooks.UPPER_FIRST + 1; //0.27
 		CelestialMight m = new CelestialMight();
 		m.attachTo(mob);
 		m.setTier(tier);

@@ -70,7 +70,7 @@ public class StoragePouch extends Item {
 
 	/** the grade a shop on this floor sells: 하품 6, 중품 11, 상품 16 and the imp's shop, 소세계 27/32, 대세계 37/42 */
 	public static int tierForDepth(int depth){
-		if (XianxiaHooks.isUpper(depth)) return depth >= 37 ? 5 : 4;
+		if (XianxiaHooks.isUpper(depth)) return XianxiaHooks.legacyDepth(depth) >= 37 ? 5 : 4; //0.27: shops on 27/31 소세계, 35/39 대세계
 		if (depth >= 16) return 3;
 		if (depth >= 11) return 2;
 		return 1;

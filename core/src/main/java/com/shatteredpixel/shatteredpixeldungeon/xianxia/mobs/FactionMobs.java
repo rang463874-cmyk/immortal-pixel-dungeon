@@ -381,7 +381,7 @@ public class FactionMobs {
 		protected void afterEnd(final Hero h, boolean won) {
 			if (h == null || !h.isAlive()) return;
 			int d = Dungeon.depth;
-			boolean canDescend = Dungeon.branch == 0 && d != XianxiaHooks.ASCENSION_DEPTH && d < XianxiaHooks.UPPER_FIRST + 19;
+			boolean canDescend = Dungeon.branch == 0 && d != XianxiaHooks.ASCENSION_DEPTH && d < XianxiaHooks.UPPER_LAST;
 			if (!canDescend) {
 				ScrollOfTeleportation.teleportChar(h);
 				return;

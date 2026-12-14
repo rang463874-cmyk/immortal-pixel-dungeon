@@ -96,6 +96,31 @@ DOOR_TOP = 3
 STAIRS_CONTRAST = 1.8
 # 0.25.3: the chasm edge picture without its first brick row, so the floor lip is ~4 px like the vanilla ones
 CHASM_EDGE_BOX = (128, 256, 896, 1024)
+# 0.27: how dark the sea of clouds is (x of its colour, plus a night blue), and the edge tile's floor lip rows kept bright
+CHASM_DARK = 0.16
+CHASM_NIGHT = (4, 6, 16)
+CHASM_LIP = 4
+
+
+def dark(t, keep=0):
+    a = np.array(t.convert('RGBA')).astype(float)
+    for y in range(keep, a.shape[0]):
+        k = CHASM_DARK
+        if keep and y == keep:
+            k = 0.40
+        elif keep and y == keep + 1:
+            k = 0.25
+        a[y, :, :3] = a[y, :, :3] * k + np.array(CHASM_NIGHT)
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+def fade(t):
+    a = np.array(t.convert('RGBA')).astype(float)
+    n = a.shape[0]
+    for y in range(n):
+        k = max(CHASM_DARK, 1 - 1.1 * y / (n - 1))
+        a[y, :, :3] = a[y, :, :3] * k + np.array(CHASM_NIGHT) * (1 - k)
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
 # 0.25.4 (owner): tall statues may stand well above their tile (up to a whole tile into the cell above)
 STATUE_H, STATUE_SP_H, STELE_H = 28, 23, 25
 DOOR_BOX = (170, 1020 - 680 * (16 + DOOR_TOP) // 16, 850, 1020)
@@ -336,11 +361,15 @@ def main():
     if os.path.exists(os.path.join(SRC, 'chasm.png')):
         ch = shrink(os.path.join(SRC, 'chasm.png'), accent=0.3)
         city_water_edge = np.array(get(sheet, 24 + 4))
+        # 0.27 (owner): the sea of clouds read too much like floor; it is a night sea now, nearly black like the
+        # other regions' chasms, the clouds only faintly visible (CHASM_DARK), the lips and wall faces fade into it
+        ch = dark(ch)
         put(sheet, ch, 24)                                                      # CHASM
         edge = shrink(os.path.join(SRC, 'chasm_edge.png'), accent=0.5, crop=CHASM_EDGE_BOX) \
             if os.path.exists(os.path.join(SRC, 'chasm_edge.png')) else ch
+        edge = dark(edge, keep=CHASM_LIP)
         put(sheet, edge, 25); put(sheet, edge, 26)                              # CHASM_FLOOR(_SP)
-        put(sheet, edged(edge, False, False), 27)                               # CHASM_WALL (the face's shade)
+        put(sheet, fade(get(sheet, 80)), 27)                                    # CHASM_WALL: the wall face sinking into the dark
         cw = np.array(ch).copy()
         cw[..., 3] = np.where(city_water_edge[..., 3] == 0, 0, 255)            # CHASM_WATER: the water shows above
         put(sheet, Image.fromarray(cw), 28)

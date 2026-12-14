@@ -16,23 +16,23 @@ import com.watabou.utils.Reflection;
 import java.util.ArrayList;
 
 /**
- * Xianxia: who lives where in the upper realm. Four bands of four regular floors and a boss floor (0.26:
- * UpperBossLevel); each of the first three leans on one faction and ends with that faction's boss (yao 27-31 -> flood dragon king, demonic 32-36 -> blood sea
- * patriarch, orthodox 37-41 -> sword immortal); 42-46 mixes all three and ends with the heart demon, the doppelganger
+ * Xianxia: who lives where in the upper realm. Four bands of three regular floors and a boss floor (0.26:
+ * UpperBossLevel, 0.27: 27..42); each of the first three leans on one faction and ends with that faction's boss (yao 27-30 -> flood dragon king, demonic 31-34 -> blood sea
+ * patriarch, orthodox 35-38 -> sword immortal); 39-42 mixes all three and ends with the heart demon, the doppelganger
  * of the two paths the hero did not choose.
  */
 public class UpperMobs {
 
 	public static int band(int depth) {
-		return Math.max(0, Math.min(3, (depth - XianxiaHooks.UPPER_FIRST) / 5));
+		return Math.max(0, Math.min(3, (depth - XianxiaHooks.UPPER_FIRST) / XianxiaHooks.UPPER_BAND));
 	}
 
 	public static Class<? extends UpperBoss> bossFor(int depth) {
 		switch (depth) {
-			case 31: return FloodDragonKing.class;
-			case 36: return BloodSeaPatriarch.class;
-			case 41: return SwordImmortal.class;
-			case 46: return HeartDemon.class;
+			case 30: return FloodDragonKing.class; //0.27: 30/34/38/42 (were 31/36/41/46)
+			case 34: return BloodSeaPatriarch.class;
+			case 38: return SwordImmortal.class;
+			case 42: return HeartDemon.class;
 			default: return null;
 		}
 	}

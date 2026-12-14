@@ -15,7 +15,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.CityLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 
-//Xianxia: the upper realm (상계), floors 27..46, reached only by the ascension (상계 비승) on floor 26.
+//Xianxia: the upper realm (상계), floors 27..42 (27..46 before 0.27), reached only by the ascension (상계 비승) on floor 26.
 //The city's look and rooms (own art later) with the upper realm's own monsters and bosses (xianxia.mobs.UpperMobs);
 //generation tables that are indexed by depth read XianxiaHooks.genDepth (21..24) here. CelestialMight is kept
 //for mobs from 0.2 saves.

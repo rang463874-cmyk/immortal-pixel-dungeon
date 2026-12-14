@@ -70,11 +70,21 @@ public class XianxiaHooks {
 
 	//floors of the upper realm (상계), reached by the ascension on floor 26
 	public static final int UPPER_FIRST = 27;
-	public static final int UPPER_LAST = 46;
+	public static final int UPPER_LAST = 42; //0.27 (owner): four bands of three regular floors + a boss floor (was 46)
 	public static final int ASCENSION_DEPTH = 26;
 
 	public static boolean isUpper(int depth){
 		return depth >= UPPER_FIRST && depth <= UPPER_LAST;
+	}
+
+	/** 0.27: floors per upper band (three regular + the boss floor); the band's boss is on its last floor */
+	public static final int UPPER_BAND = 4;
+
+	/** 0.27: the upper realm was 27..46 before it shrank to 27..42; depth-scaled numbers (monster tiers, loot grades,
+	 *  realm suppression, pouch tiers) read the old floor this one stands for, so the climb keeps its curve */
+	public static int legacyDepth(int depth){
+		if (depth < UPPER_FIRST) return depth;
+		return Math.min(46, UPPER_FIRST + Math.round((depth - UPPER_FIRST) * 19f / (UPPER_LAST - UPPER_FIRST)));
 	}
 
 	//Dec 2026, owner: regular floors are larger by area, x2 below (1..25) and x3 in the upper realm; branches and boss
@@ -122,7 +132,7 @@ public class XianxiaHooks {
 
 	//0.16: shops in the upper realm, at the start of each five-floor band
 	public static boolean upperShop(int depth){
-		return isUpper(depth) && (depth - UPPER_FIRST) % 5 == 0 && depth < UPPER_LAST;
+		return isUpper(depth) && (depth - UPPER_FIRST) % UPPER_BAND == 0 && depth < UPPER_LAST;
 	}
 
 	//ShopRoom.generateItems' stock table: the upper realm's shops stock like the imp's

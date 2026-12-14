@@ -126,10 +126,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 13 2026 (0.25.4): tall statues may stick out above their tile.
 - Dec 14 2026 (0.25.5): a mastered (대성) method keeps about half its perks after the main method is switched.
 - Dec 14 2026 (0.26): each upper band has one regular floor less and its boss on a boss floor of its own (31/36/41/46).
+- Dec 14 2026 (0.27): the upper realm shrinks too: three regular floors + the boss floor per band, 27..42 (bosses 30/34/38/42);
+  its chasm (sea of clouds) is made very dark like the other regions' chasms.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.26.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1068 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.27.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1069 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -645,6 +647,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   rows, 46 steles + qilin. `UpperMobs.decorate` no longer places bosses (saves keep their already built floors). `UpperRealmLevel.
   upperTileName/upperTileDesc` shared, `sealedExit` covers both levels. Music CITY_BOSS (46 HALLS_BOSS) / CITY_TENSE. Dev menu's
   next boss floor goes on to 31/36/41/46.
+- 0.27.0 (Dec 14 2026): `XianxiaHooks.UPPER_LAST` 42, `UPPER_BAND` 4 (band = (d-27)/4, shops on 27/31/35/39, boss floors 30/34/38/42 in
+  `UpperMobs.bossFor`), Samsara gates 29/33/37/41. `XianxiaHooks.legacyDepth(d)` maps 27..42 onto the old 27..46 for the depth-scaled
+  numbers (UpperMob/CelestialMight tier, RealmSuppression.realmOfDepth, Treasure.maxTier, DaoLoot.maxGrade, StoragePouch tier).
+  Saves deeper than 42 are not handled. `make_upper_tiles.py`: `dark` (x`CHASM_DARK` 0.16 + `CHASM_NIGHT`) for CHASM/CHASM_WATER,
+  the edge tile below its `CHASM_LIP` 4 rows (0.40, 0.25, then 0.16), `fade` = CHASM_WALL from the wall face (80) sinking into it.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

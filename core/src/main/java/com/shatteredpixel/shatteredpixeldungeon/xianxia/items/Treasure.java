@@ -750,6 +750,7 @@ public abstract class Treasure extends MeleeWeapon implements Refinable {
 
 	/** the best grade a floor gives: 1 on 1-5 .. 5 on 21-26, 6 on 27-31, 7 on 32-38, 8 on 39-44, 9 on 45-46 */
 	public static int maxTier(int depth) {
+		depth = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.legacyDepth(depth); //0.27
 		if (depth >= 45) return 9;
 		if (depth >= 39) return 8;
 		if (depth >= 32) return 7;

@@ -45,7 +45,7 @@ public abstract class UpperMob extends Mob implements UpperSprites.Tinted {
 	public int tier() { return tier; }
 
 	public static int tierFor(int depth) {
-		return Math.max(1, Math.min(20, depth - XianxiaHooks.UPPER_FIRST + 1));
+		return Math.max(1, Math.min(20, XianxiaHooks.legacyDepth(depth) - XianxiaHooks.UPPER_FIRST + 1)); //0.27
 	}
 
 	public abstract Faction faction();
