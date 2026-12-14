@@ -129,10 +129,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 14 2026 (0.27): the upper realm shrinks too: three regular floors + the boss floor per band, 27..42 (bosses 30/34/38/42);
   its chasm (sea of clouds) is made very dark like the other regions' chasms.
 - Dec 14 2026 (0.28): more origins unlocked by rebirth, and breakthroughs (tribulations) much harder (origins and numbers Claude's).
+- Dec 14 2026 (0.29): still more origins; the fate picker's rows get a background that keeps the text readable, and a fate's
+  benefits are shown in yellow, its penalties in red (origins Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.28.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1070 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.29.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1071 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -660,6 +662,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   (ascension 35%), marks 6 + 3 x realm (20) and 55% of the scatter area, FIRE/HEART 40%, hearts 2 (3), linger from realm 2 at 50%, converge
   keeps max(1, 3 - realm/2) tiles, double waves (`DOUBLE_REALM` 2, every wave % 3 == 2: a second pattern added, `double_hint`), and
   `Regeneration.regenOn` is off while a Tribulation buff is on (//Xianxia).
+- 0.29.0 (Dec 14 2026): six more origins ORPHAN/HUNTER 3, TEMPLE/GHOST_BORN 4, LAST_HEIR 5, DRAGON_VEIN 7 (new hooks `Origin.evasionMult/
+  takenMult/hungerDelay/regenDelay`, multiplied inside Destiny's; orphan sets gold to 0 in `choose`). The origin choice is `xianxia/WndOrigin`
+  (scrolling rows like WndDestiny, tap = pick, confirm button; the description's last "- " line is the weakness, red, the other "- " lines
+  yellow) instead of a WndOptions (18 options overflowed). `Destiny.Fate.line()/benefits()/drawbacks()` (`collect` sorts every effect line by
+  `benefit(stat, n)`: TRIBP/HUNGERP/SHOPP/TAKENP good below 0, HEARTDEMON/PLAGUE/NOSCORE bad, ROOTN bad at 5); WndDestiny rows have a dark
+  background (`ROW_BG`, picked `ROW_ON` + a gold `STRIPE`, excluded `ROW_OFF`), benefits `BENEFIT` yellow, drawbacks `PENALTY` red; FatesTab too.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

@@ -27,6 +27,9 @@ public class WndDestiny extends Window {
 
 	private static final int WIDTH_P = 132, WIDTH_L = 220, BTN_H = 18, GAP = 2;
 	private static final int GOOD = 0x66DD66, BAD = 0xFF6655;
+	/** 0.29 (owner: rows on a calm background so the text reads; benefits yellow, penalties red), shared by WndOrigin */
+	static final int ROW_BG = 0xFF15171D, ROW_ON = 0xFF1F3B4C, ROW_OFF = 0xFF0E0E10, STRIPE = 0xFFFFDD44,
+			BENEFIT = 0xFFEE44, PENALTY = 0xFF5544, LINE = 0xA8A8A8, DIM = 0x5A5A5A;
 	/** 회색, 녹색, 청색, 선(황색), 성(자색), 신(적색), 흉운 */
 	static final int[] GRADE_COLOR = {0xBBBBBB, 0x66DD66, 0x55AAFF, 0xFFDD44, 0xCC77FF, 0xFF5544, 0x888888};
 
@@ -278,8 +281,8 @@ public class WndDestiny extends Window {
 
 		final Destiny.Fate fate;
 		private final int rowW;
-		private ColorBlock bg;
-		private RenderedTextBlock name, cost, desc;
+		private ColorBlock bg, stripe;
+		private RenderedTextBlock name, cost, line, plus, minus;
 
 		Row(Destiny.Fate fate, int width) {
 			super();
@@ -288,45 +291,64 @@ public class WndDestiny extends Window {
 			name.text(fate.title());
 			cost.text(fate.good() ? "-" + fate.cost : "+" + (-fate.cost));
 			cost.hardlight(fate.good() ? GOOD : BAD);
-			desc.text(fate.desc(), width - 6);
+			line.text(fate.line(), width - 8);
+			plus.text(fate.benefits(), width - 8);
+			minus.text(fate.drawbacks(), width - 8);
 			layout();
 		}
 
 		@Override
 		protected void createChildren() {
-			bg = new ColorBlock(1, 1, 0xFF4A4030);
+			bg = new ColorBlock(1, 1, ROW_BG);
 			add(bg);
+			stripe = new ColorBlock(1, 1, STRIPE);
+			add(stripe);
 			name = PixelScene.renderTextBlock(7);
 			add(name);
 			cost = PixelScene.renderTextBlock(7);
 			add(cost);
-			desc = PixelScene.renderTextBlock(6);
-			add(desc);
+			line = PixelScene.renderTextBlock(6);
+			add(line);
+			plus = PixelScene.renderTextBlock(6);
+			add(plus);
+			minus = PixelScene.renderTextBlock(6);
+			add(minus);
 		}
 
 		@Override
 		protected void layout() {
-			if (desc == null || rowW == 0) return;
-			name.setPos(x + 3, y + 2);
-			cost.setPos(x + rowW - cost.width() - 3, y + 2);
-			desc.setPos(x + 3, name.bottom() + 1);
+			if (minus == null || rowW == 0) return;
+			name.setPos(x + 5, y + 3);
+			cost.setPos(x + rowW - cost.width() - 3, y + 3);
 			PixelScene.align(name);
 			PixelScene.align(cost);
-			PixelScene.align(desc);
-			height = desc.bottom() + 2 - y;
+			float pos = name.bottom() + 1;
+			for (RenderedTextBlock t : new RenderedTextBlock[]{line, plus, minus}) {
+				t.visible = t.text() != null && !t.text().isEmpty();
+				if (!t.visible) continue;
+				t.setPos(x + 5, pos);
+				PixelScene.align(t);
+				pos = t.bottom() + 1;
+			}
+			height = pos + 2 - y;
 			width = rowW;
 			bg.x = x;
 			bg.y = y;
 			bg.size(rowW, height);
+			stripe.x = x;
+			stripe.y = y;
+			stripe.size(2, height);
 		}
 
 		void refresh() {
 			boolean on = picked.contains(fate);
 			boolean blocked = !on && picked.stream().anyMatch(fate::excludes);
-			bg.visible = on;
-			if (blocked) name.hardlight(0x707070);
-			else name.hardlight(GRADE_COLOR[fate.grade]);
-			desc.hardlight(blocked ? 0x606060 : 0xAAAAAA);
+			bg.color(on ? ROW_ON : blocked ? ROW_OFF : ROW_BG);
+			stripe.visible = on;
+			name.hardlight(blocked ? 0x707070 : GRADE_COLOR[fate.grade]);
+			line.hardlight(blocked ? DIM : LINE);
+			plus.hardlight(blocked ? DIM : BENEFIT);
+			minus.hardlight(blocked ? DIM : PENALTY);
 		}
 	}
 }

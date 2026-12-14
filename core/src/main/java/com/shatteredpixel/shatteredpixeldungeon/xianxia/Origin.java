@@ -11,10 +11,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritPill;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
@@ -39,7 +36,14 @@ public class Origin extends Buff {
 		SWORD_HEIR(4),   //heir of a sword tomb: damage +15%, accuracy +10%; max qi -20%
 		THUNDER_BORN(4), //born in a tribulation's storm: tribulation strikes -25%, armor +0..1; meditation -10%
 		IMMORTAL_VEIN(5),//an immortal's bloodline: lifespan +50%, meditation +20%; kill exp -30%
-		EXILE(6);        //exiled from the heavens: meditation +40%, max qi +25%, techniques +10%; tribulation +40%, max HP -10%
+		EXILE(6),        //exiled from the heavens: meditation +40%, max qi +25%, techniques +10%; tribulation +40%, max HP -10%
+		//0.29 (owner: still more origins; Claude's picks)
+		ORPHAN(3),       //street orphan: kill exp +25%, evasion +10%; max HP -5%, starts with no gold
+		HUNTER(3),       //mountain hunter: accuracy +15%, hunger -30%; techniques -10%
+		TEMPLE(4),       //temple-raised: damage taken -10%, regeneration +30%; damage -10%
+		GHOST_BORN(4),   //born of a ghost: evasion +15%, max qi +15%; max HP -15%
+		LAST_HEIR(5),    //last of a slaughtered clan: damage +20%, kill exp +20%; tribulation +20%, shop prices +20%
+		DRAGON_VEIN(7);  //true dragon blood: max HP +20%, damage +10%, techniques +10%, lifespan +30%; meditation -25%
 
 		public final int rebirths;
 
@@ -75,6 +79,9 @@ public class Origin extends Buff {
 			case HALFBLOOD: return 1.15f;
 			case MERCHANT: return 0.95f;
 			case EXILE: return 0.9f;
+			case ORPHAN: return 0.95f;
+			case GHOST_BORN: return 0.85f;
+			case DRAGON_VEIN: return 1.2f;
 			default: return 1f;
 		}
 	}
@@ -84,15 +91,51 @@ public class Origin extends Buff {
 			case SECT: return 1.1f;
 			case ALCHEMIST: return 0.9f;
 			case SWORD_HEIR: return 1.15f;
+			case TEMPLE: return 0.9f;
+			case LAST_HEIR: return 1.2f;
+			case DRAGON_VEIN: return 1.1f;
 			default: return 1f;
 		}
 	}
 
-	public static float accuracyMult(Char ch) { return of(ch) == Kind.SWORD_HEIR ? 1.1f : 1f; }
+	public static float accuracyMult(Char ch) {
+		switch (of(ch)) {
+			case SWORD_HEIR: return 1.1f;
+			case HUNTER: return 1.15f;
+			default: return 1f;
+		}
+	}
 	public static float goldMult(Char ch) { return of(ch) == Kind.MERCHANT ? 1.3f : 1f; }
-	public static float shopMult(Char ch) { return of(ch) == Kind.MERCHANT ? 0.85f : 1f; }
+	public static float shopMult(Char ch) {
+		switch (of(ch)) {
+			case MERCHANT: return 0.85f;
+			case LAST_HEIR: return 1.2f;
+			default: return 1f;
+		}
+	}
 	public static float pillMult(Char ch) { return of(ch) == Kind.ALCHEMIST ? 1.2f : 1f; }
-	public static float lifeShare(Char ch) { return of(ch) == Kind.IMMORTAL_VEIN ? 0.5f : 0f; }
+	public static float lifeShare(Char ch) {
+		switch (of(ch)) {
+			case IMMORTAL_VEIN: return 0.5f;
+			case DRAGON_VEIN: return 0.3f;
+			default: return 0f;
+		}
+	}
+
+	/** 0.29: inside Destiny.evasionMult */
+	public static float evasionMult(Char ch) {
+		switch (of(ch)) {
+			case ORPHAN: return 1.1f;
+			case GHOST_BORN: return 1.15f;
+			default: return 1f;
+		}
+	}
+	/** 0.29: inside Destiny.takenMult */
+	public static float takenMult(Char ch) { return of(ch) == Kind.TEMPLE ? 0.9f : 1f; }
+	/** 0.29: inside Destiny.hungerDelay (larger = slower hunger) */
+	public static float hungerDelay(Char ch) { return of(ch) == Kind.HUNTER ? 1f / 0.7f : 1f; }
+	/** 0.29: inside Destiny.regenDelay (larger = slower regen) */
+	public static float regenDelay(Char ch) { return of(ch) == Kind.TEMPLE ? 1f / 1.3f : 1f; }
 
 	public static float meditationMult(Char ch) {
 		switch (of(ch)) {
@@ -102,6 +145,7 @@ public class Origin extends Buff {
 			case THUNDER_BORN: return 0.9f;
 			case IMMORTAL_VEIN: return 1.2f;
 			case EXILE: return 1.4f;
+			case DRAGON_VEIN: return 0.75f;
 			default: return 1f;
 		}
 	}
@@ -110,6 +154,8 @@ public class Origin extends Buff {
 		switch (of(ch)) {
 			case SECT: return 1.5f;
 			case IMMORTAL_VEIN: return 0.7f;
+			case ORPHAN: return 1.25f;
+			case LAST_HEIR: return 1.2f;
 			default: return 1f;
 		}
 	}
@@ -125,6 +171,7 @@ public class Origin extends Buff {
 		switch (of(ch)) {
 			case GREAT: case EXILE: return 1.25f;
 			case SWORD_HEIR: return 0.8f;
+			case GHOST_BORN: return 1.15f;
 			default: return 1f;
 		}
 	}
@@ -134,6 +181,8 @@ public class Origin extends Buff {
 			case HALFBLOOD: return 0.9f;
 			case GREAT: return 1.15f;
 			case EXILE: return 1.1f;
+			case HUNTER: return 0.9f;
+			case DRAGON_VEIN: return 1.1f;
 			default: return 1f;
 		}
 	}
@@ -151,6 +200,7 @@ public class Origin extends Buff {
 			case GREAT: return 1.3f;
 			case THUNDER_BORN: return 0.75f;
 			case EXILE: return 1.4f;
+			case LAST_HEIR: return 1.2f;
 			default: return 1f;
 		}
 	}
@@ -165,41 +215,10 @@ public class Origin extends Buff {
 		Origin o = h.buff(Origin.class);
 		if (o == null || o.chosen || askingFor == o) return;
 		askingFor = o;
-		Game.runOnRenderThread(() -> {
-			final Kind[] kinds = Kind.values();
-			String[] options = new String[kinds.length];
-			for (int i = 0; i < kinds.length; i++) options[i] = kinds[i].unlocked() ? kinds[i].title()
-					: Messages.get(Origin.class, "locked", kinds[i].title(), kinds[i].rebirths);
-			GameScene.show(new WndOptions(Icons.get(Icons.TALENT),
-					Messages.get(Origin.class, "choose_title"),
-					Messages.get(Origin.class, "choose"), options) {
-				@Override
-				protected boolean enabled(int index) {
-					return kinds[index].unlocked();
-				}
-
-				@Override
-				protected boolean hasInfo(int index) {
-					return true;
-				}
-
-				@Override
-				protected void onInfo(int index) {
-					GameScene.show(new WndTitledMessage(Icons.get(Icons.TALENT), kinds[index].title(), kinds[index].desc()));
-				}
-
-				@Override
-				protected void onSelect(int index) {
-					askingFor = null;
-					o.choose(kinds[index]);
-				}
-
-				@Override
-				public void onBackPressed() {
-					//a choice has to be made
-				}
-			});
-		});
+		Game.runOnRenderThread(() -> GameScene.show(new WndOrigin(k -> {
+			askingFor = null;
+			o.choose(k);
+		})));
 	}
 
 	private void choose(Kind k) {
@@ -214,6 +233,8 @@ public class Origin extends Buff {
 			Dungeon.gold += 300;
 		} else if (k == Kind.MERCHANT) {
 			Dungeon.gold += 500;
+		} else if (k == Kind.ORPHAN) {
+			Dungeon.gold = 0;
 		} else if (k == Kind.ALCHEMIST && XianxiaChallenges.pillsAllowed()) {
 			for (int i = 0; i < 3; i++) {
 				com.shatteredpixel.shatteredpixeldungeon.items.Item p = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.randomPill();

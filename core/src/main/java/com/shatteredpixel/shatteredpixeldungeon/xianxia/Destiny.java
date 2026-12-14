@@ -247,7 +247,20 @@ public class Destiny extends Buff {
 		}
 
 		public String effects() {
-			ArrayList<String> out = new ArrayList<>();
+			ArrayList<String> good = new ArrayList<>(), bad = new ArrayList<>();
+			collect(good, bad);
+			ArrayList<String> out = new ArrayList<>(good);
+			out.addAll(bad);
+			return "_" + String.join(", ", out) + "_";
+		}
+
+		/** 0.29: the page's line alone (may be empty) */
+		public String line() { return Messages.get(Destiny.class, "d_" + name().toLowerCase() + "_desc"); }
+		/** 0.29: the effects that help (shown yellow) and those that hurt (shown red) */
+		public String benefits() { ArrayList<String> g = new ArrayList<>(), b = new ArrayList<>(); collect(g, b); return String.join(", ", g); }
+		public String drawbacks() { ArrayList<String> g = new ArrayList<>(), b = new ArrayList<>(); collect(g, b); return String.join(", ", b); }
+
+		private void collect(ArrayList<String> good, ArrayList<String> bad) {
 			boolean rootsDone = false, weaponryDone = false, fistDone = false;
 			for (Stat s : Stat.values()) {
 				int n = v(s);
@@ -267,21 +280,30 @@ public class Destiny extends Buff {
 				if (s.root() || s == Stat.OTHER || s == Stat.ALLROOT) {
 					if (rootsDone) continue;
 					rootsDone = true;
-					roots(out);
+					roots(good, bad);
 					continue;
 				}
 				String t = line(s, n);
-				if (t != null) out.add(t);
+				if (t != null) (benefit(s, n) ? good : bad).add(t);
 			}
-			return "_" + String.join(", ", out) + "_";
 		}
 
-		private void roots(ArrayList<String> out) {
+		/** 0.29: whether a stat value helps the hero */
+		private static boolean benefit(Stat s, int n) {
+			switch (s) {
+				case TRIBP: case HUNGERP: case SHOPP: case TAKENP: return n < 0;
+				case HEARTDEMON: case PLAGUE: case NOSCORE: return false;
+				case ROOTN: return n < 5;
+				default: return s.special() || n > 0;
+			}
+		}
+
+		private void roots(ArrayList<String> good, ArrayList<String> bad) {
 			if (v(Stat.OTHER) == 0 && v(Stat.ALLROOT) != 0) {
 				boolean same = true;
 				for (Stat s : Stat.ROOTS) same &= v(s) == 0;
 				if (same) {
-					out.add(Messages.get(Destiny.class, "s_allroot", sgn(v(Stat.ALLROOT), true)));
+					(v(Stat.ALLROOT) > 0 ? good : bad).add(Messages.get(Destiny.class, "s_allroot", sgn(v(Stat.ALLROOT), true)));
 					return;
 				}
 			}
@@ -289,9 +311,12 @@ public class Destiny extends Buff {
 				if (v(s) == 0 && v(Stat.ALLROOT) == 0) continue;
 				int r = v(s) + v(Stat.ALLROOT);
 				if (v(s) == 0 && v(Stat.OTHER) != 0) continue;
-				out.add(Messages.get(Destiny.class, "s_root", Messages.get(Destiny.class, "e_" + s.name().toLowerCase()), sgn(r, true)));
+				(r > 0 ? good : bad).add(Messages.get(Destiny.class, "s_root", Messages.get(Destiny.class, "e_" + s.name().toLowerCase()), sgn(r, true)));
 			}
-			if (v(Stat.OTHER) != 0) out.add(Messages.get(Destiny.class, "s_other", sgn(v(Stat.OTHER) + v(Stat.ALLROOT), true)));
+			if (v(Stat.OTHER) != 0) {
+				int r = v(Stat.OTHER) + v(Stat.ALLROOT);
+				(r > 0 ? good : bad).add(Messages.get(Destiny.class, "s_other", sgn(r, true)));
+			}
 		}
 
 		private static String line(Stat s, int n) {
@@ -424,10 +449,10 @@ public class Destiny extends Buff {
 		int def = sum(ch, Stat.DEF);
 		float m = def >= 0 ? atLeast(0.7f, 1f - 0.02f * def) : 1f - 0.03f * def;
 		m *= atLeast(0.5f, 1f - sum(ch, Stat.GUARD) / 200f);
-		return m * (1f + sum(ch, Stat.TAKENP) / 100f);
+		return m * (1f + sum(ch, Stat.TAKENP) / 100f) * Origin.takenMult(ch); //0.29: x the origin
 	}
 
-	public static float evasionMult(Char ch)    { return atLeast(0.5f, 1f + sum(ch, Stat.FOOT) / 1000f + sum(ch, Stat.EVAP) / 100f); }
+	public static float evasionMult(Char ch)    { return atLeast(0.5f, 1f + sum(ch, Stat.FOOT) / 1000f + sum(ch, Stat.EVAP) / 100f) * Origin.evasionMult(ch); }
 	public static float accuracyMult(Char ch)   { return atLeast(0.5f, 1f + sum(ch, Stat.FOCUS) / 1000f + sum(ch, Stat.ACCP) / 100f); }
 	public static float hpMult(Char ch)         { return atLeast(0.5f, 1f + sum(ch, Stat.HP) / 800f + sum(ch, Stat.HPP) / 100f); }
 	/** 0.24: 수명 is the lifespan now: +N% of the limit */
@@ -445,12 +470,12 @@ public class Destiny extends Buff {
 
 	/** Hunger.act: larger = slower hunger */
 	public static float hungerDelay(Char ch) {
-		return atLeast(0.4f, 1f + sum(ch, Stat.STAMINA) / 50f) / (1f + sum(ch, Stat.HUNGERP) / 100f);
+		return atLeast(0.4f, 1f + sum(ch, Stat.STAMINA) / 50f) / (1f + sum(ch, Stat.HUNGERP) / 100f) * Origin.hungerDelay(ch); //0.29
 	}
 
 	/** Regeneration.act: larger = slower regen */
 	public static float regenDelay(Char ch) {
-		return 1f / atLeast(0.3f, 1f + sum(ch, Stat.MOOD) / 100f + sum(ch, Stat.REGENP) / 100f);
+		return 1f / atLeast(0.3f, 1f + sum(ch, Stat.MOOD) / 100f + sum(ch, Stat.REGENP) / 100f) * Origin.regenDelay(ch); //0.29
 	}
 
 	/** XianxiaHooks.meditationFactor: 수위, and the elements of the hero's own spirit root */
