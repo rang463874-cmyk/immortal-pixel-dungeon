@@ -94,9 +94,9 @@ public class Lifespan extends Buff {
 		SpiritRoot r = SpiritRoot.get(h);
 		if (r != null && r.has(SpiritRoot.Element.WOOD)) m += 0.2f;
 		DaoBook b = h.buff(DaoBook.class);
-		Gongfa g = b == null ? null : b.main();
-		if (g == Gongfa.EVERGREEN || g == Gongfa.EARTH_VEIN) m += 0.2f;
-		else if (g == Gongfa.AZURE_EMPEROR) m += 0.4f;
+		if (b != null) { //0.25.5: mastered methods add half
+			m += 0.2f * (b.weight(Gongfa.EVERGREEN) + b.weight(Gongfa.EARTH_VEIN)) + 0.4f * b.weight(Gongfa.AZURE_EMPEROR);
+		}
 		if (Treasure.wearing(h, Treasure.JudgeBrush.class) != null) m += 0.2f;
 		return Math.max(0.3f, m);
 	}

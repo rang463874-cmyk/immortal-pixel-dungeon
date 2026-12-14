@@ -245,6 +245,8 @@ public class WndDao extends WndTabbed {
 				final boolean canPick = lock == null && book.main() != method;
 				if (lock != null) msg.append("\n\n").append(lock);
 				else if (book.main() == method) msg.append("\n\n").append(Messages.get(WndDao.class, "m_is_main"));
+				if (book.retained(method) && method.rootOk(h)) msg.append("\n\n").append(Messages.get(WndDao.class, "m_retained", Math.round(DaoBook.RETAINED * 100))); //0.25.5
+				else if (layer >= Gongfa.MAX_LAYER && book.main() == method) msg.append("\n").append(Messages.get(WndDao.class, "m_mastered_main", Math.round(DaoBook.RETAINED * 100)));
 				String[] opts = canPick ? new String[]{Messages.get(WndDao.class, "make_main")} : new String[0];
 				GameScene.show(new WndOptions(method.title(), msg.toString(), opts) {
 					@Override

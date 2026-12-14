@@ -215,9 +215,9 @@ public class DaoBook extends Buff {
 	@Override
 	public boolean act() {
 		for (int i = 0; i < cool.length; i++) if (cool[i] > 0) cool[i]--;
-		Gongfa g = main();
-		if (g != null && g.trait == Gongfa.Trait.REGEN && target.HP < target.HT) {
-			regen += 0.1f * efficiency();
+		float re = traitEff(target, Gongfa.Trait.REGEN); //0.25.5: mastered methods too
+		if (re > 0 && target.HP < target.HT) {
+			regen += 0.1f * re;
 			if (regen >= 1) {
 				int h = (int) regen;
 				regen -= h;
@@ -228,70 +228,101 @@ public class DaoBook extends Buff {
 		return true;
 	}
 
-	// ---- passive effects of the main method (eff = its efficiency) ----
+	// ---- 0.25.5 (owner): a mastered (대성, layer 9) method keeps half its perks when it isn't the main method ----
+
+	public static final float RETAINED = 0.5f;
+
+	/** true for a mastered method that isn't the main one */
+	public boolean retained(Gongfa g) {
+		return g != main() && layer[g.ordinal()] >= Gongfa.MAX_LAYER;
+	}
+
+	/** how strongly g's perks work now: its efficiency as the main method, RETAINED of it when mastered, else 0 */
+	public float perkEff(Gongfa g) {
+		Hero h = (Hero) target;
+		if (g == main()) return g.efficiency(h, layer(g));
+		if (retained(g)) return RETAINED * g.efficiency(h, Gongfa.MAX_LAYER);
+		return 0f;
+	}
+
+	/** share of a flat perk (Lifespan): 1 main, RETAINED mastered, 0 otherwise or without the root */
+	public float weight(Gongfa g) {
+		if (!g.rootOk((Hero) target)) return 0f;
+		return g == main() ? 1f : retained(g) ? RETAINED : 0f;
+	}
+
+	private static float traitEff(Char ch, Gongfa.Trait t) {
+		DaoBook b = of(ch);
+		if (b == null) return 0f;
+		float sum = 0f;
+		for (Gongfa g : Gongfa.values()) if (g.trait == t) sum += b.perkEff(g);
+		return sum;
+	}
+
+	private static float exactEff(Char ch, Element e) {
+		DaoBook b = of(ch);
+		if (b == null) return 0f;
+		float sum = 0f;
+		for (Gongfa g : Gongfa.values()) if (g.element == e) sum += b.perkEff(g);
+		return sum;
+	}
+
+	private static float baseEff(Char ch, Element e) {
+		DaoBook b = of(ch);
+		if (b == null) return 0f;
+		float sum = 0f;
+		for (Gongfa g : Gongfa.values()) if (g.element != null && g.element.base() == e) sum += b.perkEff(g);
+		return sum;
+	}
+
+	private static final Gongfa.Trait[] ON_HIT = { Gongfa.Trait.BLADE, Gongfa.Trait.SPEAR, Gongfa.Trait.SWORD,
+			Gongfa.Trait.FIST, Gongfa.Trait.PALM, Gongfa.Trait.FINGER, Gongfa.Trait.MIND, Gongfa.Trait.CURSE, Gongfa.Trait.BIND };
+
+	// ---- passive effects: the main method's base (eff = its efficiency), element and trait perks of every method
+	//      that works (traitEff/exactEff/baseEff sum perkEff) ----
 
 	private static float eff(Char ch) {
 		DaoBook b = of(ch);
 		return b == null ? 0f : b.efficiency();
 	}
 
-	private static boolean is(Char ch, Element e) {
-		DaoBook b = of(ch);
-		Gongfa g = b == null ? null : b.main();
-		return g != null && g.element != null && g.element.base() == e;
-	}
-
-	private static boolean exact(Char ch, Element e) {
-		DaoBook b = of(ch);
-		Gongfa g = b == null ? null : b.main();
-		return g != null && g.element == e;
-	}
-
-	private static boolean trait(Char ch, Gongfa.Trait t) {
-		DaoBook b = of(ch);
-		Gongfa g = b == null ? null : b.main();
-		return g != null && g.trait == t;
-	}
-
 	public static float meditationMult(Char ch) {
 		float e = eff(ch);
-		return 1f + 0.15f * e + (trait(ch, Gongfa.Trait.MEDITATION) ? 0.15f * e : 0f);
+		return 1f + 0.15f * e + 0.15f * traitEff(ch, Gongfa.Trait.MEDITATION);
 	}
 
 	public static float qiMult(Char ch) {
 		float e = eff(ch);
-		return 1f + 0.08f * e + (trait(ch, Gongfa.Trait.QI) ? 0.12f * e : 0f) + (is(ch, Element.WATER) ? 0.06f * e : 0f);
+		return 1f + 0.08f * e + 0.12f * traitEff(ch, Gongfa.Trait.QI) + 0.06f * baseEff(ch, Element.WATER);
 	}
 
 	public static float damageMult(Char ch) {
-		float e = eff(ch);
-		return 1f + (exact(ch, Element.METAL) ? 0.04f * e : 0f) + (trait(ch, Gongfa.Trait.DAMAGE) ? 0.04f * e : 0f);
+		return 1f + 0.04f * exactEff(ch, Element.METAL) + 0.04f * traitEff(ch, Gongfa.Trait.DAMAGE);
 	}
 
 	public static float hpMult(Char ch) {
-		float e = eff(ch);
-		return 1f + (exact(ch, Element.WOOD) ? 0.04f * e : 0f) + (trait(ch, Gongfa.Trait.HP) ? 0.05f * e : 0f);
+		return 1f + 0.04f * exactEff(ch, Element.WOOD) + 0.05f * traitEff(ch, Gongfa.Trait.HP);
 	}
 
 	public static int armor(Char ch) {
-		float e = eff(ch);
-		float max = (exact(ch, Element.EARTH) ? 1.5f * e : 0f) + (trait(ch, Gongfa.Trait.ARMOR) ? 1.5f * e : 0f);
+		float max = 1.5f * exactEff(ch, Element.EARTH) + 1.5f * traitEff(ch, Gongfa.Trait.ARMOR);
 		int m = Math.round(max);
 		return m <= 0 ? 0 : Random.IntRange(0, m);
 	}
 
 	public static float accuracyMult(Char ch) {
-		return 1f + (exact(ch, Element.THUNDER) ? 0.05f * eff(ch) : 0f) + (trait(ch, Gongfa.Trait.SENSE) ? 0.06f * eff(ch) : 0f);
+		return 1f + 0.05f * exactEff(ch, Element.THUNDER) + 0.06f * traitEff(ch, Gongfa.Trait.SENSE);
 	}
 
 	public static float evasionMult(Char ch) {
-		float e = eff(ch);
-		return 1f + (exact(ch, Element.WIND) ? 0.05f * e : 0f) + (trait(ch, Gongfa.Trait.EVASION) ? 0.05f * e : 0f);
+		return 1f + 0.05f * exactEff(ch, Element.WIND) + 0.05f * traitEff(ch, Gongfa.Trait.EVASION);
 	}
 
 	public static float damageTakenMult(Char ch) {
-		float m = exact(ch, Element.ICE) ? Math.max(0.7f, 1f - 0.03f * eff(ch)) : 1f;
-		if (trait(ch, Gongfa.Trait.WARD)) m *= wardMult(eff(ch));
+		float ice = exactEff(ch, Element.ICE);
+		float m = ice > 0 ? Math.max(0.7f, 1f - 0.03f * ice) : 1f;
+		float ward = traitEff(ch, Gongfa.Trait.WARD);
+		if (ward > 0) m *= wardMult(ward);
 		return m;
 	}
 
@@ -305,23 +336,25 @@ public class DaoBook extends Buff {
 
 	/** 0.8, heart method 대법: critical hits (x1.75) */
 	public static float critMult(Char ch) {
-		if (!trait(ch, Gongfa.Trait.CRIT)) return 1f;
-		return Random.Float() < chance(0.05f, eff(ch), 0.4f) ? 1.75f : 1f;
+		float e = traitEff(ch, Gongfa.Trait.CRIT);
+		if (e <= 0) return 1f;
+		return Random.Float() < chance(0.05f, e, 0.4f) ? 1.75f : 1f;
 	}
 
 	/** 0.8, heart method 신공 / samadhi fire: arts grow faster */
 	public static float artsMult(Char ch) {
-		return trait(ch, Gongfa.Trait.ARTS) ? 1f + 0.1f * eff(ch) : 1f;
+		return 1f + 0.1f * traitEff(ch, Gongfa.Trait.ARTS);
 	}
 
 	/** 0.8: the weapon schools and forbidden paths act when the hero's attack lands (XianxiaHooks.onHeroHit) */
 	public static void onHit(Hero h, Char enemy, int damage) {
 		DaoBook b = of(h);
-		Gongfa g = b == null ? null : b.main();
-		if (g == null || damage <= 0 || enemy == null) return;
-		float e = b.efficiency();
+		if (b == null || damage <= 0 || enemy == null) return;
 		boolean big = enemy.properties().contains(Char.Property.BOSS) || enemy.properties().contains(Char.Property.MINIBOSS);
-		switch (g.trait) {
+		for (Gongfa.Trait t : ON_HIT) { //0.25.5: every school that works, the main one and mastered ones
+		float e = traitEff(h, t);
+		if (e <= 0) continue;
+		switch (t) {
 			case BLADE: //blood-cleaving blade: lifesteal
 				int heal = Math.min(h.HT - h.HP, Math.round(damage * 0.03f * e));
 				if (heal > 0) {
@@ -373,17 +406,17 @@ public class DaoBook extends Buff {
 			default:
 				break;
 		}
+		}
 	}
 
 	public static float spellMult(Char ch) {
-		float e = eff(ch);
-		return 1f + (exact(ch, Element.FIRE) ? 0.06f * e : 0f) + (trait(ch, Gongfa.Trait.SPELL) ? 0.06f * e : 0f);
+		return 1f + 0.06f * exactEff(ch, Element.FIRE) + 0.06f * traitEff(ch, Gongfa.Trait.SPELL);
 	}
 
 	/** an enemy died: blood methods feed on it */
 	public static void onKill(Hero h) {
-		if (!trait(h, Gongfa.Trait.KILL)) return;
-		float e = eff(h);
+		float e = traitEff(h, Gongfa.Trait.KILL);
+		if (e <= 0) return;
 		int heal = Math.min(h.HT - h.HP, Math.round(h.HT * 0.03f * e));
 		if (heal > 0) h.HP += heal;
 		Qi.get(h).gain(e);
