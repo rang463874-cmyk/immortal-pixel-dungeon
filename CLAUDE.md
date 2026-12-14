@@ -131,10 +131,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 14 2026 (0.28): more origins unlocked by rebirth, and breakthroughs (tribulations) much harder (origins and numbers Claude's).
 - Dec 14 2026 (0.29): still more origins; the fate picker's rows get a background that keeps the text readable, and a fate's
   benefits are shown in yellow, its penalties in red (origins Claude's).
+- Dec 14 2026 (0.30): more kinds of weapons, more spirit herbs (영약) and alchemy recipes that use them (all Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.29.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1071 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.30.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1072 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -668,6 +669,14 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   yellow) instead of a WndOptions (18 options overflowed). `Destiny.Fate.line()/benefits()/drawbacks()` (`collect` sorts every effect line by
   `benefit(stat, n)`: TRIBP/HUNGERP/SHOPP/TAKENP good below 0, HEARTDEMON/PLAGUE/NOSCORE bad, ROOTN bad at 5); WndDestiny rows have a dark
   background (`ROW_BG`, picked `ROW_ON` + a gold `STRIPE`, excluded `ROW_OFF`), benefits `BENEFIT` yellow, drawbacks `PENALTY` red; FatesTab too.
+- 0.30.0 (Dec 14 2026): `xianxia/items/Arms` (`XianxiaWeapon` = MeleeWeapon + `art()`, read first in `XianxiaHooks.weaponArt`): TwinSwords
+  T2 sword DLY 0.67, IronFan T2 weaponry (defenseFactor 2 + lvl/2, 20% vertigo 2), EmeiPiercers T2 fist ACC 1.3, ChainWhip T3 RCH 2 ACC 0.9,
+  Guandao T4 RCH 2 DLY 1.5, HeavyJian T5 sword DLY 1.2 (20% paralysis 1, not bosses/minibosses); `Arms.random(depth)` (tiers top-2..top,
+  top = 1 + depth/5) on a fifth of the floors (`onCreateItems`), in the catalog's MELEE_WEAPONS. Six more `SpiritHerb`s icon 7..12 ->
+  `ItemSpriteSheet.XIANXIA_HERBS2` = xy(1, 50): LotusSeed, FireFruit, IronShoot, MoonGrass (weapon art exp), CloudMushroom, StoneMilk (rare,
+  `randomHerb` roll < 5 + 4q); six `Elixir`s icon 50..55 -> `XIANXIA_PILLS4` = xy(1, 51): LotusHeartPill, FireSpiritPill (FireImbue),
+  IronBodyPill, CloudStepPill, MoonBladePill, StoneMilkPill (secret, energy 9), one recipe each (new herb + a seed / spirit pill). Weapon icons
+  `XIANXIA_ARMS` = xy(9, 50). items.png TX_HEIGHT 816 (make_item_icons.py's 0.30 section).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

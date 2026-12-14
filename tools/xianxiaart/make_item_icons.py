@@ -634,3 +634,97 @@ im.paste(Image.new('RGBA', (16, 16)), (6 * 16, (ROW + 16) * 16))
 im.paste(satchel(), (6 * 16, (ROW + 16) * 16))
 im.save(PNG)
 print('items.png', im.size)
+
+# ---- 0.30: row 50 = more spirit herbs (XIANXIA_HERBS2 +0..5) and the mod's weapons (XIANXIA_ARMS = col 9, +0..5),
+# ---- row 51 = the new herbs' pills (XIANXIA_PILLS4, Elixir.icon 50+) ----
+if im.size[1] < (ROW + 19) * 16:
+    big = Image.new('RGBA', (im.size[0], (ROW + 19) * 16)); big.paste(im, (0, 0)); im = big
+
+def herb2(kind):
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    O = (30, 20, 10, 255)
+    if kind == 'lotusseed':    # 청령연자: a green lotus pod with seeds
+        d.polygon([(3, 5), (13, 5), (11, 12), (5, 12)], fill=O)
+        d.polygon([(4, 6), (12, 6), (10, 11), (6, 11)], fill=(90, 170, 110, 255))
+        for x, y in ((6, 7), (8, 7), (10, 7), (7, 9), (9, 9)):
+            d.point((x, y), fill=(230, 240, 200, 255))
+        d.line((8, 12, 8, 15), fill=(60, 120, 70, 255))
+    elif kind == 'firefruit':  # 화령과: an orange fruit wrapped in a flame
+        d.polygon([(8, 1), (11, 5), (9, 4)], fill=(255, 200, 60, 255))
+        d.ellipse((3, 4, 13, 14), fill=O); d.ellipse((4, 5, 12, 13), fill=(255, 110, 30, 255))
+        d.ellipse((5, 6, 8, 9), fill=(255, 220, 120, 255)); d.point((10, 11), fill=(200, 50, 20, 255))
+    elif kind == 'ironshoot':  # 금강죽순: a grey-gold bamboo shoot
+        d.polygon([(8, 1), (12, 14), (4, 14)], fill=O)
+        d.polygon([(8, 2), (11, 13), (5, 13)], fill=(170, 170, 150, 255))
+        for y in (6, 9, 12):
+            d.line((6, y, 10, y), fill=(220, 190, 90, 255))
+    elif kind == 'moongrass':  # 월광초: pale blue blades with a glow
+        for x0, top in ((5, 3), (8, 1), (11, 4)):
+            d.line((x0, 14, x0, top), fill=(170, 210, 255, 255))
+            d.point((x0, top), fill=(255, 255, 255, 255))
+        d.line((4, 14, 12, 14), fill=(70, 110, 160, 255))
+    elif kind == 'mushroom':   # 운무버섯: a white-grey mushroom in mist
+        d.pieslice((2, 3, 14, 13), 180, 360, fill=(210, 215, 230, 255), outline=O)
+        d.rectangle((6, 8, 10, 14), fill=(235, 235, 240, 255), outline=O)
+        d.point((5, 6), fill=(255, 255, 255, 255)); d.point((10, 5), fill=(160, 170, 200, 255))
+    else:                      # 공청석유: a milky drop in a stone cup
+        d.polygon([(2, 9), (14, 9), (12, 14), (4, 14)], fill=O)
+        d.polygon([(3, 10), (13, 10), (11, 13), (5, 13)], fill=(120, 120, 130, 255))
+        d.ellipse((6, 2, 10, 8), fill=(240, 250, 255, 255), outline=(150, 190, 230, 255))
+    return t
+
+def arm(kind):
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    O = (25, 20, 20, 255); S = (215, 225, 235, 255); G = (220, 180, 60, 255)
+    if kind == 'twin':         # 쌍검: two crossed light swords
+        for a, b in (((2, 13), (12, 3)), ((4, 3), (14, 13))):
+            d.line((a, b), fill=O, width=3); d.line((a, b), fill=S)
+        d.line((2, 11, 5, 14), fill=G); d.line((11, 14, 14, 11), fill=G)
+    elif kind == 'fan':        # 철선: an open iron fan
+        d.pieslice((1, 2, 15, 16), 200, 340, fill=O)
+        d.pieslice((2, 3, 14, 15), 202, 338, fill=(110, 115, 125, 255))
+        for ang in (215, 240, 270, 300, 325):
+            import math
+            x = 8 + 6 * math.cos(math.radians(ang)); y = 9 + 6 * math.sin(math.radians(ang))
+            d.line((8, 9, x, y), fill=(60, 60, 70, 255))
+        d.rectangle((7, 9, 9, 14), fill=(150, 40, 40, 255))
+    elif kind == 'emei':       # 아미자: two short spikes with a ring
+        for x in (5, 10):
+            d.line((x, 1, x, 14), fill=O, width=3); d.line((x, 2, x, 13), fill=S)
+            d.ellipse((x - 2, 6, x + 2, 10), outline=G)
+    elif kind == 'whip':       # 구절편: a chain of steel segments
+        pts = [(2, 3), (5, 5), (7, 8), (6, 11), (9, 13), (12, 12), (14, 9)]
+        for i in range(len(pts) - 1):
+            d.line((pts[i], pts[i + 1]), fill=O, width=3)
+        for p in pts:
+            d.point(p, fill=S)
+        d.rectangle((1, 1, 3, 4), fill=(140, 60, 40, 255))
+    elif kind == 'guandao':    # 청룡언월도: a pole with a crescent blade
+        d.line((3, 15, 11, 5), fill=O, width=3); d.line((3, 15, 11, 5), fill=(120, 70, 40, 255))
+        d.polygon([(9, 1), (15, 2), (14, 8), (10, 7)], fill=O)
+        d.polygon([(10, 2), (14, 3), (13, 7), (11, 6)], fill=S)
+        d.point((10, 7), fill=(60, 170, 120, 255))
+    else:                      # 현철중검: a broad dark iron sword without an edge
+        d.polygon([(11, 1), (14, 4), (6, 12), (3, 9)], fill=O)
+        d.polygon([(11, 2), (13, 4), (6, 11), (4, 9)], fill=(70, 75, 90, 255))
+        d.line((2, 10, 6, 14), fill=G, width=2); d.line((1, 15, 3, 13), fill=(110, 60, 40, 255), width=2)
+    return t
+
+PILLS4 = [((150, 220, 170, 255), (240, 255, 245, 255)),  # 50 청심연단
+          ((255, 110, 40, 255), (255, 220, 120, 255)),   # 51 화령단
+          ((200, 180, 90, 255), (255, 245, 190, 255)),   # 52 금강불괴단
+          ((200, 210, 235, 255), (255, 255, 255, 255)),  # 53 운보단
+          ((130, 160, 240, 255), (230, 240, 255, 255)),  # 54 월화검심단
+          ((235, 240, 250, 255), (160, 200, 255, 255))]  # 55 공청선단
+
+for i, k in enumerate(['lotusseed', 'firefruit', 'ironshoot', 'moongrass', 'mushroom', 'stonemilk']):
+    im.paste(Image.new('RGBA', (16, 16)), (i * 16, (ROW + 17) * 16))
+    im.paste(herb2(k), (i * 16, (ROW + 17) * 16))
+for i, k in enumerate(['twin', 'fan', 'emei', 'whip', 'guandao', 'heavy']):
+    im.paste(Image.new('RGBA', (16, 16)), ((8 + i) * 16, (ROW + 17) * 16))
+    im.paste(arm(k), ((8 + i) * 16, (ROW + 17) * 16))
+for i, (c, hi) in enumerate(PILLS4):
+    im.paste(Image.new('RGBA', (16, 16)), (i * 16, (ROW + 18) * 16))
+    im.paste(pill(c, hi), (i * 16, (ROW + 18) * 16))
+im.save(PNG)
+print('items.png', im.size)

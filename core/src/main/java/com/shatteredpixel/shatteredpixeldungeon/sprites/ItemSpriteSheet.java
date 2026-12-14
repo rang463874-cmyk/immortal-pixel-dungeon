@@ -29,7 +29,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 784; //Xianxia: rows 33-49 hold the mod's items (was 512)
+	private static final int TX_HEIGHT = 816; //Xianxia: rows 33-49 hold the mod's items (was 512)
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -821,7 +821,12 @@ public class ItemSpriteSheet {
 	public static final int SPIRIT_SATCHEL  = xy(7, 49);  //Xianxia 0.22: 영물낭 (row 49, col 6)
 	public static final int STORAGE_POUCH   = xy(1, 49);  //Xianxia 0.16: storage pouches, tier 1..8 -> +0..7
 	public static final int MONSTER_LOOT    = xy(1, 48);  //Xianxia 0.14: lower monsters' materials +0..4, treasure materials +5..9, gu king core +10
+	public static final int XIANXIA_HERBS2  = xy(1, 50);  //Xianxia 0.30: more spirit herbs +0..+7
+	public static final int XIANXIA_ARMS    = xy(9, 50);  //Xianxia 0.30: the mod's weapons +0..+7
+	public static final int XIANXIA_PILLS4  = xy(1, 51);  //Xianxia 0.30: pills (Elixir.icon 50+) +0..+15
 	static{
+		for (int i = 0; i < 16; i++) assignItemRect(XIANXIA_HERBS2 + i, 16, 16);
+		for (int i = 0; i < 16; i++) assignItemRect(XIANXIA_PILLS4 + i, 16, 16);
 		for (int i = 0; i < 4; i++) assignItemRect(METHOD_MANUAL + i, 16, 16);
 		for (int i = 0; i < 4; i++) assignItemRect(SPELL_SLIP + i, 16, 16);
 		for (int i = 0; i < 15; i++) assignItemRect(XIANXIA_PILLS + i, 16, 16);

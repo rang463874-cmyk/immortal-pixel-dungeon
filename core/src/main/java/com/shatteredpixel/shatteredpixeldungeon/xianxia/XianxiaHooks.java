@@ -359,6 +359,8 @@ public class XianxiaHooks {
 		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.randomTalisman());
 		//0.13: a treasure on 30% of the floors (40% upper)
 		if (Random.Float() < (isUpper(Dungeon.depth) ? 0.4f : 0.3f)) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 0));
+		//0.30: the mod's weapons on a fifth of the floors
+		if (Random.Int(5) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Arms.random(Dungeon.depth));
 		if (!XianxiaChallenges.pillsAllowed()) return;
 		//spirit herbs (영약): half the floors, every upper floor
 		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritHerb.randomHerb());
@@ -471,6 +473,8 @@ public class XianxiaHooks {
 	public static Art weaponArt(Hero h){
 		KindOfWeapon w = h.belongings.attackingWeapon();
 		if (w instanceof MissileWeapon) return Art.HIDDEN_WEAPON;
+		if (w instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Arms.XianxiaWeapon) //0.30: the mod's weapons
+			return ((com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Arms.XianxiaWeapon) w).art();
 		if (w == null || RingOfForce.fightingUnarmed(h)
 				|| w instanceof Gloves || w instanceof Gauntlet || w instanceof Sai){
 			return Art.FIST;

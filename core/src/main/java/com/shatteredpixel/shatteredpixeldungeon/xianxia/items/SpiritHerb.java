@@ -43,6 +43,7 @@ public abstract class SpiritHerb extends Item {
 
 	@Override
 	public int image() {
+		if (icon() >= 7) return ItemSpriteSheet.XIANXIA_HERBS2 + icon() - 7; //0.30
 		return ItemSpriteSheet.XIANXIA_HERBS + icon();
 	}
 
@@ -92,10 +93,13 @@ public abstract class SpiritHerb extends Item {
 
 	/** 0.16: every herb, for the catalog */
 	public static final Class<?>[] ALL = {Ginseng.class, Lingzhi.class, SnowLotus.class, VermilionFruit.class,
-			BloodGrass.class, DragonFruit.class, NineLeaf.class};
+			BloodGrass.class, DragonFruit.class, NineLeaf.class,
+			LotusSeed.class, FireFruit.class, IronShoot.class, MoonGrass.class, CloudMushroom.class, StoneMilk.class};
 
-	private static final Class<?>[] COMMON = {Ginseng.class, BloodGrass.class, SnowLotus.class};
-	private static final Class<?>[] UNCOMMON = {Lingzhi.class, VermilionFruit.class, NineLeaf.class};
+	private static final Class<?>[] COMMON = {Ginseng.class, BloodGrass.class, SnowLotus.class,
+			FireFruit.class, IronShoot.class, CloudMushroom.class}; //0.30
+	private static final Class<?>[] UNCOMMON = {Lingzhi.class, VermilionFruit.class, NineLeaf.class,
+			LotusSeed.class, MoonGrass.class}; //0.30
 
 	/** mostly common herbs, a third uncommon, 3% the dragon blood fruit */
 	public static Item randomHerb() {
@@ -106,6 +110,7 @@ public abstract class SpiritHerb extends Item {
 	public static Item randomHerb(int quality) {
 		int roll = Random.Int(100);
 		if (roll < 3 + 3 * quality) return new DragonFruit();
+		if (roll < 5 + 4 * quality) return new StoneMilk(); //0.30
 		Class<?>[] pool = roll < 35 + 8 * quality ? UNCOMMON : COMMON;
 		try {
 			return (Item) pool[Random.Int(pool.length)].newInstance();
@@ -191,5 +196,69 @@ public abstract class SpiritHerb extends Item {
 			h.sprite.emitter().burst(Speck.factory(Speck.STAR), 6);
 		}
 		@Override public int value() { return 60 * quantity; }
+	}
+
+	// ========== 0.30 (owner: more spirit herbs and recipes for them) ==========
+
+	/** 청령연자: lotus seeds of a spirit pond: meditation x2 for 150 turns, qi +30% */
+	public static class LotusSeed extends SpiritHerb {
+		@Override protected int icon() { return 7; }
+		@Override protected void eat(Hero h) {
+			Buff.prolong(h, SpiritPill.Gathered.class, 150f);
+			Qi qi = Qi.get(h);
+			qi.gain(qi.max() * 0.3f);
+			h.sprite.emitter().burst(Speck.factory(Speck.CALM), 6);
+		}
+		@Override public int value() { return 50 * quantity; }
+	}
+
+	/** 화령과: a fire spirit fruit: the qi fills up and burns go out */
+	public static class FireFruit extends SpiritHerb {
+		@Override protected int icon() { return 8; }
+		@Override protected void eat(Hero h) {
+			Qi qi = Qi.get(h);
+			qi.gain(qi.max());
+			Buff.detach(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning.class);
+			h.sprite.emitter().burst(Speck.factory(Speck.STAR), 6);
+		}
+	}
+
+	/** 금강죽순: a diamond bamboo shoot: iron skin for 30 turns, heals 10% */
+	public static class IronShoot extends SpiritHerb {
+		@Override protected int icon() { return 9; }
+		@Override protected void eat(Hero h) {
+			Buff.prolong(h, Elixir.IronSkin.class, Elixir.IronSkin.DURATION);
+			heal(h, Math.round(h.HT * 0.1f));
+		}
+	}
+
+	/** 월광초: moonlight grass: insight into the weapon in hand (its art +12 experience) */
+	public static class MoonGrass extends SpiritHerb {
+		@Override protected int icon() { return 10; }
+		@Override protected void eat(Hero h) {
+			ArtsBook.get(h).addExp(XianxiaHooks.weaponArt(h), 12f);
+			h.sprite.emitter().burst(Speck.factory(Speck.STAR), 6);
+		}
+		@Override public int value() { return 50 * quantity; }
+	}
+
+	/** 운무버섯: a cloud mist mushroom: the body fades into mist (invisible 10 turns) */
+	public static class CloudMushroom extends SpiritHerb {
+		@Override protected int icon() { return 11; }
+		@Override protected void eat(Hero h) {
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility.class, 10f);
+		}
+	}
+
+	/** 공청석유: stone milk dripped for ten thousand years: the main method +200 progress, max qi +3 for good */
+	public static class StoneMilk extends SpiritHerb {
+		@Override protected int icon() { return 12; }
+		@Override protected void eat(Hero h) {
+			DaoBook.get(h).addExp(200f);
+			Elixir.QiCap c = Buff.affect(h, Elixir.QiCap.class);
+			c.amount += 3;
+			h.sprite.emitter().burst(Speck.factory(Speck.BLUE_LIGHT), 8);
+		}
+		@Override public int value() { return 200 * quantity; }
 	}
 }

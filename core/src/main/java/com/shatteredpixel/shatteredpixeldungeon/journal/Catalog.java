@@ -203,6 +203,7 @@ public enum Catalog {
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T3.classes);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T4.classes);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T5.classes);
+		MELEE_WEAPONS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Arms.ALL); //Xianxia 0.30: the mod's weapons
 
 		ARMOR.addItems(Generator.Category.ARMOR.classes);
 

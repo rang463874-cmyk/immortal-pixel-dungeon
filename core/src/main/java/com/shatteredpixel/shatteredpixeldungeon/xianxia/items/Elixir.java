@@ -94,6 +94,7 @@ public abstract class Elixir extends Item {
 	public int image() {
 		if (icon() < 12) return ItemSpriteSheet.XIANXIA_PILLS + icon();
 		if (icon() < 19) return ItemSpriteSheet.XIANXIA_PILLS2 + icon() - 12;
+		if (icon() >= 50) return ItemSpriteSheet.XIANXIA_PILLS4 + icon() - 50; //0.30
 		return ItemSpriteSheet.XIANXIA_PILLS3 + icon() - 19;
 	}
 
@@ -161,10 +162,12 @@ public abstract class Elixir extends Item {
 	private static final Class<?>[] COMMON = {HealingPill.class, QiPill.class, FastingPill.class, ClearHeartPill.class,
 			VajraPill.class, SwiftPill.class, FuryPill.class, InvisPill.class, SensePill.class, AntidotePill.class, BloodPill.class,
 			IronSkinPill.class, SwordHeartPill.class, PurgePill.class, FrostHeartPill.class, OceanPill.class, BlazePill.class,
-			PureYangPill.class, UnmovingPill.class, ThunderPill.class};
+			PureYangPill.class, UnmovingPill.class, ThunderPill.class,
+			FireSpiritPill.class, IronBodyPill.class, CloudStepPill.class}; //0.30
 	private static final Class<?>[] RARE = {InsightPill.class, BreakthroughPill.class, MarrowPill.class,
 			FoundationPill.class, RootPill.class, QiCapPill.class, CrystalPill.class, NascentPill.class, SoulPill.class,
-			LifePill.class, RegrowthPill.class, MeridianPill.class, TribulationWardPill.class, LongevityPill.class};
+			LifePill.class, RegrowthPill.class, MeridianPill.class, TribulationWardPill.class, LongevityPill.class,
+			LotusHeartPill.class, MoonBladePill.class, StoneMilkPill.class}; //0.30
 	private static final Class<?>[] PRECIOUS = {GoldenCorePill.class, RevivalPill.class, DivinePill.class, SourcePill.class};
 	/** 0.10: the immortal pills (선단) only lie in the upper realm */
 	private static final Class<?>[] PRECIOUS_UPPER = {GoldenCorePill.class, RevivalPill.class, DivinePill.class,
@@ -177,7 +180,9 @@ public abstract class Elixir extends Item {
 			RootPill.class, QiCapPill.class, CrystalPill.class, NascentPill.class, DivinePill.class, NineGatePill.class,
 			SoulPill.class, LifePill.class, GreatRevivalPill.class, IronSkinPill.class, SwordHeartPill.class, RegrowthPill.class,
 			PurgePill.class, FrostHeartPill.class, OceanPill.class, BlazePill.class, PureYangPill.class, MeridianPill.class,
-			UnmovingPill.class, ThunderPill.class, TribulationWardPill.class, LongevityPill.class, SourcePill.class};
+			UnmovingPill.class, ThunderPill.class, TribulationWardPill.class, LongevityPill.class, SourcePill.class,
+			LotusHeartPill.class, FireSpiritPill.class, IronBodyPill.class, CloudStepPill.class, MoonBladePill.class,
+			StoneMilkPill.class}; //0.30
 
 	private static Class<?>[] precious(int depth) {
 		return XianxiaHooks.isUpper(depth) ? PRECIOUS_UPPER : PRECIOUS;
@@ -569,6 +574,13 @@ public abstract class Elixir extends Item {
 				new PillRecipe(StoneOfClairvoyance.class, MonsterLoot.IronPlate.class, 12, FormationDisk.HeavenSeal.class),
 				new PillRecipe(StoneOfBlast.class, SpiritHerb.DragonFruit.class, 12, FormationDisk.VermilionBird.class),
 				new PillRecipe(StoneOfShock.class, BossLoot.ThunderShard.class, 12, FormationDisk.NineHeavensThunder.class),
+				//0.30: the new spirit herbs
+				new PillRecipe(SpiritHerb.LotusSeed.class, Mageroyal.Seed.class, 4, LotusHeartPill.class),
+				new PillRecipe(SpiritHerb.FireFruit.class, Firebloom.Seed.class, 3, FireSpiritPill.class),
+				new PillRecipe(SpiritHerb.IronShoot.class, Earthroot.Seed.class, 4, IronBodyPill.class),
+				new PillRecipe(SpiritHerb.CloudMushroom.class, Swiftthistle.Seed.class, 3, CloudStepPill.class),
+				new PillRecipe(SpiritHerb.MoonGrass.class, Starflower.Seed.class, 5, MoonBladePill.class),
+				new PillRecipe(SpiritHerb.StoneMilk.class, SpiritPill.class, 9, StoneMilkPill.class),
 		};
 
 		Recipe[] loot0 = MonsterLoot.recipes(); //0.14: the lower monsters' materials
@@ -1186,5 +1198,69 @@ public abstract class Elixir extends Item {
 		}
 		@Override public void storeInBundle(Bundle b) { super.storeInBundle(b); b.put("charges", charges); }
 		@Override public void restoreFromBundle(Bundle b) { super.restoreFromBundle(b); charges = b.getInt("charges"); }
+	}
+
+	// ========== 0.30: pills of the new spirit herbs ==========
+
+	/** 청심연단: a still heart: meditation x2 for 400 turns */
+	public static class LotusHeartPill extends Elixir {
+		@Override protected int icon() { return 50; }
+		@Override protected void take(Hero h) {
+			Buff.prolong(h, SpiritPill.Gathered.class, 400f * potency(h));
+			h.sprite.emitter().burst(Speck.factory(Speck.CALM), 6);
+		}
+		@Override public int value() { return 50 * quantity; }
+	}
+
+	/** 화령단: fire spirit: full qi, and for 30 turns the body burns what it strikes and fears no fire */
+	public static class FireSpiritPill extends Elixir {
+		@Override protected int icon() { return 51; }
+		@Override protected void take(Hero h) {
+			Qi qi = Qi.get(h);
+			qi.gain(qi.max());
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FireImbue.class).set(30f * potency(h));
+		}
+	}
+
+	/** 금강불괴단: an unbreakable body: iron skin for 90 turns and a shield of a quarter of the max HP */
+	public static class IronBodyPill extends Elixir {
+		@Override protected int icon() { return 52; }
+		@Override protected void take(Hero h) {
+			Buff.prolong(h, IronSkin.class, 3f * IronSkin.DURATION * potency(h));
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier.class).setShield(Math.round(h.HT / 4f * potency(h)));
+			h.sprite.emitter().burst(Speck.factory(Speck.LIGHT), 6);
+		}
+	}
+
+	/** 운보단: cloud steps: invisible for 20 turns and hasted for 10 */
+	public static class CloudStepPill extends Elixir {
+		@Override protected int icon() { return 53; }
+		@Override protected void take(Hero h) {
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility.class, 20f * potency(h));
+			Buff.prolong(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class, 10f * potency(h));
+		}
+	}
+
+	/** 월화검심단: moonlit insight into the weapon in hand: its art +40 experience */
+	public static class MoonBladePill extends Elixir {
+		@Override protected int icon() { return 54; }
+		@Override protected void take(Hero h) {
+			ArtsBook.get(h).addExp(XianxiaHooks.weaponArt(h), 40f * potency(h));
+			h.sprite.emitter().burst(Speck.factory(Speck.STAR), 8);
+		}
+		@Override public int value() { return 60 * quantity; }
+	}
+
+	/** 공청선단: the main method +500 progress, max qi +8 and the lifespan limit +3% for good */
+	public static class StoneMilkPill extends Elixir {
+		@Override protected int icon() { return 55; }
+		@Override protected void take(Hero h) {
+			DaoBook.get(h).addExp(500f * potency(h));
+			QiCap c = Buff.affect(h, QiCap.class);
+			c.amount += Math.round(8 * potency(h));
+			Lifespan.addShare(h, 0.03f * potency(h));
+			h.sprite.emitter().burst(Speck.factory(Speck.BLUE_LIGHT), 8);
+		}
+		@Override public int value() { return 150 * quantity; }
 	}
 }
