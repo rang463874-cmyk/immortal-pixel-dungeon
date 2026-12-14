@@ -71,16 +71,27 @@ public class UpperRealmLevel extends CityLevel {
 	/** 0.25.3: names/descriptions for the palace's water, stairs, statues and steles (the rest falls back to the city's) */
 	@Override
 	public String tileName(int tile) {
-		switch (tile) {
-			case Terrain.WATER: return Messages.get(UpperRealmLevel.class, "water_name");
-			case Terrain.CHASM: return Messages.get(UpperRealmLevel.class, "chasm_name");
-			case Terrain.REGION_DECO: case Terrain.REGION_DECO_ALT: return Messages.get(UpperRealmLevel.class, "region_deco_name");
-			default: return super.tileName(tile);
-		}
+		String s = upperTileName(tile);
+		return s != null ? s : super.tileName(tile);
 	}
 
 	@Override
 	public String tileDesc(int tile) {
+		String s = upperTileDesc(tile);
+		return s != null ? s : super.tileDesc(tile);
+	}
+
+	/** shared with UpperBossLevel (0.26); null = the default line */
+	public static String upperTileName(int tile) {
+		switch (tile) {
+			case Terrain.WATER: return Messages.get(UpperRealmLevel.class, "water_name");
+			case Terrain.CHASM: return Messages.get(UpperRealmLevel.class, "chasm_name");
+			case Terrain.REGION_DECO: case Terrain.REGION_DECO_ALT: return Messages.get(UpperRealmLevel.class, "region_deco_name");
+			default: return null;
+		}
+	}
+
+	public static String upperTileDesc(int tile) {
 		switch (tile) {
 			case Terrain.WATER: return Messages.get(UpperRealmLevel.class, "water_desc");
 			case Terrain.CHASM: return Messages.get(UpperRealmLevel.class, "chasm_desc");
@@ -89,7 +100,7 @@ public class UpperRealmLevel extends CityLevel {
 			case Terrain.STATUE: return Messages.get(UpperRealmLevel.class, "statue_desc");
 			case Terrain.STATUE_SP: return Messages.get(UpperRealmLevel.class, "statue_sp_desc");
 			case Terrain.REGION_DECO: case Terrain.REGION_DECO_ALT: return Messages.get(UpperRealmLevel.class, "region_deco_desc");
-			default: return super.tileDesc(tile);
+			default: return null;
 		}
 	}
 
@@ -97,7 +108,7 @@ public class UpperRealmLevel extends CityLevel {
 	public static final int SEALED_EXIT = 23;
 
 	public static boolean sealedExit() {
-		return Dungeon.level instanceof UpperRealmLevel && UpperMobs.bossAlive(Dungeon.level);
+		return (Dungeon.level instanceof UpperRealmLevel || Dungeon.level instanceof UpperBossLevel) && UpperMobs.bossAlive(Dungeon.level);
 	}
 
 	@Override

@@ -125,10 +125,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   alchemy pot, tortoise stele) for the upper tileset; the stele takes the city's flaming pedestal (REGION_DECO) slot.
 - Dec 13 2026 (0.25.4): tall statues may stick out above their tile.
 - Dec 14 2026 (0.25.5): a mastered (대성) method keeps about half its perks after the main method is switched.
+- Dec 14 2026 (0.26): each upper band has one regular floor less and its boss on a boss floor of its own (31/36/41/46).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.25.5 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1067 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.26.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1068 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -638,6 +639,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   armor, accuracy, evasion, ice/ward, crit, arts, spell, qi (trait + water), meditation trait, REGEN in `act`, KILL, the on-hit
   schools looped over `ON_HIT`); the base meditation +15%/qi +8% and Spell.methodFactor/CYCLE stay main-only. `weight(g)` (1/0.5/0,
   root needed) for Lifespan's method bonus. WndDao lines `m_retained`/`m_mastered_main`.
+- 0.26.0 (Dec 14 2026): `xianxia/UpperBossLevel` (Level, 25x29, hall x 2..22 y 4..24 with cut corners, EXIT (12,2), ENTRANCE (12,26),
+  upper tileset/water, no mobs/items/respawns, no chasms) is built by `XianxiaHooks.newLevel` for `UpperMobs.bossFor` depths 31/36/41/46
+  (`isBossDepth`); the boss stands at (12,11), PASSIVE as before. Looks: 31 four spring pools, 36 EMPTY_SP circle + embers, 41 statue
+  rows, 46 steles + qilin. `UpperMobs.decorate` no longer places bosses (saves keep their already built floors). `UpperRealmLevel.
+  upperTileName/upperTileDesc` shared, `sealedExit` covers both levels. Music CITY_BOSS (46 HALLS_BOSS) / CITY_TENSE. Dev menu's
+  next boss floor goes on to 31/36/41/46.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

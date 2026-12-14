@@ -202,7 +202,9 @@ public class XianxiaHooks {
 
 	//Dungeon.newLevel
 	public static Level newLevel(int depth){
-		return isUpper(depth) ? new UpperRealmLevel() : null;
+		if (!isUpper(depth)) return null;
+		//0.26 (owner): the bands' bosses have floors of their own
+		return UpperBossLevel.isBossDepth(depth) ? new UpperBossLevel() : new UpperRealmLevel();
 	}
 
 	//========== cultivation: meditation, kills, medicine ==========

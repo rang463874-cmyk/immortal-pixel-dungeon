@@ -157,8 +157,9 @@ public class WndDevTools extends Window {
 				travel(down);
 			}
 		});
-		final int boss = Math.min(25, (Dungeon.depth / 5 + 1) * 5);
-		if (Dungeon.depth < 25 || Dungeon.branch != 0) addBtn(new RedButton("다음 보스 층으로 (" + boss + "층)") {
+		final int boss = Dungeon.depth < 25 ? (Dungeon.depth / 5 + 1) * 5
+				: Dungeon.depth < 26 ? 25 : Math.min(XianxiaHooks.UPPER_LAST, XianxiaHooks.UPPER_FIRST + 4 + ((Math.max(0, Dungeon.depth - XianxiaHooks.UPPER_FIRST + 1)) / 5) * 5); //0.26: upper boss floors 31/36/41/46
+		if (Dungeon.depth != boss || Dungeon.branch != 0) addBtn(new RedButton("다음 보스 층으로 (" + boss + "층)") {
 			@Override
 			protected void onClick() {
 				hide();
