@@ -86,7 +86,8 @@ public abstract class Elixir extends Item {
 
 	/** the alchemy art's boost */
 	protected static float potency(Hero h) {
-		return (1f + 0.04f * ArtsBook.get(h).power(Art.ALCHEMY)) * Treasure.alchemyMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.pillMult(h);
+		return (1f + 0.04f * ArtsBook.get(h).power(Art.ALCHEMY)) * Treasure.alchemyMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.pillMult(h)
+				* com.shatteredpixel.shatteredpixeldungeon.xianxia.Origin.pillMult(h); //0.28
 	}
 
 	@Override

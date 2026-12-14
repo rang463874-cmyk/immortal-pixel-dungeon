@@ -39,6 +39,10 @@ import java.util.ArrayList;
 //0.24.6 (owner): two more kinds of wave (Kind). The fire tribulation (화겁, from foundation) strikes for less but leaves
 //burning ground (embers) on the struck tiles for EMBER_TURNS turns; the heart demon tribulation (심마겁, from golden
 //core) calls phantoms of the hero that hunt it and are struck by the lightning too.
+//0.28 (owner: breakthroughs far harder): 5 + 2 x realm waves (ascension 16), strikes 22% + 3%/realm of max HP (ascension
+//35%), denser marks, fire/heart waves more often (two heart waves, three for the ascension), lingering lightning from
+//golden core, fewer safe tiles in the converging strike, every third wave from golden core on is a double wave (DOUBLE:
+//a second pattern is marked over the first), and no natural regeneration while the tribulation lasts (Regeneration hook).
 public class Tribulation extends Buff {
 
 	public static final int RADIUS = 3;
@@ -57,18 +61,19 @@ public class Tribulation extends Buff {
 
 	public enum Kind { THUNDER, FIRE, HEART }
 
-	private static final float FIRE_CHANCE = 0.3f;
+	private static final float FIRE_CHANCE = 0.4f;
 	private static final int FIRE_REALM = 1;
 	private static final float FIRE_DAMAGE = 0.7f;
 	private static final float EMBER_DAMAGE = 0.2f;
 	private static final int EMBER_TURNS = 3;
-	private static final float HEART_CHANCE = 0.3f;
+	private static final float HEART_CHANCE = 0.4f;
 	private static final int HEART_REALM = 2;
 
 	private static final float TEMPER_CHANCE = 0.4f;
 	private static final float TEMPER_DAMAGE = 0.35f;
-	private static final float LINGER_CHANCE = 0.35f;
-	private static final int LINGER_REALM = 3;
+	private static final float LINGER_CHANCE = 0.5f;
+	private static final int LINGER_REALM = 2;
+	private static final int DOUBLE_REALM = 2;
 
 	private int wave;
 	private int waves;
@@ -103,7 +108,7 @@ public class Tribulation extends Buff {
 		Tribulation t = Buff.affect(hero, Tribulation.class);
 		t.realm = Realm.of(hero.lvl).ordinal();
 		t.ascension = Realm.isAscension(hero.lvl);
-		t.waves = t.ascension ? 10 : 3 + t.realm;
+		t.waves = t.ascension ? 16 : 5 + 2 * t.realm; //0.28 (was 10 / 3 + realm)
 		t.wave = 0;
 		t.marked = null;
 		t.gold = -1;
@@ -117,11 +122,11 @@ public class Tribulation extends Buff {
 	}
 
 	private float strikePercent(){
-		return ascension ? 0.25f : 0.15f + 0.02f*realm;
+		return ascension ? 0.35f : 0.22f + 0.03f*realm; //0.28 (was 0.25 / 0.15 + 0.02 realm)
 	}
 
 	private int markCount(){
-		return ascension ? 14 : 4 + 2*realm;
+		return ascension ? 20 : 6 + 3*realm; //0.28 (was 14 / 4 + 2 realm)
 	}
 
 	@Override
@@ -155,7 +160,7 @@ public class Tribulation extends Buff {
 
 	private Kind pickKind(Pattern p){
 		if (p == Pattern.CONVERGE || wave == 0) return Kind.THUNDER;
-		int maxHearts = ascension ? 2 : 1;
+		int maxHearts = ascension ? 3 : 2;
 		if ((realm >= HEART_REALM || ascension) && hearts < maxHearts && wave < waves - 1 && Random.Float() < HEART_CHANCE) return Kind.HEART;
 		if ((realm >= FIRE_REALM || ascension) && Random.Float() < FIRE_CHANCE) return Kind.FIRE;
 		return Kind.THUNDER;
@@ -247,7 +252,7 @@ public class Tribulation extends Buff {
 		Random.shuffle(near);
 		switch (p){
 			default: case SCATTER: {
-				int n = Math.min(markCount(), Math.round(near.size() * 0.45f));
+				int n = Math.min(markCount(), Math.round(near.size() * 0.55f));
 				for (int i = 0; i < n; i++) set.add(near.get(i));
 				break;
 			}
@@ -266,7 +271,7 @@ public class Tribulation extends Buff {
 				break;
 			}
 			case CONVERGE: { //everything around the hero but a few safe tiles
-				int safe = Math.max(2, 4 - realm / 2);
+				int safe = Math.max(1, 3 - realm / 2); //0.28 (was max(2, 4 - realm/2))
 				int kept = 0;
 				for (int c : near) {
 					if (kept < safe && Dungeon.level.passable[c] && Actor.findChar(c) == null && !embers.containsKey(c)) { kept++; continue; }
@@ -274,6 +279,20 @@ public class Tribulation extends Buff {
 				}
 				break;
 			}
+		}
+		//0.28: a double wave: a second shape over the first, around the same tile
+		if ((realm >= DOUBLE_REALM || ascension) && p != Pattern.CONVERGE && wave > 0 && wave % 3 == 2) {
+			Pattern q = pick();
+			for (int c : near) {
+				int dx = Math.abs(c % w - hx), dy = Math.abs(c / w - hy);
+				switch (q) {
+					case CROSS: if (dx == 0 || dy == 0) set.add(c); break;
+					case SALTIRE: if (dx == dy) set.add(c); break;
+					case RING: if (Dungeon.level.distance(c, hero.pos) == 3) set.add(c); break;
+					default: if (Random.Int(4) == 0) set.add(c); break;
+				}
+			}
+			if (!told(TOLD_DOUBLE)) GLog.w(Messages.get(Tribulation.class, "double_hint"));
 		}
 		if (lingering != null) for (int c : lingering) if (open(c)) set.add(c);
 		lingering = null;
@@ -329,7 +348,7 @@ public class Tribulation extends Buff {
 	}
 
 	private int told;
-	private static final int TOLD_GOLD = 1, TOLD_LINGER = 2, TOLD_FIRE = 4;
+	private static final int TOLD_GOLD = 1, TOLD_LINGER = 2, TOLD_FIRE = 4, TOLD_DOUBLE = 8;
 	private boolean told(int bit){
 		boolean was = (told & bit) != 0;
 		told |= bit;

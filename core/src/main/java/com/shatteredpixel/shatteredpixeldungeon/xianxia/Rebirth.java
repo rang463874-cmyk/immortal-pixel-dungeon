@@ -181,6 +181,12 @@ public class Rebirth {
 			sb.append("\n").append(Messages.get(Rebirth.class, count() >= c.rebirths ? "content_done" : "content_todo",
 					c.title(), c.rebirths));
 		}
+		//0.28: origins that open with more rebirths
+		for (Origin.Kind k : Origin.Kind.values()) {
+			if (k.rebirths <= Content.ORIGIN.rebirths) continue;
+			sb.append("\n").append(Messages.get(Rebirth.class, count() >= k.rebirths ? "content_done" : "content_todo",
+					Messages.get(Rebirth.class, "origin_unlock", k.title()), k.rebirths));
+		}
 		return sb.toString();
 	}
 

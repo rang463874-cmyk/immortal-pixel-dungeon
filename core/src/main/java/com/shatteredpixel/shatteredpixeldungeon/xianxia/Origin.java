@@ -27,12 +27,27 @@ import com.watabou.utils.Random;
 public class Origin extends Buff {
 
 	public enum Kind {
-		COMMONER,   //no change
-		CLAN,       //clan scion: pills, gold and medicine at the start; meditation -10%
-		HERMIT,     //hermit's disciple: meditation +30%, arts +15%; max HP -10%
-		SECT,       //demonic sect: damage +10%, kill exp +50%; meditation -15%
-		HALFBLOOD,  //half yao blood: max HP +15%, armor +0..2; techniques -10%
-		GREAT;      //reborn great power: max qi +25%, techniques +15%; tribulation +30%
+		COMMONER(2),     //no change
+		CLAN(2),         //clan scion: pills, gold and medicine at the start; meditation -10%
+		HERMIT(2),       //hermit's disciple: meditation +30%, arts +15%; max HP -10%
+		SECT(2),         //demonic sect: damage +10%, kill exp +50%; meditation -15%
+		HALFBLOOD(2),    //half yao blood: max HP +15%, armor +0..2; techniques -10%
+		GREAT(2),        //reborn great power: max qi +25%, techniques +15%; tribulation +30%
+		//0.28 (owner: more origins unlocked by rebirth; Claude's picks), later ones need more rebirths
+		MERCHANT(3),     //merchant house: gold +30%, shop prices -15%, 500 gold; max HP -5%
+		ALCHEMIST(3),    //alchemist family: pills +20%, alchemy art +30%, three pills; damage -10%
+		SWORD_HEIR(4),   //heir of a sword tomb: damage +15%, accuracy +10%; max qi -20%
+		THUNDER_BORN(4), //born in a tribulation's storm: tribulation strikes -25%, armor +0..1; meditation -10%
+		IMMORTAL_VEIN(5),//an immortal's bloodline: lifespan +50%, meditation +20%; kill exp -30%
+		EXILE(6);        //exiled from the heavens: meditation +40%, max qi +25%, techniques +10%; tribulation +40%, max HP -10%
+
+		public final int rebirths;
+
+		Kind(int rebirths) { this.rebirths = rebirths; }
+
+		public boolean unlocked() {
+			return com.watabou.utils.DeviceCompat.isDebug() || Rebirth.count() >= rebirths;
+		}
 
 		public String title() { return Messages.get(Origin.class, "o_" + name().toLowerCase()); }
 		public String desc() { return Messages.get(Origin.class, "o_" + name().toLowerCase() + "_desc"); }
@@ -58,35 +73,87 @@ public class Origin extends Buff {
 		switch (of(ch)) {
 			case HERMIT: return 0.9f;
 			case HALFBLOOD: return 1.15f;
+			case MERCHANT: return 0.95f;
+			case EXILE: return 0.9f;
 			default: return 1f;
 		}
 	}
 
-	public static float damageMult(Char ch) { return of(ch) == Kind.SECT ? 1.1f : 1f; }
+	public static float damageMult(Char ch) {
+		switch (of(ch)) {
+			case SECT: return 1.1f;
+			case ALCHEMIST: return 0.9f;
+			case SWORD_HEIR: return 1.15f;
+			default: return 1f;
+		}
+	}
+
+	public static float accuracyMult(Char ch) { return of(ch) == Kind.SWORD_HEIR ? 1.1f : 1f; }
+	public static float goldMult(Char ch) { return of(ch) == Kind.MERCHANT ? 1.3f : 1f; }
+	public static float shopMult(Char ch) { return of(ch) == Kind.MERCHANT ? 0.85f : 1f; }
+	public static float pillMult(Char ch) { return of(ch) == Kind.ALCHEMIST ? 1.2f : 1f; }
+	public static float lifeShare(Char ch) { return of(ch) == Kind.IMMORTAL_VEIN ? 0.5f : 0f; }
 
 	public static float meditationMult(Char ch) {
 		switch (of(ch)) {
 			case CLAN: return 0.9f;
 			case HERMIT: return 1.3f;
 			case SECT: return 0.85f;
+			case THUNDER_BORN: return 0.9f;
+			case IMMORTAL_VEIN: return 1.2f;
+			case EXILE: return 1.4f;
 			default: return 1f;
 		}
 	}
 
-	public static float killExpMult(Char ch) { return of(ch) == Kind.SECT ? 1.5f : 1f; }
+	public static float killExpMult(Char ch) {
+		switch (of(ch)) {
+			case SECT: return 1.5f;
+			case IMMORTAL_VEIN: return 0.7f;
+			default: return 1f;
+		}
+	}
+
 	public static float artsMult(Char ch) { return of(ch) == Kind.HERMIT ? 1.15f : 1f; }
-	public static float qiMult(Char ch) { return of(ch) == Kind.GREAT ? 1.25f : 1f; }
+
+	/** 0.28: per art (the alchemist family's alchemy) */
+	public static float artsMult(Char ch, Art a) {
+		return artsMult(ch) * (of(ch) == Kind.ALCHEMIST && a == Art.ALCHEMY ? 1.3f : 1f);
+	}
+
+	public static float qiMult(Char ch) {
+		switch (of(ch)) {
+			case GREAT: case EXILE: return 1.25f;
+			case SWORD_HEIR: return 0.8f;
+			default: return 1f;
+		}
+	}
 
 	public static float techniqueMult(Char ch) {
 		switch (of(ch)) {
 			case HALFBLOOD: return 0.9f;
 			case GREAT: return 1.15f;
+			case EXILE: return 1.1f;
 			default: return 1f;
 		}
 	}
 
-	public static int armor(Char ch) { return of(ch) == Kind.HALFBLOOD ? Random.IntRange(0, 2) : 0; }
-	public static float tribulationMult(Char ch) { return of(ch) == Kind.GREAT ? 1.3f : 1f; }
+	public static int armor(Char ch) {
+		switch (of(ch)) {
+			case HALFBLOOD: return Random.IntRange(0, 2);
+			case THUNDER_BORN: return Random.IntRange(0, 1);
+			default: return 0;
+		}
+	}
+
+	public static float tribulationMult(Char ch) {
+		switch (of(ch)) {
+			case GREAT: return 1.3f;
+			case THUNDER_BORN: return 0.75f;
+			case EXILE: return 1.4f;
+			default: return 1f;
+		}
+	}
 
 	/** initHero: the choice is still to come */
 	public static void onInitHero(Hero h) {
@@ -101,10 +168,16 @@ public class Origin extends Buff {
 		Game.runOnRenderThread(() -> {
 			final Kind[] kinds = Kind.values();
 			String[] options = new String[kinds.length];
-			for (int i = 0; i < kinds.length; i++) options[i] = kinds[i].title();
+			for (int i = 0; i < kinds.length; i++) options[i] = kinds[i].unlocked() ? kinds[i].title()
+					: Messages.get(Origin.class, "locked", kinds[i].title(), kinds[i].rebirths);
 			GameScene.show(new WndOptions(Icons.get(Icons.TALENT),
 					Messages.get(Origin.class, "choose_title"),
 					Messages.get(Origin.class, "choose"), options) {
+				@Override
+				protected boolean enabled(int index) {
+					return kinds[index].unlocked();
+				}
+
 				@Override
 				protected boolean hasInfo(int index) {
 					return true;
@@ -139,6 +212,13 @@ public class Origin extends Buff {
 			heal.identify();
 			heal.quantity(2).collect();
 			Dungeon.gold += 300;
+		} else if (k == Kind.MERCHANT) {
+			Dungeon.gold += 500;
+		} else if (k == Kind.ALCHEMIST && XianxiaChallenges.pillsAllowed()) {
+			for (int i = 0; i < 3; i++) {
+				com.shatteredpixel.shatteredpixeldungeon.items.Item p = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.randomPill();
+				if (p != null && !p.collect()) Dungeon.level.drop(p, h.pos);
+			}
 		}
 		h.updateHT(false);
 		Qi.get(h);

@@ -55,7 +55,7 @@ public class XianxiaHooks {
 
 	public static void train(Art a, float mult){
 		Hero h = hero();
-		if (h != null && h.isAlive()) book(h).train(a, mult * Rebirth.artsMult() * Origin.artsMult(h) * Destiny.artsMult(h, a));
+		if (h != null && h.isAlive()) book(h).train(a, mult * Rebirth.artsMult() * Origin.artsMult(h, a) * Destiny.artsMult(h, a));
 	}
 
 	public static void train(Art a){
@@ -486,7 +486,7 @@ public class XianxiaHooks {
 
 	//Hero.attackSkill
 	public static float accuracyMult(Hero h){
-		float m = (1f + 0.04f * power(h, weaponArt(h))) * DaoBook.accuracyMult(h) * Destiny.accuracyMult(h);
+		float m = (1f + 0.04f * power(h, weaponArt(h))) * DaoBook.accuracyMult(h) * Destiny.accuracyMult(h) * Origin.accuracyMult(h);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.ACCURACY;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.ACCURACY;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.ACCURACY;

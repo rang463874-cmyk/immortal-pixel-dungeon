@@ -435,12 +435,12 @@ public class Destiny extends Buff {
 	public static float qiMult(Char ch)         { return atLeast(0.5f, 1f + sum(ch, Stat.QI) / 400f + sum(ch, Stat.QIP) / 100f); }
 	public static float killExpMult(Char ch)    { return atLeast(0f, 1f + sum(ch, Stat.CULT) / 100f + sum(ch, Stat.KEXPP) / 100f); }
 	public static float tribulationMult(Char ch){ return atLeast(0.3f, 1f + sum(ch, Stat.TRIBP) / 100f); }
-	public static float goldMult(Char ch)       { return atLeast(0.3f, 1f + sum(ch, Stat.LUCK) / 100f + sum(ch, Stat.GOLDP) / 100f); }
+	public static float goldMult(Char ch)       { return atLeast(0.3f, 1f + sum(ch, Stat.LUCK) / 100f + sum(ch, Stat.GOLDP) / 100f) * Origin.goldMult(ch); } //0.28: x the merchant origin
 	public static float speedMult(Char ch)      { return atLeast(0.5f, 1f + sum(ch, Stat.SPEED) / 200f); }
 
 	public static float shopMult(Char ch) {
 		float charm = Math.max(-0.3f, Math.min(0.3f, sum(ch, Stat.CHARM) / 2000f));
-		return atLeast(0.3f, (1f - charm) * (1f - sum(ch, Stat.MARKET) / 100f) * (1f + sum(ch, Stat.SHOPP) / 100f));
+		return atLeast(0.3f, (1f - charm) * (1f - sum(ch, Stat.MARKET) / 100f) * (1f + sum(ch, Stat.SHOPP) / 100f)) * Origin.shopMult(ch); //0.28
 	}
 
 	/** Hunger.act: larger = slower hunger */

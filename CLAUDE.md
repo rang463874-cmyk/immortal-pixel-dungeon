@@ -128,10 +128,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 14 2026 (0.26): each upper band has one regular floor less and its boss on a boss floor of its own (31/36/41/46).
 - Dec 14 2026 (0.27): the upper realm shrinks too: three regular floors + the boss floor per band, 27..42 (bosses 30/34/38/42);
   its chasm (sea of clouds) is made very dark like the other regions' chasms.
+- Dec 14 2026 (0.28): more origins unlocked by rebirth, and breakthroughs (tribulations) much harder (origins and numbers Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.27.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1069 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.28.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1070 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -652,6 +653,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   numbers (UpperMob/CelestialMight tier, RealmSuppression.realmOfDepth, Treasure.maxTier, DaoLoot.maxGrade, StoragePouch tier).
   Saves deeper than 42 are not handled. `make_upper_tiles.py`: `dark` (x`CHASM_DARK` 0.16 + `CHASM_NIGHT`) for CHASM/CHASM_WATER,
   the edge tile below its `CHASM_LIP` 4 rows (0.40, 0.25, then 0.16), `fade` = CHASM_WALL from the wall face (80) sinking into it.
+- 0.28.0 (Dec 14 2026): `Origin.Kind(rebirths)` + `unlocked()` (debug: all): six more origins MERCHANT/ALCHEMIST 3, SWORD_HEIR/THUNDER_BORN 4,
+  IMMORTAL_VEIN 5, EXILE 6 (locked ones shown dimmed with `locked`; new hooks `accuracyMult` (XianxiaHooks accuracy), `goldMult`/`shopMult`
+  (inside Destiny's), `pillMult` (Elixir.potency), `lifeShare` (Lifespan.limitMult), `artsMult(ch, art)` (alchemy +30%); start gold/pills in
+  `choose`); `Rebirth.unlockList` lists them (`origin_unlock`). `Tribulation`: waves 5 + 2 x realm (ascension 16), strike 22% + 3%/realm
+  (ascension 35%), marks 6 + 3 x realm (20) and 55% of the scatter area, FIRE/HEART 40%, hearts 2 (3), linger from realm 2 at 50%, converge
+  keeps max(1, 3 - realm/2) tiles, double waves (`DOUBLE_REALM` 2, every wave % 3 == 2: a second pattern added, `double_hint`), and
+  `Regeneration.regenOn` is off while a Tribulation buff is on (//Xianxia).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

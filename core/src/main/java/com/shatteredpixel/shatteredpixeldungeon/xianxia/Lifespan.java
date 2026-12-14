@@ -90,7 +90,7 @@ public class Lifespan extends Buff {
 	/** the share of the limit the things below add */
 	public float limitMult() {
 		Hero h = (Hero) target;
-		float m = 1f + bonusShare + Destiny.lifeShare(h);
+		float m = 1f + bonusShare + Destiny.lifeShare(h) + Origin.lifeShare(h); //0.28: immortal vein
 		SpiritRoot r = SpiritRoot.get(h);
 		if (r != null && r.has(SpiritRoot.Element.WOOD)) m += 0.2f;
 		DaoBook b = h.buff(DaoBook.class);
