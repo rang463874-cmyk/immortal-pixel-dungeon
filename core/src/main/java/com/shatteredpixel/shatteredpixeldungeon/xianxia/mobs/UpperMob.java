@@ -96,7 +96,7 @@ public abstract class UpperMob extends Mob implements UpperSprites.Tinted {
 		if (sprite != null && (sprite.visible || target.sprite != null && target.sprite.visible)) {
 			sprite.turnTo(pos, target.pos);
 			MagicMissile.boltFromChar(sprite.parent, boltType, sprite, target.pos, () -> {
-				boltLands(target);
+				if (boltLands(target)) com.shatteredpixel.shatteredpixeldungeon.xianxia.MobFx.boltHit(boltType, target.pos); //0.34
 				next();
 			});
 			return false;
@@ -105,17 +105,19 @@ public abstract class UpperMob extends Mob implements UpperSprites.Tinted {
 		return true;
 	}
 
-	private void boltLands(Char target) {
-		if (!target.isAlive()) return;
+	private boolean boltLands(Char target) {
+		if (!target.isAlive()) return false;
 		if (hit(this, target, true)) {
 			onBoltHit(target);
 			if (target == Dungeon.hero && !target.isAlive()) {
 				Dungeon.fail(this);
 				GLog.n(Messages.get(UpperMob.class, "bolt_kill", name()));
 			}
+			return true;
 		} else if (target.sprite != null) {
 			target.sprite.showStatus(CharSprite.NEUTRAL, target.defenseVerb());
 		}
+		return false;
 	}
 
 	/** what a bolt that hits does; damage included */

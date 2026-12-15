@@ -136,10 +136,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   more spirit herbs and recipes (all Claude's).
 - Dec 15 2026 (0.32): more talismans and kinds of armor (all Claude's).
 - Dec 15 2026 (0.33): twelve more formation disks and twelve more talismans with recipes (all Claude's).
+- Dec 15 2026 (0.34): attack effects for ordinary monsters too (pictures and mapping Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.33.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1075 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.34.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1076 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -711,6 +712,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   within 2, x0.8 each), BloodBurstT (bleed d/2, heal 30%), AweT (weakness 10 all, terror 10 non-bosses), ThornT (Recoil 20 turns),
   IceCoffinT (frost 8, bosses chill + x1.2); 상품 SkyFireT (all in sight x1.3 + burning), SwordRainT (CELL 5x5 x1.6). Recipes (stone +
   seed/herb, scroll + seed/herb) in `Elixir.recipes()` (148, no duplicate pairs). items.png TX_HEIGHT 880 (make_item_icons.py's 0.33 section).
+- 0.34.0 (Dec 15 2026): `xianxia/MobFx`: `melee(attacker, target, dmg)` from Char.attack right after `attackProc` (//Xianxia) draws a picture
+  on the target of an adjacent blow by any Mob that isn't a BOSS, in the hero's sight: `Style` SLASH (the hero's `xianxia_slash_line`,
+  default), CLAW, BITE (jaws snap shut by y scale), SMASH (grows) from `STYLES` (class simple names, vanilla and xianxia, walked up the
+  superclasses; INORGANIC -> SMASH), tinted by `colour` (FIERY/ICY/ELECTRIC/ACIDIC/DEMONIC/UNDEAD, else blood red for claw/bite, warm for
+  smash, steel white for slash), x1.25 on a killing blow. `boltHit(boltType, cell)`: LowerMob/UpperMob `castBolt` bursts where a bolt hits
+  (`boltLands` returns whether it hit): `HeroFx.impact` by element, shadow/corrosion/other a tinted smash. Pictures
+  `effects/xianxia_mob_{claw,bite,smash}.png` (white + soft glow) by `tools/xianxiaart/make_mob_fx.py` (preview fx_art/mob_fx_preview.png).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

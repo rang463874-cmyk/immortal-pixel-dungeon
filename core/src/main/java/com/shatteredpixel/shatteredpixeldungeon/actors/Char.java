@@ -502,6 +502,7 @@ public abstract class Char extends Actor {
 				}
 
 				effectiveDamage = attackProc(enemy, effectiveDamage);
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.MobFx.melee(this, enemy, effectiveDamage); //Xianxia 0.34: ordinary monsters' attack effects
 			}
 			if (visibleFight) {
 				if (effectiveDamage > 0 || !enemy.blockSound(Random.Float(0.96f, 1.05f))) {
