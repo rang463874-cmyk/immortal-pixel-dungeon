@@ -163,7 +163,7 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.40.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1086 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.40.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1087 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -835,6 +835,8 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   (`OmenShade` = MirrorDemon copy without braziers); each sets an `omens` bit, `HeartDemon.cooldown` +2 for that path (0 orthodox, 1
   demonic, 2 yao skills) and all three cancel the merged form's -1. Strings `xianxia.mobs.upperquests*`. Not done: the bounty's extra
   skill (an on-hit effect instead), envoys as NPCs (a window), a real hidden room for the second relic.
+- 0.40.1 (Dec 15 2026): WndYaoRace and WndOrigin laid out their ScrollPane before `resize`, so its camera was placed from the
+  unplaced window and the rows drew in the screen's bottom-left corner; `pane.setRect` now runs after `resize`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

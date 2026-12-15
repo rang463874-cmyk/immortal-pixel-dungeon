@@ -85,7 +85,6 @@ public class WndYaoRace extends Window {
 		add(pane);
 		float maxPane = PixelScene.uiCamera.height * 0.85f - top - BTN_H - 2 * GAP;
 		float paneH = Math.min(y, Math.max(60, maxPane));
-		pane.setRect(0, top, width, paneH);
 
 		btnConfirm = new RedButton(Messages.get(WndYaoRace.class, "confirm")) {
 			@Override
@@ -102,6 +101,8 @@ public class WndYaoRace extends Window {
 		add(btnConfirm);
 
 		resize(width, (int) (btnY + BTN_H));
+		//the pane's camera is placed from the window's, so lay it out only once the window has its size and place
+		pane.setRect(0, top, width, paneH);
 		refresh();
 	}
 
