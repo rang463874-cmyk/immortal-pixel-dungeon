@@ -28,13 +28,19 @@ public class WndYaoRace extends Window {
 	private static final int WIDTH_P = 132, WIDTH_L = 220, BTN_H = 18, GAP = 2;
 
 	private final Choice choice;
+	private final Choice preview; //0.36.1: shows the looked-at race's illustration behind the window (null = cancelled)
 	private final ArrayList<Row> rows = new ArrayList<>();
 	private Lineage.Race picked = Lineage.Race.FOX;
 	private final RedButton btnConfirm;
 
 	public WndYaoRace(Choice choice) {
+		this(choice, null);
+	}
+
+	public WndYaoRace(Choice choice, Choice preview) {
 		super();
 		this.choice = choice;
+		this.preview = preview;
 		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
 
 		RenderedTextBlock title = PixelScene.renderTextBlock(Messages.get(WndYaoRace.class, "title"), 9);
@@ -69,6 +75,7 @@ public class WndYaoRace extends Window {
 						if (r.kind.unlocked()) {
 							picked = r.kind;
 							refresh();
+							if (preview != null) preview.chosen(picked);
 						}
 						return;
 					}
@@ -85,6 +92,8 @@ public class WndYaoRace extends Window {
 			protected void onClick() {
 				if (picked == null) return;
 				hide();
+				Lineage.remember(picked);
+				if (preview != null) preview.chosen(null);
 				WndYaoRace.this.choice.chosen(picked);
 			}
 		};
@@ -106,6 +115,7 @@ public class WndYaoRace extends Window {
 	@Override
 	public void onBackPressed() {
 		hide();
+		if (preview != null) preview.chosen(null);
 	}
 
 	private class Row extends Component {

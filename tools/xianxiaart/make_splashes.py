@@ -2,12 +2,15 @@
 
 The Gemini sparkle in the bottom-right corner is filled in from its border."""
 import os
+import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "core", "src", "main", "assets", "splashes")
-CLASSES = ["orthodox", "demonic", "yao", "wanderer"]
+CLASSES = ["orthodox", "demonic", "yao", "wanderer",
+           # 0.36.1: the yao races (carp by growth stage)
+           "yao_carp_0", "yao_carp_1", "yao_carp_2", "yao_carp_3", "yao_azure", "yao_tiger", "yao_phoenix", "yao_tortoise"]
 
 
 SPARKLE = (0.911, 0.836)   # the star's centre, the same spot in every Gemini picture
@@ -36,7 +39,10 @@ def erase_sparkle(im):
 
 
 def main():
+    only = set(sys.argv[1:])
     for c in CLASSES:
+        if only and c not in only:
+            continue
         im = Image.open(os.path.join(HERE, "splash_art", c + ".png")).convert("RGB")
         im, spot = erase_sparkle(im)
         im = im.resize((800, 450), Image.LANCZOS)

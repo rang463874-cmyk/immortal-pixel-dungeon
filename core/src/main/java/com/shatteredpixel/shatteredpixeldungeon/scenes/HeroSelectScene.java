@@ -164,6 +164,9 @@ public class HeroSelectScene extends PixelScene {
 						ShatteredPixelDungeon.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndYaoRace(race -> {
 							com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.pending = race;
 							ShatteredPixelDungeon.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndDestiny(this::startRun));
+						}, race -> { //Xianxia 0.36.1: the race's illustration behind the window
+							com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.previewRace = race;
+							setSelectedHero(HeroClass.YAO);
 						}));
 						return;
 					}
@@ -431,13 +434,26 @@ public class HeroSelectScene extends PixelScene {
 		}
 	}
 
+	//Xianxia 0.36.1
+	private static float splashFocus(HeroClass cl) {
+		if (cl == HeroClass.YAO) {
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.Race r = com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.shownRace();
+			if (com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.splash(r, 0) != null)
+				return com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.splashFocus(r, 0);
+		}
+		return cl.splashFocus();
+	}
+
 	private void setSelectedHero(HeroClass cl){
 		GamesInProgress.selectedClass = cl;
 		GamesInProgress.randomizedClass = false;
 
 		try {
 			//loading these big jpgs fails sometimes, so we have a catch for it
-			background.texture(cl.splashArt());
+			//Xianxia 0.36.1: a yao cultivator shows the last picked (or looked-at) race's illustration
+			String art = cl == HeroClass.YAO ? com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.splash(
+					com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.shownRace(), 0) : null;
+			background.texture(art != null ? art : cl.splashArt());
 		} catch (Exception e){
 			Game.reportException(e);
 			background.texture(TextureCache.createSolid(0xFF2d2f31));
@@ -481,7 +497,7 @@ public class HeroSelectScene extends PixelScene {
 
 			//Xianxia: portrait screens show the part of the illustration where the character stands
 			float bw = background.width();
-			background.x = Math.min(0, Math.max(Camera.main.width - bw, Camera.main.width/2f - cl.splashFocus()*bw));
+			background.x = Math.min(0, Math.max(Camera.main.width - bw, Camera.main.width/2f - splashFocus(cl)*bw));
 			PixelScene.align(background);
 			fadeLeft.x = background.x-5;
 			fadeRight.x = background.x + bw + 5;

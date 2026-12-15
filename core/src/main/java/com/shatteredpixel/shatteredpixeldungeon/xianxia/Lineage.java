@@ -95,6 +95,49 @@ public class Lineage {
 	/** picked on the hero select screen, moved into the buff by onInitHero */
 	public static Race pending = null;
 
+	// ---- 0.36.1: the owner's race illustrations ----
+
+	/** the race being looked at in WndYaoRace, shown on the hero select screen; null = the last race picked */
+	public static Race previewRace = null;
+
+	private static final String LAST_RACE = "xianxia_last_race";
+
+	public static void remember(Race r) {
+		com.shatteredpixel.shatteredpixeldungeon.SPDSettings.put(LAST_RACE, r.name());
+	}
+
+	/** the race the yao cultivator's select screen shows */
+	public static Race shownRace() {
+		if (previewRace != null) return previewRace;
+		try {
+			return Race.valueOf(com.shatteredpixel.shatteredpixeldungeon.SPDSettings.getString(LAST_RACE, Race.FOX.name()));
+		} catch (Exception e) {
+			return Race.FOX;
+		}
+	}
+
+	/** the race's illustration (the carp's by growth stage 0..3), or null if the owner hasn't drawn one */
+	public static String splash(Race r, int stage) {
+		switch (r) {
+			case CARP: return "splashes/yao_carp_" + Math.max(0, Math.min(3, stage)) + ".jpg";
+			case AZURE: case TIGER: case PHOENIX: case TORTOISE:
+				return "splashes/yao_" + r.name().toLowerCase() + ".jpg";
+			default: return null;
+		}
+	}
+
+	/** where the character stands in the illustration (x share), for portrait screens */
+	public static float splashFocus(Race r, int stage) {
+		switch (r) {
+			case CARP: return new float[]{0.33f, 0.30f, 0.20f, 0.22f}[Math.max(0, Math.min(3, stage))];
+			case AZURE: return 0.23f;
+			case TIGER: return 0.32f;
+			case PHOENIX: return 0.21f;
+			case TORTOISE: return 0.17f;
+			default: return HeroClass.YAO.splashFocus();
+		}
+	}
+
 	// ---- the yao bloodline ----
 
 	public static class Blood extends Buff {
@@ -131,6 +174,14 @@ public class Lineage {
 						h.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Lineage.class, "carp_name_" + s));
 						h.sprite.emitter().burst(Speck.factory(Speck.STAR), 12);
 					}
+					//0.36.1 (owner): the new form's illustration
+					final int shown = s;
+					com.watabou.noosa.Game.runOnRenderThread(() -> {
+						if (com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon.scene() instanceof GameScene)
+							GameScene.show(new WndSplash(splash(Race.CARP, shown),
+									Messages.get(Lineage.class, "carp_name_" + shown),
+									Messages.get(Lineage.class, "carp_stage_" + shown)));
+					});
 				}
 			}
 			spend(TICK);
