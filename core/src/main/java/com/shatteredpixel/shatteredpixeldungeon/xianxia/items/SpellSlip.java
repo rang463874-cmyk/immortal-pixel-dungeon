@@ -68,6 +68,10 @@ public class SpellSlip extends Item {
 			GLog.w(Messages.get(this, "already"));
 			return;
 		}
+		if (book.superseded(spell)) { //0.34.1: a better planting spell already replaced this one
+			GLog.w(Messages.get(this, "superseded"));
+			return;
+		}
 		String why = spell.lockReason(hero);
 		if (why != null) {
 			GLog.w(Messages.get(this, "cannot", spell.title()) + " " + why);
@@ -78,8 +82,11 @@ public class SpellSlip extends Item {
 		hero.busy();
 		hero.sprite.operate(hero.pos);
 		Sample.INSTANCE.play(Assets.Sounds.READ);
+		Spell old = null;
+		if (spell.freeSlot()) for (Spell s : Spell.values()) if (s.freeSlot() && book.knows(s)) old = s;
 		if (book.learn(spell)) {
 			GLog.p(Messages.get(this, "learned", spell.title()));
+			if (old != null) GLog.i(Messages.get(this, "replaced", old.title(), spell.title())); //0.34.1
 			String lock = spell.lockReason(hero);
 			if (lock != null) GLog.w(lock);
 			else if (book.slottedCount() < DaoBook.slots(hero)) {
@@ -105,6 +112,8 @@ public class SpellSlip extends Item {
 		if (h != null) {
 			sb.append("\n\n").append(spell.desc(h));
 			if (DaoBook.get(h).knows(spell)) sb.append("\n\n").append(Messages.get(this, "already"));
+			else if (DaoBook.get(h).superseded(spell)) sb.append("\n\n").append(Messages.get(this, "superseded"));
+			else if (spell.freeSlot()) sb.append("\n\n").append(Messages.get(this, "replaces"));
 			else {
 				String lock = spell.lockReason(h);
 				if (lock != null) sb.append("\n\n").append(lock);

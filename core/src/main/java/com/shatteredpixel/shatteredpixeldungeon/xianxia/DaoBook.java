@@ -99,9 +99,48 @@ public class DaoBook extends Buff {
 	}
 
 	public boolean learn(Spell s) {
-		if (knownS[s.ordinal()]) return false;
+		if (knownS[s.ordinal()] || superseded(s)) return false;
 		knownS[s.ordinal()] = true;
+		if (s.freeSlot()) keepPlanting(s); //0.34.1
 		return true;
+	}
+
+	/** 0.34.1 (owner): the herb-growing (영식) spells replace each other: the best grade known, -1 for none */
+	public int plantGrade() {
+		int g = -1;
+		for (Spell s : Spell.values()) if (s.freeSlot() && knownS[s.ordinal()]) g = Math.max(g, s.grade);
+		return g;
+	}
+
+	/** a planting spell the hero has outgrown (a better one replaced it) */
+	public boolean superseded(Spell s) {
+		return s.freeSlot() && !knownS[s.ordinal()] && s.grade <= plantGrade();
+	}
+
+	/** forgets every other planting spell; the quick-cast bar's button moves to the new one */
+	private void keepPlanting(Spell keep) {
+		String to = "S:" + keep.name();
+		for (Spell s : Spell.values()) {
+			if (!s.freeSlot() || s == keep) continue;
+			knownS[s.ordinal()] = false;
+			slotted[s.ordinal()] = false;
+			int i = quick.indexOf("S:" + s.name());
+			if (i >= 0) {
+				if (quick.contains(to)) quick.remove(i);
+				else quick.set(i, to);
+			}
+		}
+	}
+
+	/** loading / start: only the best planting spell stays, the sowing spell if none */
+	private void tidyPlanting() {
+		Spell best = null;
+		for (Spell s : Spell.values()) {
+			if (s.freeSlot() && knownS[s.ordinal()] && (best == null || s.grade > best.grade)) best = s;
+		}
+		if (best == null) best = Spell.SOW_SPIRIT;
+		knownS[best.ordinal()] = true;
+		keepPlanting(best);
 	}
 
 	// ---- methods ----
@@ -551,6 +590,6 @@ public class DaoBook extends Buff {
 			if (main >= 0) knownM[main] = true;
 			for (int i = 0; i < slotted.length; i++) if (slotted[i]) knownS[i] = true;
 		}
-		knownS[Spell.SOW_SPIRIT.ordinal()] = true; //0.22: older saves learn the first planting spell too
+		tidyPlanting(); //0.22: older saves learn the first planting spell too; 0.34.1: only the best one stays
 	}
 }

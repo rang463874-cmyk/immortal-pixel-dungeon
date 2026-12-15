@@ -84,7 +84,7 @@ public class ArtsBook extends Buff {
 		DaoBook b = target.buff(DaoBook.class);
 		if (b == null) return 0;
 		int n = 0;
-		for (Spell s : Spell.values()) if (s.grade >= grade && b.knows(s)) n++;
+		for (Spell s : Spell.values()) if (s.grade >= grade && (b.knows(s) || b.superseded(s))) n++;
 		return n;
 	}
 

@@ -137,10 +137,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 15 2026 (0.32): more talismans and kinds of armor (all Claude's).
 - Dec 15 2026 (0.33): twelve more formation disks and twelve more talismans with recipes (all Claude's).
 - Dec 15 2026 (0.34): attack effects for ordinary monsters too (pictures and mapping Claude's).
+- Dec 15 2026 (0.34.1): bosses' melee blows get effects too; herb-growing (영식) spells replace each other: learning a
+  higher grade forgets the lower one.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.34.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1076 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.34.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1077 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -719,6 +721,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   smash, steel white for slash), x1.25 on a killing blow. `boltHit(boltType, cell)`: LowerMob/UpperMob `castBolt` bursts where a bolt hits
   (`boltLands` returns whether it hit): `HeroFx.impact` by element, shadow/corrosion/other a tinted smash. Pictures
   `effects/xianxia_mob_{claw,bite,smash}.png` (white + soft glow) by `tools/xianxiaart/make_mob_fx.py` (preview fx_art/mob_fx_preview.png).
+- 0.34.1 (Dec 15 2026): `MobFx.melee` covers bosses/minibosses too: their style from `STYLES` (RotMire/IronPuppet/Goo/DM300/YogFist/
+  FourSymbolsGuardian... SMASH, BloodSeaPatriarch/YaoChief/BloodSacrifice CLAW, FloodDragonKing BITE, else SLASH), colour from `BOSS_TINT`
+  first, x1.45 with a faint SMASH ring under non-smash styles (`Fx(.., mult, peak)`) and `PixelScene.shake(1.5, 0.15)` when the hero is hit.
+  Planting spells: `DaoBook.learn` of a `freeSlot` spell calls `keepPlanting` (forgets the others, moves their quick-cast key), `superseded(s)`
+  (grade <= `plantGrade()`, not known) refuses learning (SpellSlip `superseded`, kept), WndDao shows `row_replaced`, DaoLoot treats it as known,
+  ArtsBook's spell count counts it; `tidyPlanting` on load keeps only the best one (SOW_SPIRIT when none).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

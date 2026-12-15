@@ -10,6 +10,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
@@ -44,6 +45,26 @@ public class MobFx {
 		put(Style.SMASH, "Golem", "Slime", "CausticSlime", "Elemental", "FireElemental", "FrostElemental", "ShockElemental",
 				"ChaosElemental", "Brute", "ArmoredBrute", "Monk", "Senior", "DM100", "DM200", "DM201", "LeyGolem", "PillMutant",
 				"AncientRemnant", "CrystalGuardian", "SoulPilgrim", "GolemSpriteT", "Statue");
+		//0.34.1 (owner: bosses too)
+		put(Style.SMASH, "RotMire", "IronPuppet", "Goo", "DM300", "YogFist", "FourSymbolsGuardian", "GnollGeomancer",
+				"FungalCore", "PowerTower");
+		put(Style.CLAW, "BloodSeaPatriarch", "YaoChief", "BloodSacrifice");
+		put(Style.BITE, "FloodDragonKing");
+	}
+
+	/** 0.34.1: the bosses' own colours (else their nature's, see colour) */
+	private static final HashMap<String, float[]> BOSS_TINT = new HashMap<>();
+	static {
+		BOSS_TINT.put("RotMire", new float[]{0.6f, 0.9f, 0.3f});
+		BOSS_TINT.put("QimenDaoist", new float[]{1f, 0.85f, 0.4f});
+		BOSS_TINT.put("IronPuppet", new float[]{1f, 0.75f, 0.35f});
+		BOSS_TINT.put("BloodSacrifice", new float[]{0.95f, 0.15f, 0.2f});
+		BOSS_TINT.put("CalamitySovereign", new float[]{1f, 0.45f, 0.75f});
+		BOSS_TINT.put("FloodDragonKing", new float[]{0.4f, 0.75f, 1f});
+		BOSS_TINT.put("BloodSeaPatriarch", new float[]{0.85f, 0.1f, 0.2f});
+		BOSS_TINT.put("SwordImmortal", new float[]{0.75f, 0.95f, 1f});
+		BOSS_TINT.put("FourSymbolsGuardian", new float[]{0.5f, 1f, 0.85f});
+		BOSS_TINT.put("YaoChief", new float[]{1f, 0.6f, 0.2f});
 	}
 
 	public static Style style(Char ch) {
@@ -57,6 +78,10 @@ public class MobFx {
 
 	/** r, g, b of the picture's tint */
 	private static float[] colour(Char ch, Style s) {
+		for (Class<?> c = ch.getClass(); c != null && c != Mob.class && c != Object.class; c = c.getSuperclass()) {
+			float[] t = BOSS_TINT.get(c.getSimpleName());
+			if (t != null) return t;
+		}
 		if (Char.hasProp(ch, Char.Property.FIERY)) return new float[]{1f, 0.55f, 0.15f};
 		if (Char.hasProp(ch, Char.Property.ICY)) return new float[]{0.55f, 0.85f, 1f};
 		if (Char.hasProp(ch, Char.Property.ELECTRIC)) return new float[]{1f, 0.95f, 0.35f};
@@ -74,9 +99,10 @@ public class MobFx {
 		return ShatteredPixelDungeon.scene() instanceof GameScene && Dungeon.level != null;
 	}
 
-	/** Char.attack, after a blow lands (//Xianxia): melee blows of monsters that aren't bosses */
+	/** Char.attack, after a blow lands (//Xianxia): every monster's melee blow; 0.34.1: bosses' too, bigger, with a
+	 *  shock ring under it and a shake of the screen when the hero is struck */
 	public static void melee(Char attacker, Char target, int dmg) {
-		if (!(attacker instanceof Mob) || Char.hasProp(attacker, Char.Property.BOSS)) return;
+		if (!(attacker instanceof Mob)) return;
 		if (!on() || target == null || target.sprite == null || attacker.sprite == null) return;
 		if (!Dungeon.level.adjacent(attacker.pos, target.pos)) return;
 		if (target.pos < 0 || target.pos >= Dungeon.level.length() || !Dungeon.level.heroFOV[target.pos]) return;
@@ -85,7 +111,15 @@ public class MobFx {
 		PointF b = DungeonTilemap.tileCenterToWorld(target.pos);
 		float ang = (float) Math.toDegrees(Math.atan2(b.y - a.y, b.x - a.x));
 		boolean kill = dmg >= target.HP + target.shielding();
-		GameScene.effect(new Fx(s, colour(attacker, s), b, ang, kill));
+		float[] c = colour(attacker, s);
+		boolean boss = Char.hasProp(attacker, Char.Property.BOSS) || Char.hasProp(attacker, Char.Property.MINIBOSS);
+		if (boss) {
+			if (s != Style.SMASH) GameScene.effect(new Fx(Style.SMASH, c, b, ang, kill, 1.1f, 0.55f));
+			GameScene.effect(new Fx(s, c, b, ang, kill, 1.45f, 1f));
+			if (target == Dungeon.hero) PixelScene.shake(1.5f, 0.15f);
+		} else {
+			GameScene.effect(new Fx(s, c, b, ang, kill));
+		}
 	}
 
 	/** the casters' bolts (LowerMob/UpperMob.castBolt): a burst where the bolt hits */
@@ -109,17 +143,23 @@ public class MobFx {
 
 	private static class Fx extends Image {
 		private final Style style;
-		private final float life, base, dx, dy;
+		private final float life, base, dx, dy, peak;
 		private final PointF at;
 		private float left;
 
 		Fx(Style style, float[] c, PointF at, float ang, boolean kill) {
+			this(style, c, at, ang, kill, 1f, 1f);
+		}
+
+		Fx(Style style, float[] c, PointF at, float ang, boolean kill, float mult, float peak) {
 			super(asset(style));
+			this.peak = peak;
 			this.style = style;
 			this.at = at;
 			hardlight(c[0], c[1], c[2]);
 			float size = style == Style.SLASH ? 20f : style == Style.SMASH ? 16f : 15f;
 			if (kill) size *= 1.25f;
+			size *= mult;
 			base = size / width;
 			life = left = style == Style.BITE ? 0.32f : style == Style.SMASH ? 0.3f : 0.26f;
 			origin.set(width / 2f, height / 2f);
@@ -159,7 +199,7 @@ public class MobFx {
 			}
 			x = at.x + dx * m - origin.x;
 			y = at.y + dy * m - origin.y;
-			alpha(p < 0.5f ? 1f : 1f - (p - 0.5f) / 0.5f);
+			alpha(peak * (p < 0.5f ? 1f : 1f - (p - 0.5f) / 0.5f));
 		}
 
 		@Override

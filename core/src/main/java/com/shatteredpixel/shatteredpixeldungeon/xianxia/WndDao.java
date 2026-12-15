@@ -170,6 +170,7 @@ public class WndDao extends WndTabbed {
 			}
 
 			int order(Hero h, DaoBook book) {
+				if (spell != null && book.superseded(spell)) return 2; //0.34.1
 				boolean known = method != null ? book.knows(method) : book.knows(spell);
 				if (!known) return 2;
 				return (method != null ? method.learnable(h) : spell.learnable(h)) ? 0 : 1;
@@ -195,6 +196,9 @@ public class WndDao extends WndTabbed {
 						info.text(Messages.get(WndDao.class, known ? "row_locked" : "row_unknown", grade));
 						info.hardlight(0x707070);
 					}
+				} else if (book.superseded(spell)) { //0.34.1
+					info.text(Messages.get(WndDao.class, "row_replaced", grade));
+					info.hardlight(0x707070);
 				} else {
 					if (book.slotted(spell) && open) {
 						info.text(Messages.get(WndDao.class, "row_slotted", grade, Math.round(spell.efficiency(h) * 100)));
@@ -264,7 +268,8 @@ public class WndDao extends WndTabbed {
 
 			private void showSpell(final Hero h, final DaoBook book) {
 				StringBuilder msg = new StringBuilder(spell.desc(h));
-				String lock = book.knows(spell) ? spell.lockReason(h) : Messages.get(WndDao.class, "need_slip");
+				String lock = book.knows(spell) ? spell.lockReason(h)
+						: Messages.get(WndDao.class, book.superseded(spell) ? "replaced" : "need_slip");
 				final boolean slotted = book.slotted(spell);
 				if (lock != null) msg.append("\n\n").append(lock);
 				if (spell.freeSlot()) msg.append("\n\n").append(Messages.get(WndDao.class, "free_slot")); //0.22

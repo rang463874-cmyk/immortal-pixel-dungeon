@@ -83,7 +83,7 @@ public class DaoLoot {
 			if (s.grade != grade) continue;
 			if (ownRoots && s.element != null && SpiritRoot.bond(h, s.element) == null) continue;
 			pool.add(s);
-			if (h == null || !DaoBook.get(h).knows(s)) unknown.add(s);
+			if (h == null || !DaoBook.get(h).knows(s) && !DaoBook.get(h).superseded(s)) unknown.add(s);
 		}
 		if (pool.isEmpty()) {
 			for (Spell s : Spell.values()) if (s.grade == grade) pool.add(s);
