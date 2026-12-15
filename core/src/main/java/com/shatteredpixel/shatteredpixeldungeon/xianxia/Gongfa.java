@@ -132,7 +132,49 @@ public enum Gongfa {
 	TAIJI_THUNDER   (Element.THUNDER, 5, null,               Trait.SPELL),
 	YIN_THUNDER     (Element.THUNDER, 5, null,               Trait.MIND),
 	NINE_HEAVENS    (Element.THUNDER, 6, null,               Trait.SPELL),
-	PURPLE_THUNDER  (Element.THUNDER, 6, null,               Trait.CRIT);
+	PURPLE_THUNDER  (Element.THUNDER, 6, null,               Trait.CRIT),
+	//0.36: lineage methods (Buddhist, ghost, and one or two per yao race, see RACE)
+	VAJRA_SUTRA     (null,            0, HeroClass.BUDDHIST, Trait.ARMOR),
+	BODHI_HEART     (null,            1, HeroClass.BUDDHIST, Trait.MEDITATION),
+	ARHAT_FIST      (null,            1, HeroClass.BUDDHIST, Trait.FIST),
+	GOLDEN_BODY     (null,            2, HeroClass.BUDDHIST, Trait.WARD),
+	SUMERU          (null,            3, HeroClass.BUDDHIST, Trait.HP),
+	NIRVANA_SUTRA   (null,            4, HeroClass.BUDDHIST, Trait.REGEN),
+	YIN_SOUL        (null,            0, HeroClass.GHOST,    Trait.QI),
+	CORPSE_QI       (null,            1, HeroClass.GHOST,    Trait.KILL),
+	GHOST_SHADOW    (null,            1, HeroClass.GHOST,    Trait.EVASION),
+	NETHER_CURSE    (null,            2, HeroClass.GHOST,    Trait.CURSE),
+	MYRIAD_GHOSTS   (null,            3, HeroClass.GHOST,    Trait.SPELL),
+	YAMA_DECREE     (null,            4, HeroClass.GHOST,    Trait.MIND),
+	FOX_FIRE        (null,            1, HeroClass.YAO,      Trait.MIND),
+	NINE_TAILS      (null,            3, HeroClass.YAO,      Trait.CRIT),
+	MYRIAD_VENOM    (null,            1, HeroClass.YAO,      Trait.CURSE),
+	COCOON_REBIRTH  (null,            2, HeroClass.YAO,      Trait.REGEN),
+	DRAGON_GATE     (null,            1, HeroClass.YAO,      Trait.QI),
+	TRUE_DRAGON     (null,            3, HeroClass.YAO,      Trait.DAMAGE),
+	AZURE_SCALE     (null,            2, HeroClass.YAO,      Trait.SPEAR),
+	TIGER_BLADE     (null,            2, HeroClass.YAO,      Trait.BLADE),
+	PHOENIX_FLAME   (null,            2, HeroClass.YAO,      Trait.REGEN),
+	BLACK_TORTOISE  (null,            2, HeroClass.YAO,      Trait.ARMOR);
+
+	/** the yao race a race method belongs to, or null */
+	public Lineage.Race race() {
+		switch (this) {
+			case FOX_FIRE: case NINE_TAILS: return Lineage.Race.FOX;
+			case MYRIAD_VENOM: case COCOON_REBIRTH: return Lineage.Race.INSECT;
+			case DRAGON_GATE: case TRUE_DRAGON: return Lineage.Race.CARP;
+			case AZURE_SCALE: return Lineage.Race.AZURE;
+			case TIGER_BLADE: return Lineage.Race.TIGER;
+			case PHOENIX_FLAME: return Lineage.Race.PHOENIX;
+			case BLACK_TORTOISE: return Lineage.Race.TORTOISE;
+			default: return null;
+		}
+	}
+
+	public boolean raceOk(Hero h) {
+		Lineage.Race r = race();
+		return r == null || h.heroClass != HeroClass.YAO || Lineage.race(h) == r;
+	}
 
 	/** a method's own bent, on top of its element */
 	public enum Trait { DAMAGE, ARMOR, HP, REGEN, QI, SPELL, MEDITATION, EVASION, KILL, CYCLE,
@@ -200,7 +242,7 @@ public enum Gongfa {
 	}
 
 	public boolean classOk(Hero h) {
-		return cls == null || cls == h.heroClass || h.heroClass == HeroClass.WANDERER;
+		return (cls == null || cls == h.heroClass || h.heroClass == HeroClass.WANDERER) && raceOk(h);
 	}
 
 	public boolean realmOk(Hero h) {
@@ -213,6 +255,7 @@ public enum Gongfa {
 
 	/** why it can't be learned, or null */
 	public String lockReason(Hero h) {
+		if (!raceOk(h)) return Messages.get(Gongfa.class, "lock_class", race().title());
 		if (!classOk(h)) return Messages.get(Gongfa.class, "lock_class", cls.title());
 		if (!rootOk(h)) return Messages.get(Gongfa.class, "lock_root", element.title());
 		if (!realmOk(h)) return Messages.get(Gongfa.class, "lock_realm", gradeRealm(grade).title());

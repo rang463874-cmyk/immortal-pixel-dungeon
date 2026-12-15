@@ -143,10 +143,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   (귀수) as classes, and the yao cultivator split into races: insect clan (충족), fox clan (요호족), carp clan that grows into a
   dragon (어족), and the four sacred beasts' clan (사신수족). Designs and numbers Claude's; their art is placeholder until the
   owner draws it.
+- Dec 15 2026 (0.36): class methods for the new lineages (Buddhist, ghost, one or two per yao race) and art prompts for their
+  select illustrations and hero pictures (`tools/xianxiaart/hero_art/PROMPTS.md`; methods and prompts Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.35.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1078 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.36.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1079 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -743,6 +745,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   demonic. Art favour: Buddhist FIST/WEAPONRY/GUARD/FORMATION, ghost SPELL/TALISMAN/BLOOD/HIDDEN_WEAPON. Manual icons
   `ItemSpriteSheet.MANUAL_BUDDHIST/GHOST` (row 32 +14/+15). Placeholder art by `tools/xianxiaart/make_placeholder_classes.py`
   (orthodox/demonic sheets and splashes recoloured; avatars.png widened to 12 frames); FatesTab shows the race.
+
+- 0.36.0 (Dec 15 2026): 22 `Gongfa`s appended (saves keep methods by name): Buddhist VAJRA_SUTRA 0 (start method) .. NIRVANA_SUTRA 4,
+  ghost YIN_SOUL 0 (start) .. YAMA_DECREE 4, yao race methods (cls YAO) FOX_FIRE/NINE_TAILS, MYRIAD_VENOM/COCOON_REBIRTH,
+  DRAGON_GATE/TRUE_DRAGON, AZURE_SCALE, TIGER_BLADE, PHOENIX_FLAME, BLACK_TORTOISE; `Gongfa.race()` + `raceOk` (inside `classOk`,
+  only for yao heroes; lock line names the race). FactionShops: Buddhist methods in orthodox shops, ghost ones in demonic shops.
+  Prompts for the owner's art in `tools/xianxiaart/hero_art/PROMPTS.md` (race sheets need code once their art arrives).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

@@ -268,7 +268,9 @@ public class FactionShops {
 		ArrayList<Gongfa> methods = new ArrayList<>();
 		for (Gongfa g : Gongfa.values()) {
 			if (g.grade > Math.min(Gongfa.MAX_GRADE, top + 1) || g.grade < top - 2) continue;
-			boolean mine = g.cls == classOf(f) || (g.cls == null && (g.element == null || elements(f).contains(g.element)));
+			//Xianxia 0.36: the Buddhist methods sell in orthodox shops, the ghost ones in demonic shops
+			boolean mine = g.cls == classOf(f) || (f == Faction.ORTHODOX && g.cls == HeroClass.BUDDHIST)
+					|| (f == Faction.DEMONIC && g.cls == HeroClass.GHOST) || (g.cls == null && (g.element == null || elements(f).contains(g.element)));
 			if (mine) methods.add(g);
 		}
 		pickInto(out, methods, 3, h, true);
