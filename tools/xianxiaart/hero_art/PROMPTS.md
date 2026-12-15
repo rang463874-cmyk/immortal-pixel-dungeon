@@ -123,6 +123,8 @@
 
 > wide 16:9 xianxia illustration, a carp-clan yao cultivator leaping up a colossal waterfall toward a glowing dragon gate in the clouds, his shadow on the water already shaped like a dragon, golden koi leaping around him, spray and rainbows, red-gold and turquoise palette, character in the center-left, dark simple lower quarter, painterly anime style, no text
 
+**일러스트 (성장 단계별 네 장)**: 잉어 / 교룡 / 용 / 진룡 → `yao_carp_0..3.png`, 프롬프트는 `yao_splash_prompts.txt`.
+
 ### 3-4. 사신수족 — `yao_azure`, `yao_tiger`, `yao_phoenix`, `yao_tortoise`
 
 **청룡 (front)**

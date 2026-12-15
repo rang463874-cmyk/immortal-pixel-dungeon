@@ -1,0 +1,60 @@
+선도 픽셀 던전 - 요족 종족 선택 화면 일러스트 프롬프트
+==========================================================
+
+공통 규칙
+- 16:9 가로 그림
+- 인물은 왼쪽 1/3 또는 가운데 왼쪽에 둔다 (세로 화면에서는 인물 쪽이 잘려 보인다)
+- 아래쪽 1/4은 직업 설명 글자가 겹치므로 어둡고 단순하게 둔다
+- 글자, 서명, 반짝이 표시는 넣지 않는다
+- 같은 그림체로 맞추려면 한 세션에서 차례로 만들고,
+  두 번째 장부터 프롬프트 앞에 "same art style as the previous image, " 를 붙인다
+- 완성된 그림은 아래 파일 이름으로 tools/xianxiaart/splash_art/ 에 넣는다
+
+
+[어족] 성장 단계별 네 장
+------------------------
+어족은 경지에 따라 모습이 바뀐다. 같은 인물이 자라는 것이므로 얼굴, 머리 모양, 붉은 금빛 옷의 기본은 네 장 모두 같게 둔다.
+
+0단계 잉어 (처음 ~ 결단 전)
+파일: yao_carp_0.png
+
+wide 16:9 xianxia illustration, a young carp-clan yao cultivator boy with orange and white koi scale patches on his cheeks and forearms, fin-like ear frills and long flowing koi-fin sleeves, in a red-gold and white robe with wave patterns, standing knee-deep in a clear mountain stream at dawn, holding a small glowing water orb, golden koi swimming around his legs, far upstream a towering waterfall with a faint gate shape glowing in the mist at its top, gentle morning light, orange, white and turquoise palette, character on the left third, dark simple lower quarter, painterly anime style, no text
+
+1단계 교룡 (결단부터, 용문을 뛰어넘은 뒤)
+파일: yao_carp_1.png
+
+wide 16:9 xianxia illustration, the same carp-clan yao cultivator now a young jiao, small budding horn nubs, a serpentine scaled tail, scales spreading over the neck and shoulders turning from orange to deep crimson-gold, the same red-gold robe now torn and soaked, bursting out of the top of a colossal waterfall through a shining dragon gate, water exploding around him into spray and rainbows, a serpent-shaped shadow of a jiao behind him in the spray, stormy dusk sky, crimson-gold, turquoise and slate grey palette, character in the center-left, dark simple lower quarter, painterly anime style, no text
+
+2단계 용 (화신부터, 뿔과 발톱이 돋은 뒤)
+파일: yao_carp_2.png
+
+wide 16:9 xianxia illustration, the same cultivator grown into a dragon-clan warrior, full branching golden dragon horns, long golden whiskers, clawed hands, crimson-gold scales over the arms and neck, a long dragon tail, the red-gold robe now a regal armored robe with cloud patterns, standing on a thundercloud high above a raging sea, summoning a vast whirlpool of water and lightning, a huge translucent red-gold dragon coiling through the clouds behind him, crimson, gold and storm-blue palette, character on the left third, dark simple lower quarter, painterly anime style, no text
+
+3단계 진룡 (승선 후 선계)
+파일: yao_carp_3.png
+
+wide 16:9 xianxia illustration, the same cultivator ascended as a true dragon immortal, radiant golden horns crowned with a faint halo, scales of pure gold shimmering with immortal light, flowing white and gold immortal robes with dragon embroidery, hovering serenely above a sea of clouds before white jade palaces of the upper realm, a gigantic celestial golden dragon spiralling around the palaces behind him, pearls of light drifting, calm majestic expression, gold, white jade and soft sky-blue palette, character in the center-left, dark simple lower quarter, painterly anime style, no text
+
+
+[사신수족] 종족별 네 장
+----------------------
+
+청룡
+파일: yao_azure.png
+
+wide 16:9 xianxia illustration, an azure-dragon-clan yao cultivator with teal dragon horns and long teal hair, in a jade green and azure robe, standing on a cliff-top pine above an eastern bamboo forest, thrusting a spear upward into a storm, a colossal translucent azure dragon coiling through the thunderclouds behind him, wind tearing bamboo leaves into spirals, spring rain, teal, jade green and silver-white palette, character on the left third, dark simple lower quarter, painterly anime style, no text
+
+백호
+파일: yao_tiger.png
+
+wide 16:9 xianxia illustration, a white-tiger-clan yao cultivator with white tiger ears and black-striped white hair, in silver-white armored robes, crouched on a jagged western rock peak, saber drawn and gleaming, a giant translucent white tiger roaring behind him with the evening star of slaughter shining above, autumn maple leaves and falling metal sparks on the wind, silver, white and blood-orange palette, character on the left third, dark simple lower quarter, painterly anime style, no text
+
+주작
+파일: yao_phoenix.png
+
+wide 16:9 xianxia illustration, a vermilion-bird-clan yao cultivator with a crimson and gold feathered crest, wrapped in a flaming phoenix feather cloak, rising from a southern volcano caldera at sunset, arms spread like wings, a huge translucent vermilion bird of fire spreading its wings behind her, embers and glowing ash rising, lava rivers far below, crimson, gold and deep purple palette, character in the center-left, dark simple lower quarter, painterly anime style, no text
+
+현무
+파일: yao_tortoise.png
+
+wide 16:9 xianxia illustration, a black-tortoise-clan yao cultivator with dark hexagonal shell-patterned armor and a black snake coiled around one arm, standing firm on an ice floe of a frozen northern sea at night, a glowing hexagonal water shield raised before him, a gigantic translucent black tortoise entwined with a serpent rising from the dark waves behind, aurora and cold stars overhead, deep navy, black-green and pale cyan palette, character on the left third, dark simple lower quarter, painterly anime style, no text
