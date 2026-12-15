@@ -43,6 +43,15 @@ public enum Technique {
 	SHADOW_STEP     (HeroClass.DEMONIC,  5,    true),
 	BEAST_FORM      (HeroClass.YAO,      10,   false),
 	BEAST_ROAR      (HeroClass.YAO,      6,    false),
+	//0.35 (owner): the new lineages (xianxia/Lineage)
+	VAJRA_BODY      (HeroClass.BUDDHIST, 8,    false),
+	BUDDHA_LIGHT    (HeroClass.BUDDHIST, 10,   false),
+	SOUL_SUMMON     (HeroClass.GHOST,    6,    false),
+	GHOST_WAIL      (HeroClass.GHOST,    8,    false),
+	FOX_CHARM       (HeroClass.YAO,      7,    true),  //the fox clan
+	SWARM_CALL      (HeroClass.YAO,      8,    false), //the insect clan
+	TIDE_BREATH     (HeroClass.YAO,      7,    true),  //the carp clan
+	SACRED_BEAST    (HeroClass.YAO,      10,   false), //the four sacred beasts' clan
 	HEAVENLY_THUNDER(null,               15,   true); //immortal qi only, every class
 
 	public static final int SHADOW_RANGE = 4;
@@ -61,7 +70,7 @@ public enum Technique {
 	public static ArrayList<Technique> known(Hero hero){
 		ArrayList<Technique> list = new ArrayList<>();
 		for (Technique t : values()){
-			if (t.cls == hero.heroClass) list.add(t);
+			if (t.cls == hero.heroClass) { if (Lineage.allows(hero, t)) list.add(t); }
 			//the wanderer picked up one art from each way
 			else if (hero.heroClass == HeroClass.WANDERER && (t == SWORD_QI || t == SHADOW_STEP || t == BEAST_ROAR)) list.add(t);
 		}
@@ -75,6 +84,8 @@ public enum Technique {
 
 	public String desc(Hero hero){
 		float p = power(hero);
+		String lineage = Lineage.desc(hero, this, p); //0.35
+		if (lineage != null) return lineage;
 		switch (this){
 			case GUARDING_QI:   return Messages.get(Technique.class, name() + "_desc", shield(hero));
 			case BLOOD_BURST:   return Messages.get(Technique.class, name() + "_desc", Math.round(150 * p));
@@ -133,6 +144,7 @@ public enum Technique {
 
 	private void cast(final Hero hero, final int cell){
 		final float p = power(hero);
+		if (Lineage.cast(hero, this, cell, p)) return; //0.35: the new lineages' techniques
 		switch (this){
 
 			case SWORD_QI: {

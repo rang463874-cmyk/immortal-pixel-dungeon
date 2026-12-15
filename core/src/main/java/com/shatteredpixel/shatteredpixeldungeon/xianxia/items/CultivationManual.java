@@ -86,6 +86,8 @@ public class CultivationManual extends Item {
 		if (hero.heroClass == HeroClass.DEMONIC) return "DEMONIC";
 		if (hero.heroClass == HeroClass.YAO) return "YAO";
 		if (hero.heroClass == HeroClass.WANDERER) return "WANDERER";
+		if (hero.heroClass == HeroClass.BUDDHIST) return "BUDDHIST";
+		if (hero.heroClass == HeroClass.GHOST) return "GHOST";
 		return "ORTHODOX";
 	}
 
@@ -96,6 +98,8 @@ public class CultivationManual extends Item {
 			case "DEMONIC":  return ItemSpriteSheet.MANUAL_DEMONIC;
 			case "YAO":      return ItemSpriteSheet.MANUAL_YAO;
 			case "WANDERER": return ItemSpriteSheet.MANUAL_WANDERER;
+			case "BUDDHIST": return ItemSpriteSheet.MANUAL_BUDDHIST;
+			case "GHOST":    return ItemSpriteSheet.MANUAL_GHOST;
 			default:         return ItemSpriteSheet.MANUAL_ORTHODOX;
 		}
 	}

@@ -935,3 +935,11 @@ for j, (t, ink, g) in enumerate(TALISMANS3):
     im.paste(Image.new('RGBA', (16, 16)), (j * 16, (ROW + 22) * 16))
     im.paste(talisman(paper, ink, R2 if t == 2 else None, g), (j * 16, (ROW + 22) * 16))
 im.save(PNG)
+
+# ---------- 0.35: the Buddhist's and the ghost cultivator's manuals (row 32 +14, +15) ----------
+im = Image.open(PNG).convert('RGBA')
+for col, (c1, c2) in ((14, ((220, 150, 40, 255), (250, 230, 150, 255))),   # Buddhist: saffron sutra, pale gold
+                      (15, ((40, 70, 70, 255), (120, 230, 190, 255)))):     # ghost: dark slate, ghost green
+    im.paste(Image.new('RGBA', (16, 16)), (col * 16, ROW * 16))
+    im.paste(manual(c1, c2), (col * 16, ROW * 16))
+im.save(PNG)

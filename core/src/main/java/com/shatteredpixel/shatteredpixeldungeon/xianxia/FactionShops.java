@@ -64,8 +64,8 @@ public class FactionShops {
 	public static Faction of(Hero h) {
 		if (h == null) return null;
 		switch (h.heroClass) {
-			case ORTHODOX: return Faction.ORTHODOX;
-			case DEMONIC: return Faction.DEMONIC;
+			case ORTHODOX: case BUDDHIST: return Faction.ORTHODOX; //0.35: the Buddhist trades as a righteous cultivator
+			case DEMONIC: case GHOST: return Faction.DEMONIC; //the ghost cultivator walks the crooked way
 			case YAO: return Faction.YAO;
 			default: return null;
 		}

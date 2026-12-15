@@ -97,14 +97,17 @@ public enum HeroClass {
 	DEMONIC(),
 	YAO(),
 	//Xianxia: the wanderer (산수), unlocked by the first rebirth (xianxia/Rebirth.Content.WANDERER)
-	WANDERER();
+	WANDERER(),
+	//Xianxia 0.35 (owner): the Buddhist cultivator (불수) and the ghost cultivator (귀수), opened by rebirths (xianxia/Lineage)
+	BUDDHIST(),
+	GHOST();
 
 	public boolean isXianxia(){
 		return ordinal() >= ORTHODOX.ordinal();
 	}
 
 	public static HeroClass[] selectable(){
-		return new HeroClass[]{ ORTHODOX, DEMONIC, YAO, WANDERER };
+		return new HeroClass[]{ ORTHODOX, DEMONIC, YAO, WANDERER, BUDDHIST, GHOST };
 	}
 
 	private HeroSubClass[] subClasses;
@@ -171,6 +174,14 @@ public enum HeroClass {
 
 			case WANDERER:
 				initWanderer( hero );
+				break;
+
+			case BUDDHIST:
+				initBuddhist( hero );
+				break;
+
+			case GHOST:
+				initGhost( hero );
 				break;
 		}
 
@@ -336,6 +347,28 @@ public enum HeroClass {
 		new ScrollOfMagicMapping().identify();
 	}
 
+	//Xianxia 0.35: the Buddhist carries a staff and a monk's remedies
+	private static void initBuddhist( Hero hero ) {
+		(hero.belongings.weapon = new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Quarterstaff()).identify();
+		ThrowingStone stones = new ThrowingStone();
+		stones.identify().collect();
+		Dungeon.quickslot.setSlot(0, stones);
+
+		new com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing().identify();
+		new com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse().identify();
+	}
+
+	//Xianxia 0.35: the ghost cultivator, a dagger and darts in the dark
+	private static void initGhost( Hero hero ) {
+		(hero.belongings.weapon = new Dagger()).identify();
+		com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingKnife knives = new com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingKnife();
+		knives.identify().collect();
+		Dungeon.quickslot.setSlot(0, knives);
+
+		new com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror().identify();
+		new com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility().identify();
+	}
+
 	public String title() {
 		return Messages.get(HeroClass.class, name());
 	}
@@ -399,6 +432,10 @@ public enum HeroClass {
 				return Assets.Sprites.YAO;
 			case WANDERER:
 				return Assets.Sprites.WANDERER;
+			case BUDDHIST:
+				return Assets.Sprites.BUDDHIST;
+			case GHOST:
+				return Assets.Sprites.GHOST_CULTIVATOR;
 		}
 	}
 
@@ -409,6 +446,8 @@ public enum HeroClass {
 			case DEMONIC:  return 0.51f;
 			case YAO:      return 0.42f;
 			case WANDERER: return 0.26f;
+			case BUDDHIST: return 0.18f;
+			case GHOST:    return 0.51f;
 			default:       return 0.5f;
 		}
 	}
@@ -436,6 +475,10 @@ public enum HeroClass {
 				return Assets.Splashes.YAO;
 			case WANDERER:
 				return Assets.Splashes.WANDERER;
+			case BUDDHIST:
+				return Assets.Splashes.BUDDHIST;
+			case GHOST:
+				return Assets.Splashes.GHOST;
 		}
 	}
 	
@@ -462,6 +505,10 @@ public enum HeroClass {
 				return true;
 			case WANDERER:
 				return com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.unlocked(com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.Content.WANDERER);
+			case BUDDHIST:
+				return com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.unlocked(com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.Content.BUDDHIST);
+			case GHOST:
+				return com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.unlocked(com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.Content.GHOST);
 		}
 	}
 	

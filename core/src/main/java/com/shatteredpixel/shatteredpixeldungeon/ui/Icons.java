@@ -488,6 +488,10 @@ public enum Icons {
 				return new ItemSprite(ItemSpriteSheet.MANUAL_YAO);
 			case WANDERER:
 				return new ItemSprite(ItemSpriteSheet.MANUAL_WANDERER);
+			case BUDDHIST:
+				return new ItemSprite(ItemSpriteSheet.MANUAL_BUDDHIST);
+			case GHOST:
+				return new ItemSprite(ItemSpriteSheet.MANUAL_GHOST);
 			default:
 				return new ItemSprite(ItemSpriteSheet.MANUAL_ORTHODOX);
 		}

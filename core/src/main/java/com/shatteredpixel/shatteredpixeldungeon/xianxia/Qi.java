@@ -24,6 +24,8 @@ public class Qi extends Buff {
 		DEMONIC (0xCC2233),
 		YAO     (0x66CC44),
 		WANDERER(0xC8A878),
+		BUDDHA  (0xFFCC55), //0.35: the Buddhist's Buddha power (불력)
+		YIN     (0x88FFCC), //0.35: the ghost cultivator's yin qi (음기)
 		IMMORTAL(0xFFE680);
 
 		public final int color;
@@ -58,6 +60,8 @@ public class Qi extends Buff {
 		if (hero.heroClass == HeroClass.DEMONIC) return Kind.DEMONIC;
 		if (hero.heroClass == HeroClass.YAO) return Kind.YAO;
 		if (hero.heroClass == HeroClass.WANDERER) return Kind.WANDERER;
+		if (hero.heroClass == HeroClass.BUDDHIST) return Kind.BUDDHA;
+		if (hero.heroClass == HeroClass.GHOST) return Kind.YIN;
 		return Kind.SPIRIT;
 	}
 
@@ -114,6 +118,7 @@ public class Qi extends Buff {
 		if (k == Kind.SPIRIT) rate = 0.25f;
 		else if (k == Kind.IMMORTAL) rate = 0.34f;
 		else if (k == Kind.WANDERER) rate = 0.15f;
+		else if (k == Kind.BUDDHA) rate = 0.2f;
 		rate += com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.HeartVictory.qiBonus(target); //0.14: the heart demon overcome
 		rate += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.qiTick(target); //0.18: the lotus mirror
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidTouched.on(target)) rate = 0; //the ancient remnant's void
@@ -136,7 +141,7 @@ public class Qi extends Buff {
 	//one turn of meditation (rest): extra resource
 	public void onRest(){
 		Kind k = kind();
-		if (k == Kind.SPIRIT || k == Kind.IMMORTAL) gain(1);
+		if (k == Kind.SPIRIT || k == Kind.IMMORTAL || k == Kind.BUDDHA) gain(1);
 		else if (k == Kind.YAO || k == Kind.WANDERER) gain(0.5f);
 	}
 
@@ -144,18 +149,20 @@ public class Qi extends Buff {
 		Kind k = kind();
 		if (k == Kind.YAO) gain(1);
 		else if (k == Kind.DEMONIC) gain(0.5f);
-		else if (k == Kind.IMMORTAL || k == Kind.WANDERER) gain(0.5f);
+		else if (k == Kind.IMMORTAL || k == Kind.WANDERER || k == Kind.YIN) gain(0.5f);
+		else if (k == Kind.BUDDHA) gain(0.3f);
 	}
 
 	public void onStruck(int damage){
 		if (kind() == Kind.DEMONIC && damage > 0){
 			gain(damage * 20f / target.HT); //1 per 5% of max health
 		}
+		if (kind() == Kind.BUDDHA && damage > 0) gain(damage * 10f / target.HT); //0.35
 	}
 
 	public void onKill(){
 		Kind k = kind();
-		if (k == Kind.DEMONIC) gain(4);
+		if (k == Kind.DEMONIC || k == Kind.YIN) gain(4);
 		else if (k == Kind.YAO) gain(3);
 		else if (k == Kind.IMMORTAL || k == Kind.WANDERER) gain(2);
 		else gain(1);

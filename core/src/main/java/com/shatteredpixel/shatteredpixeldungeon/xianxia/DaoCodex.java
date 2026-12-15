@@ -181,6 +181,8 @@ public class DaoCodex {
 		switch (t.cls) {
 			case DEMONIC: return ItemSpriteSheet.MANUAL_DEMONIC;
 			case YAO:     return ItemSpriteSheet.MANUAL_YAO;
+			case BUDDHIST: return ItemSpriteSheet.MANUAL_BUDDHIST; //0.35
+			case GHOST:   return ItemSpriteSheet.MANUAL_GHOST;
 			default:      return ItemSpriteSheet.MANUAL_ORTHODOX;
 		}
 	}

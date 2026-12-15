@@ -139,10 +139,14 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 15 2026 (0.34): attack effects for ordinary monsters too (pictures and mapping Claude's).
 - Dec 15 2026 (0.34.1): bosses' melee blows get effects too; herb-growing (영식) spells replace each other: learning a
   higher grade forgets the lower one.
+- Dec 15 2026 (0.35): more playable lineages, all opened by rebirths: the Buddhist cultivator (불수) and the ghost cultivator
+  (귀수) as classes, and the yao cultivator split into races: insect clan (충족), fox clan (요호족), carp clan that grows into a
+  dragon (어족), and the four sacred beasts' clan (사신수족). Designs and numbers Claude's; their art is placeholder until the
+  owner draws it.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.34.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1077 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.35.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1078 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -727,6 +731,18 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   Planting spells: `DaoBook.learn` of a `freeSlot` spell calls `keepPlanting` (forgets the others, moves their quick-cast key), `superseded(s)`
   (grade <= `plantGrade()`, not known) refuses learning (SpellSlip `superseded`, kept), WndDao shows `row_replaced`, DaoLoot treats it as known,
   ArtsBook's spell count counts it; `tidyPlanting` on load keeps only the best one (SOW_SPIRIT when none).
+- 0.35.0 (Dec 15 2026), `xianxia/Lineage`: `HeroClass.BUDDHIST` (ordinal 10, `Rebirth.Content.BUDDHIST` 2 rebirths) and `GHOST` (11,
+  `Content.GHOST` 3); `Lineage.Race` FOX 0 / INSECT 1 / CARP 2 / AZURE, TIGER, PHOENIX, TORTOISE 3 rebirths (`Content.RACE_INSECT/CARP/SYMBOL`
+  only list them; `Race.unlocked()` reads `Rebirth.count()`), picked by `xianxia/WndYaoRace` from HeroSelectScene's start button before
+  WndDestiny (static `Lineage.pending` -> `Blood` buff in `onInitHero`; dailies and old yao saves are FOX via `tick`). Hooks in XianxiaHooks:
+  hpMult, damageMult (Pounce x2), takenMult (Vajra x0.5), evasion, accuracy, armor, meditationFactor (Buddhist 1.3 - 0.02 x karma, ghost 0.9),
+  onHit (exorcism x1.25, ghost lifesteal 5%, insect poison 20%, phoenix burn 15%), onKill (`Karma` max 30, -1 per 40 turns; `Souls` max
+  3 + realm). Qi kinds BUDDHA (0.2/turn, rest 1, struck) / YIN (kills 4). Techniques VAJRA_BODY, BUDDHA_LIGHT, SOUL_SUMMON (a soul ->
+  SpiritSummon.Wraith), GHOST_WAIL, FOX_CHARM, SWARM_CALL, TIDE_BREATH (carp stage 0..3 by `carpStage`), SACRED_BEAST (per beast);
+  `Lineage.allows` filters the race ones in `Technique.known`, `Lineage.desc/cast` run first. Faction: Buddhist = orthodox, ghost =
+  demonic. Art favour: Buddhist FIST/WEAPONRY/GUARD/FORMATION, ghost SPELL/TALISMAN/BLOOD/HIDDEN_WEAPON. Manual icons
+  `ItemSpriteSheet.MANUAL_BUDDHIST/GHOST` (row 32 +14/+15). Placeholder art by `tools/xianxiaart/make_placeholder_classes.py`
+  (orthodox/demonic sheets and splashes recoloured; avatars.png widened to 12 frames); FatesTab shows the race.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

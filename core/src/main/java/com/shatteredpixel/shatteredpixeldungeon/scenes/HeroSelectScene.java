@@ -158,6 +158,15 @@ public class HeroSelectScene extends PixelScene {
 				//Xianxia (0.23.5, owner): the innate fates are picked here, before the run starts
 				if (GamesInProgress.selectedClass.isXianxia()) {
 					com.shatteredpixel.shatteredpixeldungeon.xianxia.Destiny.pending = null;
+					com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.pending = null;
+					//Xianxia 0.35 (owner): a yao cultivator picks a race first
+					if (GamesInProgress.selectedClass == HeroClass.YAO) {
+						ShatteredPixelDungeon.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndYaoRace(race -> {
+							com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.pending = race;
+							ShatteredPixelDungeon.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndDestiny(this::startRun));
+						}));
+						return;
+					}
 					ShatteredPixelDungeon.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndDestiny(this::startRun));
 					return;
 				}

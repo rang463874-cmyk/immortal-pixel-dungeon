@@ -259,6 +259,8 @@ public class Assets {
 		public static final String DEMONIC  = "splashes/demonic.jpg";
 		public static final String YAO      = "splashes/yao.jpg";
 		public static final String WANDERER = "splashes/wanderer.jpg";
+		public static final String BUDDHIST = "splashes/buddhist.jpg"; //Xianxia 0.35 (placeholders)
+		public static final String GHOST    = "splashes/ghost.jpg";
 
 		public static final String SEWERS   = "splashes/sewers.jpg";
 		public static final String PRISON   = "splashes/prison.jpg";
@@ -289,6 +291,8 @@ public class Assets {
 		public static final String DEMONIC  = "sprites/demonic.png";
 		public static final String YAO      = "sprites/yao.png";
 		public static final String WANDERER = "sprites/wanderer.png";
+		public static final String BUDDHIST = "sprites/buddhist.png"; //Xianxia 0.35 (placeholders)
+		public static final String GHOST_CULTIVATOR = "sprites/ghost.png";
 		public static final String AVATARS  = "sprites/avatars.png";
 		public static final String PET      = "sprites/pet.png";
 		public static final String AMULET   = "sprites/amulet.png";

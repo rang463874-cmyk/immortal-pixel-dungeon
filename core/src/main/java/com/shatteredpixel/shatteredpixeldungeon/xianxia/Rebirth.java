@@ -56,7 +56,13 @@ public class Rebirth {
 		SPIRIT_ROOT(1),  //variant spirit roots (thunder, ice, wind); every run has a root since 0.6
 		ORIGIN(2),       //choosing an origin at the start of a run
 		SAMSARA(3),      //the samsara realm, a side floor in every region
-		CHALLENGES(4);   //the cultivation challenges
+		CHALLENGES(4),   //the cultivation challenges
+		//0.35 (owner): more lineages
+		RACE_INSECT(1),  //the yao insect clan
+		RACE_CARP(2),    //the yao carp clan
+		BUDDHIST(2),     //the Buddhist cultivator class (불수)
+		RACE_SYMBOL(3),  //the four sacred beasts' clan
+		GHOST(3);        //the ghost cultivator class (귀수)
 
 		public final int rebirths;
 

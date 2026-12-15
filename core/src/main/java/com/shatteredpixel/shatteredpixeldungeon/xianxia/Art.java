@@ -91,6 +91,10 @@ public enum Art {
 				return this == BLOOD || this == HIDDEN_WEAPON || this == SPELL || this == TALISMAN;
 			case YAO:
 				return this == FIST || this == MOVEMENT || this == BEAST || this == GUARD;
+			case BUDDHIST: //0.35
+				return this == FIST || this == WEAPONRY || this == GUARD || this == FORMATION;
+			case GHOST:
+				return this == SPELL || this == TALISMAN || this == BLOOD || this == HIDDEN_WEAPON;
 			//the wanderer has no class arts; every art grows 20% faster instead (growthMult)
 			default:
 				return false;

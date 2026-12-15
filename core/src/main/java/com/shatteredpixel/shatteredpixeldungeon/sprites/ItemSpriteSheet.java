@@ -808,6 +808,8 @@ public class ItemSpriteSheet {
 	public static final int MANUAL_IMMORTAL = XIANXIA+3;
 	public static final int SPIRIT_PILL     = XIANXIA+4;
 	public static final int MANUAL_WANDERER = XIANXIA+5;
+	public static final int MANUAL_BUDDHIST = XIANXIA+14; //Xianxia 0.35
+	public static final int MANUAL_GHOST    = XIANXIA+15;
 	public static final int METHOD_MANUAL   = XIANXIA+6;  //+6..+9 by grade
 	public static final int SPELL_SLIP      = XIANXIA+10; //+10..+13 by grade
 	public static final int XIANXIA_PILLS   = xy(1, 34);  //Xianxia: the pills (단약), 12 slots
@@ -853,6 +855,8 @@ public class ItemSpriteSheet {
 		assignItemRect(MANUAL_IMMORTAL, 16, 16);
 		assignItemRect(SPIRIT_PILL,     16, 16);
 		assignItemRect(MANUAL_WANDERER, 16, 16);
+		assignItemRect(MANUAL_BUDDHIST, 16, 16);
+		assignItemRect(MANUAL_GHOST, 16, 16);
 	}
 
 	private static final int DOCUMENTS  =                                   xy(1, 32);  //16 slots

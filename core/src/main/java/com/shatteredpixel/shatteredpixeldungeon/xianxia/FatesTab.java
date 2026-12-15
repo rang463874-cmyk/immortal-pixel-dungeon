@@ -57,6 +57,8 @@ public class FatesTab extends Component {
 
 		SpiritRoot root = SpiritRoot.get(h);
 		if (root != null) block(root.summary(), 6, -1, 0);
+		Lineage.Race race = Lineage.race(h); //0.35: the yao race
+		if (race != null) block(Messages.get(Lineage.class, "summary", race.title()) + "\n" + race.desc(), 6, -1, 6);
 		Origin origin = h.buff(Origin.class);
 		if (origin != null && origin.chosen) block(origin.summary(), 6, -1, 6);
 

@@ -245,6 +245,7 @@ public class XianxiaHooks {
 		switch (h.heroClass){
 			case ORTHODOX: f = 1.25f; break;
 			case DEMONIC:  f = 0.6f; break;
+			case BUDDHIST: case GHOST: f = Lineage.meditationMult(h); break; //0.35
 			default:       f = 1f; break;
 		}
 		return f * Rebirth.meditationMult() * SpiritRoot.cultivationMult(h) * Origin.meditationMult(h) * Destiny.meditationMult(h)
@@ -255,7 +256,7 @@ public class XianxiaHooks {
 
 	//max HP: the rebirth perk
 	public static int heroHT(Hero h, int ht){
-		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * Destiny.hpMult(h) * Lifespan.hpMult(h) * DaoBook.hpMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidSickness.mult(h) * Tribulation.Tempered.hpMult(h))
+		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * Destiny.hpMult(h) * Lifespan.hpMult(h) * Lineage.hpMult(h) * DaoBook.hpMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidSickness.mult(h) * Tribulation.Tempered.hpMult(h))
 				+ com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Marrow.bonus(h);
 	}
 
@@ -303,6 +304,7 @@ public class XianxiaHooks {
 		if (h == null || !h.heroClass.isXianxia()) return;
 		FactionShops.onEnemyDeath(mob); //0.21: errands and pursuers
 		Qi.get(h).onKill();
+		Lineage.onKill(h, mob); //0.35: karma, souls
 		int rd = RealmSuppression.diff(h, mob);
 		if (rd > 0) Qi.get(h).gain((RealmSuppression.qiMult(rd) - 1f) * (2 + RealmSuppression.mobRealm(mob))); //realm suppression: more qi taken in
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.onDeath(mob, h);
@@ -382,6 +384,7 @@ public class XianxiaHooks {
 		Destiny.onInitHero(h); //0.23 (owner): innate fates, picked on the first turn
 		Lifespan.ensure(h); //0.24 (owner): lifespan
 		DaoBook.onInitHero(h);
+		Lineage.onInitHero(h); //0.35: the yao race, karma, souls
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritSatchel.grant(h); //0.22 (owner): the start kit's spirit satchel
 	}
 
@@ -394,6 +397,7 @@ public class XianxiaHooks {
 		InnerWorld.tick(h);
 		FactionShops.tick(h); //0.21: pursuers
 		DaoCodex.sync(h); //0.16: the catalog's dao page
+		Lineage.tick(h); //0.35: older yao saves are of the fox clan
 		//saves from before 0.6: a spirit root and a first method
 		if (h.buff(DaoBook.class) == null){
 			if (SpiritRoot.get(h) == null) SpiritRoot.roll(h);
@@ -432,7 +436,7 @@ public class XianxiaHooks {
 
 	public static int heroDamageTaken(Hero h, int dmg){
 		if (!h.heroClass.isXianxia()) return dmg;
-		float d = dmg * DaoBook.damageTakenMult(h) * Destiny.takenMult(h);
+		float d = dmg * DaoBook.damageTakenMult(h) * Destiny.takenMult(h) * Lineage.takenMult(h);
 		if (Qi.immortal(h)) d *= 0.9f;
 		d *= Formation.EarthWard.mult(h);
 		return Math.round(d);
@@ -492,7 +496,7 @@ public class XianxiaHooks {
 
 	//Hero.attackSkill
 	public static float accuracyMult(Hero h){
-		float m = (1f + 0.04f * power(h, weaponArt(h))) * DaoBook.accuracyMult(h) * Destiny.accuracyMult(h) * Origin.accuracyMult(h);
+		float m = (1f + 0.04f * power(h, weaponArt(h))) * DaoBook.accuracyMult(h) * Destiny.accuracyMult(h) * Origin.accuracyMult(h) * Lineage.accuracyMult(h);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.ACCURACY;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.ACCURACY;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.ACCURACY;
@@ -507,7 +511,7 @@ public class XianxiaHooks {
 		if (form != null && !(h.belongings.attackingWeapon() instanceof MissileWeapon)) d *= form.damageMult();
 		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
 		if (h.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.class) != null) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.DAMAGE;
-		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * Destiny.damageMult(h) * Destiny.critMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h) * Lifespan.damageMult(h);
+		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * Destiny.damageMult(h) * Destiny.critMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h) * Lifespan.damageMult(h) * Lineage.damageMult(h);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(h)) d *= 2f;
@@ -522,6 +526,7 @@ public class XianxiaHooks {
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FactionMobs.BloodDebt.collect(h); //0.21: the blood debt
 		Art a = weaponArt(h);
 		damage = ArtPerks.onHit(h, enemy, damage, a); //0.19: the arts' rank effects
+		if (h.heroClass.isXianxia()) damage = Lineage.onHit(h, enemy, damage); //0.35
 		if (a != Art.HIDDEN_WEAPON) HeroFx.slash(h, enemy, damage >= enemy.HP + enemy.shielding()); //0.21.4: slash pictures
 		book(h).train(a, 1f);
 		if (h.heroClass.isXianxia()) Qi.get(h).onHit();
@@ -550,7 +555,7 @@ public class XianxiaHooks {
 
 	//Hero.defenseSkill
 	public static float evasionMult(Hero h){
-		float m = (1f + 0.04f * power(h, Art.MOVEMENT)) * DaoBook.evasionMult(h) * ArtPerks.evasionMult(h) * Destiny.evasionMult(h);
+		float m = (1f + 0.04f * power(h, Art.MOVEMENT)) * DaoBook.evasionMult(h) * ArtPerks.evasionMult(h) * Destiny.evasionMult(h) * Lineage.evasionMult(h);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.EVASION;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.EVASION;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.EVASION;
@@ -565,6 +570,7 @@ public class XianxiaHooks {
 		if (form != null) dr += form.armor();
 		dr += SpiritRoot.armor(h) + Origin.armor(h) + DaoBook.armor(h) + com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.IronSkin.armor(h);
 		dr += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.armor(h);
+		if (h.heroClass.isXianxia()) dr += Lineage.armor(h); //0.35: the black tortoise
 		return dr;
 	}
 
