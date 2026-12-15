@@ -111,6 +111,7 @@ public abstract class Talisman extends Item {
 
 	@Override
 	public int image() {
+		if (icon() >= 37) return ItemSpriteSheet.TALISMANS3 + icon() - 37; //0.33
 		if (icon() >= 29) return ItemSpriteSheet.TALISMANS2 + icon() - 29; //0.32
 		return ItemSpriteSheet.TALISMANS + icon();
 	}
@@ -283,7 +284,9 @@ public abstract class Talisman extends Item {
 			FleshMask.class, HiddenRealm.class, FalseDeath.class,
 			LesserTribulation.class, LeyBurst.class,
 			BlastT.class, BindT.class, HealT.class, HideT.class, TrackT.class, ExorcismT.class, VajraT.class,
-			FiveThunder.class}; //0.32
+			FiveThunder.class, //0.32
+			ShrinkEarth.class, PurifyT.class, QiGatherT.class, FeatherT.class, PoisonCloudT.class, ChainThunderT.class,
+			BloodBurstT.class, AweT.class, ThornT.class, IceCoffinT.class, SkyFireT.class, SwordRainT.class}; //0.33
 
 	/** a random talisman for the current floor: 중품 from floor 11, 상품 only in the upper realm; the basic ones twice as likely */
 	public static Item randomTalisman() {
@@ -1151,6 +1154,220 @@ public abstract class Talisman extends Item {
 				m.damage(dmg(h, 1.5f), this);
 				if (m.isAlive() && !big(m)) Buff.prolong(m, Paralysis.class, 1f);
 			}
+			return 1f;
+		}
+	}
+
+	// ========== 0.33: more talismans (Claude's, genre-common) ==========
+
+	/** 축지부: folds the earth: steps at once to a free tile in sight */
+	public static class ShrinkEarth extends Talisman {
+		@Override protected int icon() { return 37; }
+		@Override protected Target target() { return Target.CELL; }
+		@Override protected boolean fits(Hero h, int cell) {
+			return Dungeon.level.passable[cell] && Actor.findChar(cell) == null;
+		}
+		@Override protected float burn(Hero h, Integer cell) {
+			burst(h.pos, Speck.factory(Speck.JET), 6);
+			ScrollOfTeleportation.appear(h, cell);
+			Dungeon.level.occupyCell(h);
+			Dungeon.observe();
+			GameScene.updateFog();
+			return 1f;
+		}
+	}
+
+	private static final Class<?>[] HARMFUL = {
+			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison.class, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class,
+			Burning.class, Cripple.class, Weakness.class, Blindness.class, Vertigo.class, Roots.class, Chill.class, Hex.class,
+			Vulnerable.class, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow.class, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze.class,
+			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corrosion.class, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Daze.class};
+
+	/** 정화부: burns away poison, bleeding, fire and every lesser harmful state */
+	public static class PurifyT extends Talisman {
+		@Override protected int icon() { return 38; }
+		@Override protected float burn(Hero h, Integer cell) {
+			for (Class<?> c : HARMFUL) {
+				@SuppressWarnings("unchecked") Class<? extends com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff> b = (Class<? extends com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff>) c;
+				Buff.detach(h, b);
+			}
+			h.sprite.emitter().burst(Speck.factory(Speck.LIGHT), 6);
+			return 1f;
+		}
+	}
+
+	/** 집령부: draws the spirit qi around into the meridians: half the qi at once */
+	public static class QiGatherT extends Talisman {
+		@Override protected int icon() { return 39; }
+		@Override protected float burn(Hero h, Integer cell) {
+			if (h.heroClass.isXianxia()) {
+				Qi q = Qi.get(h);
+				q.gain(q.max() * 0.5f * potency(h));
+			}
+			h.sprite.emitter().burst(Speck.factory(Speck.BLUE_LIGHT), 6);
+			return 1f;
+		}
+	}
+
+	/** 경신부: the body as light as a feather: floats for 20 turns and shakes off roots and lameness */
+	public static class FeatherT extends Talisman {
+		@Override protected int icon() { return 40; }
+		@Override protected float burn(Hero h, Integer cell) {
+			Buff.detach(h, Roots.class);
+			Buff.detach(h, Cripple.class);
+			Buff.affect(h, Levitation.class, 20f * potency(h));
+			return 1f;
+		}
+	}
+
+	/** 독무부: a poison fog on a tile: every foe in the 3x3 around it is poisoned */
+	public static class PoisonCloudT extends Talisman {
+		@Override protected int icon() { return 41; }
+		@Override protected Target target() { return Target.CELL; }
+		@Override protected boolean fits(Hero h, int cell) { return !Dungeon.level.solid[cell]; }
+		@Override protected float burn(Hero h, Integer cell) {
+			float dur = (6 + Dungeon.scalingDepth() * 0.5f) * potency(h);
+			for (int n : PathFinder.NEIGHBOURS9) {
+				int c = cell + n;
+				if (c < 0 || c >= Dungeon.level.length()) continue;
+				Char ch = Actor.findChar(c);
+				if (ch != null && ch.alignment == Char.Alignment.ENEMY && !ch.isImmune(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison.class)) {
+					Buff.affect(ch, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison.class).set(dur);
+				}
+				burst(c, Speck.factory(Speck.TOXIC), 3);
+			}
+			return 1f;
+		}
+	}
+
+	/** 연환뇌부: a chain of lightning that jumps from the foe to up to three more nearby */
+	public static class ChainThunderT extends Talisman {
+		@Override protected int icon() { return 42; }
+		@Override protected int tier() { return 1; }
+		@Override protected Target target() { return Target.ENEMY; }
+		@Override protected float burn(Hero h, Integer cell) {
+			Char cur = Actor.findChar(cell);
+			ArrayList<Char> hit = new ArrayList<>();
+			float mult = 1.3f;
+			for (int k = 0; k < 4 && cur != null; k++) {
+				hit.add(cur);
+				strike(cur);
+				cur.damage(dmg(h, mult), this);
+				burst(cur.pos, SparkParticle.FACTORY, 6);
+				mult *= 0.8f;
+				Char next = null;
+				for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])) {
+					if (m.alignment != Char.Alignment.ENEMY || !m.isAlive() || hit.contains(m)) continue;
+					if (Dungeon.level.distance(cur.pos, m.pos) > 2) continue;
+					if (next == null || Dungeon.level.distance(cur.pos, m.pos) < Dungeon.level.distance(cur.pos, next.pos)) next = m;
+				}
+				cur = next;
+			}
+			return 1f;
+		}
+	}
+
+	/** 혈폭부: makes the foe's blood boil: damage, heavy bleeding, and a part of it flows back to you */
+	public static class BloodBurstT extends Talisman {
+		@Override protected int icon() { return 43; }
+		@Override protected int tier() { return 1; }
+		@Override protected Target target() { return Target.ENEMY; }
+		@Override protected float burn(Hero h, Integer cell) {
+			Char ch = Actor.findChar(cell);
+			int d = dmg(h, 1.1f);
+			ch.damage(d, this);
+			if (ch.isAlive()) Buff.affect(ch, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class).set(d * 0.5f);
+			int heal = Math.min(h.HT - h.HP, Math.round(d * 0.3f));
+			if (heal > 0) {
+				h.HP += heal;
+				h.sprite.showStatus(CharSprite.POSITIVE, "+%dHP", heal);
+			}
+			burst(cell, com.shatteredpixel.shatteredpixeldungeon.effects.particles.BloodParticle.BURST, 10);
+			return 1f;
+		}
+	}
+
+	/** 위압부: lets loose the pressure of your realm: weaker foes in sight flee in terror, all are weakened */
+	public static class AweT extends Talisman {
+		@Override protected int icon() { return 44; }
+		@Override protected int tier() { return 1; }
+		@Override protected float burn(Hero h, Integer cell) {
+			for (Mob m : enemiesInSight()) {
+				Buff.prolong(m, Weakness.class, 10f * potency(h));
+				if (!big(m)) {
+					Buff.affect(m, Terror.class, 10f * potency(h)).object = h.id();
+				}
+			}
+			PixelScene.shake(2, 0.4f);
+			Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+			return 1f;
+		}
+	}
+
+	/** 반탄부: for 20 turns whoever strikes you takes 40% of the blow back */
+	public static class ThornT extends Talisman {
+		@Override protected int icon() { return 45; }
+		@Override protected int tier() { return 1; }
+		@Override protected float burn(Hero h, Integer cell) {
+			Buff.prolong(h, com.shatteredpixel.shatteredpixeldungeon.xianxia.Formation.Recoil.class, 20f * potency(h));
+			h.sprite.emitter().burst(Speck.factory(Speck.LIGHT), 6);
+			return 1f;
+		}
+	}
+
+	/** 빙관부: seals a foe in a coffin of ice (frozen 8 turns; a strong one is chilled and hurt instead) */
+	public static class IceCoffinT extends Talisman {
+		@Override protected int icon() { return 46; }
+		@Override protected int tier() { return 1; }
+		@Override protected Target target() { return Target.ENEMY; }
+		@Override protected float burn(Hero h, Integer cell) {
+			Char ch = Actor.findChar(cell);
+			if (big(ch)) {
+				ch.damage(dmg(h, 1.2f), this);
+				if (ch.isAlive()) Buff.prolong(ch, Chill.class, 6f);
+			} else {
+				Buff.prolong(ch, Frost.class, 8f * potency(h));
+			}
+			burst(cell, SnowParticle.FACTORY, 10);
+			return 1f;
+		}
+	}
+
+	/** 천화소원부: fire falls from the sky onto every foe in sight and sets them burning */
+	public static class SkyFireT extends Talisman {
+		@Override protected int icon() { return 47; }
+		@Override protected int tier() { return 2; }
+		@Override protected float burn(Hero h, Integer cell) {
+			for (Mob m : enemiesInSight()) {
+				m.damage(dmg(h, 1.3f), this);
+				if (m.isAlive() && !m.isImmune(Burning.class)) Buff.affect(m, Burning.class).reignite(m, 6f);
+				burst(m.pos, FlameParticle.FACTORY, 8);
+			}
+			Sample.INSTANCE.play(Assets.Sounds.BURNING);
+			return 1f;
+		}
+	}
+
+	/** 만검우부: a rain of sword light over a 5x5 area */
+	public static class SwordRainT extends Talisman {
+		@Override protected int icon() { return 48; }
+		@Override protected int tier() { return 2; }
+		@Override protected Target target() { return Target.CELL; }
+		@Override protected boolean fits(Hero h, int cell) { return !Dungeon.level.solid[cell]; }
+		@Override protected float burn(Hero h, Integer cell) {
+			int w = Dungeon.level.width();
+			int cx = cell % w, cy = cell / w;
+			for (int y = cy - 2; y <= cy + 2; y++) {
+				for (int x = cx - 2; x <= cx + 2; x++) {
+					if (x < 0 || y < 0 || x >= w || y >= Dungeon.level.height()) continue;
+					int c = x + y * w;
+					if (Dungeon.level.solid[c]) continue;
+					burst(c, Speck.factory(Speck.LIGHT), 3);
+					Char ch = Actor.findChar(c);
+					if (ch != null && ch.alignment == Char.Alignment.ENEMY) ch.damage(dmg(h, 1.6f), this);
+				}
+			}
+			Sample.INSTANCE.play(Assets.Sounds.HIT_SLASH);
 			return 1f;
 		}
 	}

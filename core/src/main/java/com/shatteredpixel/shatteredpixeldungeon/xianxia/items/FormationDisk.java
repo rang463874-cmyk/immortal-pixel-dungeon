@@ -58,6 +58,7 @@ public abstract class FormationDisk extends Item {
 
 	@Override
 	public int image() {
+		if (icon() >= 23) return ItemSpriteSheet.FORMATION_DISKS2 + icon() - 23; //0.33
 		return ItemSpriteSheet.FORMATION_DISKS + icon();
 	}
 
@@ -174,7 +175,9 @@ public abstract class FormationDisk extends Item {
 			FiveElements.class, BigDipper.class, NinePalaces.class, ZhuxianSword.class, Starfield.class, HeavenSeal.class,
 			TenThousandSwords.class, GengMetal.class, WoodBind.class, GreenEmperor.class, IceSeal.class, WeakWater.class,
 			BaguaFurnace.class, VermilionBird.class, EarthWall.class, KunlunGravity.class, NineHeavensThunder.class,
-			ThunderPrison.class};
+			ThunderPrison.class,
+			PoisonMist.class, GaleStep.class, Rejuvenation.class, MistVeil.class, BloodSea.class, WarHost.class,
+			Rebound.class, Concealment.class, QiDrain.class, WindBlade.class, Taiji.class, SixPaths.class}; //0.33
 
 	/** a random disk for the current floor: middle formations from floor 11, the high ones only in the upper realm */
 	public static Item randomDisk() {
@@ -348,5 +351,87 @@ public abstract class FormationDisk extends Item {
 		@Override public int tier() { return 1; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.THUNDER; }
 		@Override public int value() { return 60 * quantity; }
+	}
+
+	// ========== 0.33: more formations (Claude's, genre-common) ==========
+
+	public static class PoisonMist extends FormationDisk {
+		@Override protected int icon() { return 23; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.PoisonMist.class; }
+	}
+
+	public static class GaleStep extends FormationDisk {
+		@Override protected int icon() { return 24; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.GaleStep.class; }
+		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.WIND; }
+	}
+
+	public static class Rejuvenation extends FormationDisk {
+		@Override protected int icon() { return 25; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.Rejuvenation.class; }
+	}
+
+	public static class MistVeil extends FormationDisk {
+		@Override protected int icon() { return 26; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.MistVeil.class; }
+	}
+
+	public static class BloodSea extends FormationDisk {
+		@Override protected int icon() { return 27; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.BloodSea.class; }
+		@Override public int tier() { return 1; }
+		@Override public int value() { return 60 * quantity; }
+	}
+
+	public static class WarHost extends FormationDisk {
+		@Override protected int icon() { return 28; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.WarHost.class; }
+		@Override public int tier() { return 1; }
+		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.METAL; }
+		@Override public int value() { return 60 * quantity; }
+	}
+
+	public static class Rebound extends FormationDisk {
+		@Override protected int icon() { return 29; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.Rebound.class; }
+		@Override public int tier() { return 1; }
+		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.WATER; }
+		@Override public int value() { return 60 * quantity; }
+	}
+
+	public static class Concealment extends FormationDisk {
+		@Override protected int icon() { return 30; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.Concealment.class; }
+		@Override public int tier() { return 1; }
+		@Override public int value() { return 60 * quantity; }
+	}
+
+	public static class QiDrain extends FormationDisk {
+		@Override protected int icon() { return 31; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.QiDrain.class; }
+		@Override public int tier() { return 1; }
+		@Override public int value() { return 60 * quantity; }
+	}
+
+	public static class WindBlade extends FormationDisk {
+		@Override protected int icon() { return 32; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.WindBlade.class; }
+		@Override public int tier() { return 1; }
+		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.WIND; }
+		@Override public int value() { return 60 * quantity; }
+	}
+
+	public static class Taiji extends FormationDisk {
+		@Override protected int icon() { return 33; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.Taiji.class; }
+		@Override public int tier() { return 2; }
+		@Override public int value() { return 120 * quantity; }
+	}
+
+	public static class SixPaths extends FormationDisk {
+		@Override protected int icon() { return 34; }
+		@Override protected Class<? extends Formation.Field> field() { return Formation.SixPaths.class; }
+		@Override public int tier() { return 2; }
+		@Override public int value() { return 120 * quantity; }
 	}
 }

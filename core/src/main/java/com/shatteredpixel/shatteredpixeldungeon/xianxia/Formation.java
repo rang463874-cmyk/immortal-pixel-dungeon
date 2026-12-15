@@ -453,4 +453,203 @@ public class Formation {
 			emitter.pour(com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle.FACTORY, 0.8f);
 		}
 	}
+
+	// ========== 0.33: more formations (Claude's, genre-common) ==========
+
+	/** 독무진: a poison fog: foes inside are poisoned, the longer the stronger */
+	public static class PoisonMist extends Field {
+		@Override protected void affect(Char ch) {
+			if (!foe(ch) || ch.isImmune(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison.class)) return;
+			Buff.affect(ch, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison.class).set(2f + strength);
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(Speck.factory(Speck.TOXIC), 0.4f);
+		}
+	}
+
+	/** 질풍진: a wind at the back: the hero and allies inside move with haste */
+	public static class GaleStep extends Field {
+		@Override protected void affect(Char ch) {
+			if (friend(ch)) Buff.prolong(ch, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class, 1.5f);
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(Speck.factory(Speck.JET), 0.4f);
+		}
+	}
+
+	/** 회춘진: a gentle spring: the hero and allies inside heal a little each turn */
+	public static class Rejuvenation extends Field {
+		@Override protected void affect(Char ch) {
+			if (!friend(ch) || ch.HP >= ch.HT) return;
+			ch.HP = Math.min(ch.HT, ch.HP + Math.round(1 + 0.5f * strength));
+			if (ch.sprite != null && ch.sprite.visible && com.watabou.utils.Random.Int(3) == 0) ch.sprite.emitter().burst(Speck.factory(Speck.HEALING), 1);
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(Speck.factory(Speck.HEALING), 0.4f);
+		}
+	}
+
+	/** 운무진: a thick cloud mist: weaker foes inside are blinded, the hero inside is hard to notice */
+	public static class MistVeil extends Field {
+		@Override protected void affect(Char ch) {
+			if (foe(ch) && !big(ch)) Buff.prolong(ch, Blindness.class, 2f);
+			else if (ch instanceof Hero) Buff.prolong(ch, com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Concealed.class, 1.5f);
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(Speck.factory(Speck.STEAM), 0.6f);
+		}
+	}
+
+	/** 혈해진: a sea of blood: foes inside bleed */
+	public static class BloodSea extends Field {
+		@Override protected void affect(Char ch) {
+			if (!foe(ch)) return;
+			Buff.affect(ch, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class).set(base() * 0.6f);
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(com.shatteredpixel.shatteredpixeldungeon.effects.particles.BloodParticle.FACTORY, 0.4f);
+		}
+	}
+
+	/** 천군진: the heavenly host's war spirit: the hero strikes harder inside */
+	public static class WarHost extends Field {
+		@Override protected void affect(Char ch) {
+			if (ch instanceof Hero) {
+				Might m = Buff.prolong(ch, Might.class, 1.5f);
+				m.bonus = Math.min(0.5f, 0.2f + 0.03f * strength);
+			}
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(Speck.factory(Speck.UP), 0.3f);
+		}
+	}
+
+	public static class Might extends com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff {
+		{ type = buffType.POSITIVE; }
+		public float bonus = 0.2f;
+		@Override public int icon() { return com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator.UPGRADE; }
+		@Override public void tintIcon(com.watabou.noosa.Image icon) { icon.hardlight(1f, 0.7f, 0.3f); }
+		/** XianxiaHooks.heroDamage */
+		public static float mult(Hero h) {
+			Might m = h.buff(Might.class);
+			return m == null ? 1f : 1f + m.bonus;
+		}
+		@Override public void storeInBundle(Bundle b) { super.storeInBundle(b); b.put("bonus", bonus); }
+		@Override public void restoreFromBundle(Bundle b) { super.restoreFromBundle(b); bonus = b.getFloat("bonus"); }
+	}
+
+	/** 현무반탄진: the black tortoise's shell: whoever strikes the hero inside takes part of the blow back */
+	public static class Rebound extends Field {
+		@Override protected void affect(Char ch) {
+			if (ch instanceof Hero) Buff.prolong(ch, Recoil.class, 1.5f);
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(Speck.factory(Speck.LIGHT), 0.3f);
+		}
+	}
+
+	public static class Recoil extends com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff {
+		public static final float SHARE = 0.4f;
+		{ type = buffType.POSITIVE; }
+		@Override public int icon() { return com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator.ARMOR; }
+		@Override public void tintIcon(com.watabou.noosa.Image icon) { icon.hardlight(0.3f, 0.6f, 0.9f); }
+		/** XianxiaHooks.heroDamageTaken: the attacker gets SHARE of the blow back */
+		public static void hit(Hero h, int dmg, Object src) {
+			if (dmg <= 0 || !(src instanceof Char) || src == h || h.buff(Recoil.class) == null) return;
+			Char a = (Char) src;
+			if (a.isAlive()) a.damage(Math.max(1, Math.round(dmg * SHARE)), h.buff(Recoil.class));
+		}
+	}
+
+	/** 은형진: a hiding formation: the hero inside fades from sight again every turn */
+	public static class Concealment extends Field {
+		@Override protected void affect(Char ch) {
+			if (ch instanceof Hero) Buff.prolong(ch, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility.class, 1.5f);
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(Speck.factory(Speck.STEAM), 0.2f);
+		}
+	}
+
+	/** 흡령진: drinks the foes' vitality: foes inside are hurt and the hero gains qi */
+	public static class QiDrain extends Field {
+		@Override protected void affect(Char ch) {
+			if (!foe(ch)) return;
+			hurt(ch, 0.5f);
+			Hero h = Dungeon.hero;
+			if (h != null && h.isAlive() && h.heroClass.isXianxia()) Qi.get(h).gain(0.4f * strength);
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(Speck.factory(Speck.BLUE_LIGHT), 0.5f);
+		}
+	}
+
+	/** 청풍인진 (wind): blades of wind: foes inside are cut and now and then lamed */
+	public static class WindBlade extends Field {
+		@Override protected void affect(Char ch) {
+			if (!foe(ch)) return;
+			hurt(ch, 1.2f);
+			if (com.watabou.utils.Random.Int(3) == 0) Buff.prolong(ch, Cripple.class, 2f);
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(Speck.factory(Speck.JET), 0.7f);
+		}
+	}
+
+	/** 태극양의진: yin and yang turn by turns: one turn freezing cold, the next burning fire; friends are healed */
+	public static class Taiji extends Field {
+		private boolean yang;
+		@Override protected void evolve() {
+			yang = !yang;
+			super.evolve();
+		}
+		@Override protected void affect(Char ch) {
+			if (friend(ch)) {
+				if (ch.HP < ch.HT) ch.HP = Math.min(ch.HT, ch.HP + Math.max(1, Math.round(ch.HT * 0.01f * strength)));
+				return;
+			}
+			if (!foe(ch)) return;
+			if (yang) {
+				if (!ch.isImmune(Burning.class)) Buff.affect(ch, Burning.class).reignite(ch, 3f);
+				hurt(ch, 1.5f);
+			} else {
+				Buff.prolong(ch, Chill.class, 3f);
+				if (!big(ch) && com.watabou.utils.Random.Int(5) == 0) Buff.prolong(ch, Frost.class, 2f);
+				hurt(ch, 1.2f);
+			}
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(Speck.factory(Speck.LIGHT), 0.5f);
+			emitter.pour(com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle.UP, 0.4f);
+		}
+		@Override public void storeInBundle(Bundle bundle) { super.storeInBundle(bundle); bundle.put("yang", yang); }
+		@Override public void restoreFromBundle(Bundle bundle) { super.restoreFromBundle(bundle); yang = bundle.getBoolean("yang"); }
+	}
+
+	/** 육도윤회진: the six paths of rebirth: foes inside are worn down, and a weaker one near death is sent on at once */
+	public static class SixPaths extends Field {
+		@Override protected void affect(Char ch) {
+			if (!foe(ch)) return;
+			hurt(ch, 1.5f);
+			if (ch.isAlive() && !big(ch) && ch.HP <= ch.HT * 0.15f) {
+				if (ch.sprite != null && ch.sprite.visible) ch.sprite.emitter().burst(com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle.UP, 8);
+				ch.die(this);
+			}
+		}
+		@Override public void use(BlobEmitter emitter) {
+			super.use(emitter);
+			emitter.pour(com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle.UP, 0.6f);
+		}
+	}
 }

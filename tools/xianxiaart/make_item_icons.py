@@ -877,3 +877,61 @@ for i, k in enumerate(['cyan', 'rattan', 'silk', 'blood', 'cloud', 'gold', 'iron
     im.paste(robe(k), ((8 + i) * 16, (ROW + 20) * 16))
 im.save(PNG)
 print('items.png', im.size)
+
+# ---- 0.33: row 54 = more formation disks (FORMATION_DISKS2 +0..11, FormationDisk.icon 23..34),
+# ---- row 55 = more talismans (TALISMANS3 +0..11, Talisman.icon 37..48) ----
+if im.size[1] < (ROW + 23) * 16:
+    big = Image.new('RGBA', (im.size[0], (ROW + 23) * 16)); big.paste(im, (0, 0)); im = big
+
+def disk3(c, rim, mark):
+    if mark in ('dot', 'star', 'sword', 'cross', 'ring', 'bolt', 'flame', 'leaf', 'wave', 'block'):
+        return disk2(c, rim, mark)
+    t = disk2(c, rim, 'none'); d = ImageDraw.Draw(t)
+    if mark == 'cloud':
+        d.ellipse((5, 6, 8, 9), fill=c); d.ellipse((7, 5, 10, 8), fill=c); d.line((5, 9, 10, 9), fill=c)
+    elif mark == 'drop':
+        d.polygon([(7, 4), (9, 8), (6, 8)], fill=c); d.ellipse((6, 7, 9, 10), fill=c)
+    elif mark == 'arrow':
+        d.line((7, 4, 7, 10), fill=c); d.line((5, 6, 7, 4), fill=c); d.line((9, 6, 7, 4), fill=c)
+    elif mark == 'shell':
+        d.polygon([(7, 4), (10, 6), (10, 9), (7, 11), (5, 9), (5, 6)], outline=c); d.point((7, 7), fill=c)
+    elif mark == 'spiral':
+        d.arc((5, 5, 10, 10), 0, 270, fill=c); d.arc((6, 6, 9, 9), 90, 360, fill=c)
+    elif mark == 'taiji':
+        d.ellipse((5, 5, 10, 10), fill=(240, 240, 240, 255))
+        d.pieslice((5, 5, 10, 10), 90, 270, fill=(30, 30, 30, 255))
+        d.point((7, 6), fill=(240, 240, 240, 255)); d.point((8, 9), fill=(30, 30, 30, 255))
+    elif mark == 'six':
+        for (x, y) in ((7, 4), (10, 6), (10, 9), (7, 11), (5, 9), (5, 6)):
+            d.point((x, y), fill=c)
+        d.ellipse((6, 6, 9, 9), outline=c)
+    return t
+
+DISKS3 = [  # FormationDisk.icon() 23..34
+    ((120, 200, 60, 255), LOW, 'cloud'),     # 23 poison mist
+    ((200, 240, 255, 255), LOW, 'arrow'),    # 24 gale step
+    ((120, 230, 140, 255), LOW, 'leaf'),     # 25 spring renewal
+    ((230, 230, 240, 255), LOW, 'cloud'),    # 26 cloud mist
+    ((200, 20, 40, 255), MID, 'drop'),       # 27 blood sea
+    ((255, 200, 80, 255), MID, 'sword'),     # 28 heavenly host
+    ((60, 120, 200, 255), MID, 'shell'),     # 29 black tortoise
+    ((170, 170, 190, 255), MID, 'ring'),     # 30 hidden form
+    ((90, 150, 255, 255), MID, 'spiral'),    # 31 spirit drain
+    ((170, 240, 210, 255), MID, 'wave'),     # 32 clear wind blade
+    ((255, 255, 255, 255), HIGH, 'taiji'),   # 33 taiji
+    ((150, 80, 200, 255), HIGH, 'six'),      # 34 six paths
+]
+for j, (c, rim, mark) in enumerate(DISKS3):
+    im.paste(Image.new('RGBA', (16, 16)), (j * 16, (ROW + 21) * 16))
+    im.paste(disk3(c, rim, mark), (j * 16, (ROW + 21) * 16))
+
+TALISMANS3 = [  # Talisman.icon() 37..48
+    (0, GREEN, 'wing'), (0, GOLD, 'circle'), (0, CYAN, 'lines'), (0, GREY, 'wing'), (0, GREEN, 'cross'),
+    (1, ORANGE, 'bolt'), (1, CRIMSON, 'drop'), (1, VIOLET, 'eye'), (1, GOLD, 'shield'), (1, CYAN, 'circle'),
+    (2, RED, 'flame'), (2, GREY, 'cross'),
+]
+for j, (t, ink, g) in enumerate(TALISMANS3):
+    paper = (P0, P1, P2)[t]
+    im.paste(Image.new('RGBA', (16, 16)), (j * 16, (ROW + 22) * 16))
+    im.paste(talisman(paper, ink, R2 if t == 2 else None, g), (j * 16, (ROW + 22) * 16))
+im.save(PNG)

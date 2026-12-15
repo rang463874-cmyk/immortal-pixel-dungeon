@@ -419,6 +419,7 @@ public class XianxiaHooks {
 		if (!h.heroClass.isXianxia()) return dmg;
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.onHeroHurt(h, dmg, src);
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.onHeroHurt(h, dmg, src);
+		Formation.Recoil.hit(h, dmg, src); //0.33: the black tortoise formation
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) dmg = Math.round(dmg * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.TAKEN);
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.Tempered.taken(h, dmg, src);
 		dmg = RealmSuppression.heroTaken(h, dmg, src);
@@ -511,6 +512,7 @@ public class XianxiaHooks {
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(h)) d *= 2f;
 		d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.weaponMult(h);
+		d *= Formation.Might.mult(h); //0.33: the heavenly host formation
 		d += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.flatDamage(h); //0.18: the soul scale ring
 		return Math.round(d);
 	}

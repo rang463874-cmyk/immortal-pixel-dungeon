@@ -135,10 +135,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 15 2026 (0.31): still more weapons; battle treasures get weapon traits that fit them (reach, ambush damage, ...);
   more spirit herbs and recipes (all Claude's).
 - Dec 15 2026 (0.32): more talismans and kinds of armor (all Claude's).
+- Dec 15 2026 (0.33): twelve more formation disks and twelve more talismans with recipes (all Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.32.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1074 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.33.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1075 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -699,6 +700,17 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   BindT (roots 6, paralysis 1), HealT (25% HP), HideT (invisible 15), TrackT 중품 (mind vision 30), ExorcismT 중품 (x1.4, x2.8 undead/
   demonic), VajraT 중품 (IronSkin 50 + 25% barrier), FiveThunder 상품 (every enemy in sight x1.5 + paralysis 1); recipes = a scroll + a
   0.30/0.31 spirit herb (`Elixir.recipes()`). items.png TX_HEIGHT 848 (make_item_icons.py's 0.32 section).
+- 0.33.0 (Dec 15 2026): 12 `Formation` fields + `FormationDisk`s (icons 23..34 -> `ItemSpriteSheet.FORMATION_DISKS2` = xy(1, 54)): tier 0
+  PoisonMist (poison 2 + strength), GaleStep (wind; haste for friends), Rejuvenation (friends +1 + 0.5 strength HP), MistVeil (weaker foes
+  blind, the hero `Talisman.Concealed`); tier 1 BloodSea (bleeding), WarHost (metal; `Formation.Might` buff, x(1.2 + 0.03 strength, max 1.5)
+  in heroDamage), Rebound (water; `Formation.Recoil` buff: `Recoil.hit` in heroDamageTaken(h, dmg, src) gives the attacker 40% back),
+  Concealment (invisibility every turn), QiDrain (hurt 0.5, qi 0.4 strength per foe), WindBlade (wind; hurt 1.2, cripple 1/3); tier 2 Taiji
+  (`yang` flips each evolve: burning + 1.5 / chill, frost 1/5 + 1.2; friends 1% x strength HP), SixPaths (hurt 1.5, non-bosses <= 15% HT
+  die). 12 `Talisman`s (icons 37..48 -> `ItemSpriteSheet.TALISMANS3` = xy(1, 55)): 하품 ShrinkEarth (CELL blink), PurifyT (`HARMFUL` list
+  detached), QiGatherT (half qi), FeatherT (levitation 20, roots/cripple off), PoisonCloudT (CELL 3x3 poison); 중품 ChainThunderT (4 jumps
+  within 2, x0.8 each), BloodBurstT (bleed d/2, heal 30%), AweT (weakness 10 all, terror 10 non-bosses), ThornT (Recoil 20 turns),
+  IceCoffinT (frost 8, bosses chill + x1.2); 상품 SkyFireT (all in sight x1.3 + burning), SwordRainT (CELL 5x5 x1.6). Recipes (stone +
+  seed/herb, scroll + seed/herb) in `Elixir.recipes()` (148, no duplicate pairs). items.png TX_HEIGHT 880 (make_item_icons.py's 0.33 section).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

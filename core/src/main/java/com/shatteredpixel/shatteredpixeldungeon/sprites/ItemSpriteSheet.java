@@ -29,7 +29,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 848; //Xianxia: rows 33-53 hold the mod's items (was 512)
+	private static final int TX_HEIGHT = 880; //Xianxia: rows 33-55 hold the mod's items (was 512)
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -828,11 +828,15 @@ public class ItemSpriteSheet {
 	public static final int XIANXIA_HERBS3  = xy(9, 52);  //Xianxia 0.31: more spirit herbs (SpiritHerb.icon 13+) +0..+7
 	public static final int TALISMANS2      = xy(1, 53);  //Xianxia 0.32: more talismans (Talisman.icon 29+) +0..+7
 	public static final int XIANXIA_ARMOR   = xy(9, 53);  //Xianxia 0.32: the mod's armors +0..+7
+	public static final int FORMATION_DISKS2 = xy(1, 54); //Xianxia 0.33: more formation disks (FormationDisk.icon 23+) +0..+15
+	public static final int TALISMANS3      = xy(1, 55);  //Xianxia 0.33: more talismans (Talisman.icon 37+) +0..+15
 	static{
 		for (int i = 0; i < 16; i++) assignItemRect(XIANXIA_HERBS2 + i, 16, 16);
 		for (int i = 0; i < 16; i++) assignItemRect(XIANXIA_PILLS4 + i, 16, 16);
 		for (int i = 0; i < 16; i++) assignItemRect(XIANXIA_ARMS2 + i, 16, 16);
 		for (int i = 0; i < 16; i++) assignItemRect(TALISMANS2 + i, 16, 16);
+		for (int i = 0; i < 16; i++) assignItemRect(FORMATION_DISKS2 + i, 16, 16);
+		for (int i = 0; i < 16; i++) assignItemRect(TALISMANS3 + i, 16, 16);
 		for (int i = 0; i < 4; i++) assignItemRect(METHOD_MANUAL + i, 16, 16);
 		for (int i = 0; i < 4; i++) assignItemRect(SPELL_SLIP + i, 16, 16);
 		for (int i = 0; i < 15; i++) assignItemRect(XIANXIA_PILLS + i, 16, 16);
