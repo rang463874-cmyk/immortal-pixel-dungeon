@@ -138,8 +138,7 @@ public class Lineage {
 		}
 	}
 
-	/** 0.36.2: the hero's sprite sheet: the yao races have their own (the carp's by growth stage); phoenix and
-	 *  tortoise keep the yao sheet until the owner draws them */
+	/** 0.36.2: the hero's sprite sheet: the yao races have their own (the carp's by growth stage) */
 	public static String sheet(Hero h) {
 		if (h == null) return HeroClass.YAO.spritesheet();
 		Race r = race(h);
@@ -150,6 +149,8 @@ public class Lineage {
 			case CARP: return "sprites/yao_carp_" + carpStage(h) + ".png";
 			case AZURE: return "sprites/yao_azure.png";
 			case TIGER: return "sprites/yao_tiger.png";
+			case PHOENIX: return "sprites/yao_phoenix.png";
+			case TORTOISE: return "sprites/yao_tortoise.png";
 			default: return h.heroClass.spritesheet();
 		}
 	}

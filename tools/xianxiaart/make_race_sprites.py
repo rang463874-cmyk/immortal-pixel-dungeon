@@ -17,7 +17,7 @@ from PIL import Image, ImageFilter
 import make_hero_sprites as mh
 
 NAMES = ["buddhist", "ghost", "yao_fox", "yao_insect", "yao_carp_0", "yao_carp_1", "yao_carp_2", "yao_carp_3",
-         "yao_azure", "yao_tiger"]
+         "yao_azure", "yao_tiger", "yao_phoenix", "yao_tortoise"]
 AVATAR = {"buddhist": 10, "ghost": 11}
 FIGURE = 15          # front pose height in sheet px (vanilla heroes are 15 high)
 WORK = 160           # the picture is first box-shrunk to this size before the cut
@@ -35,13 +35,15 @@ CLOTHES = {
     "yao_carp_3": dict(hue=(0.0, 1.0), smin=-1.0, smax=0.15, vmin=0.7, below=0.45),
     "yao_azure": dict(hue=(0.33, 0.52), smin=0.15, vmin=0.2, below=0.45),
     "yao_tiger": dict(hue=(0.0, 1.0), smin=-1.0, smax=0.12, vmin=0.5, below=0.4),
+    "yao_phoenix": dict(hue=(0.95, 0.05), smin=0.5, vmin=0.3, below=0.45),
+    "yao_tortoise": dict(hue=(0.58, 0.7), smin=0.2, vmin=0.12, below=0.5),
 }
 WHITE = {"yao_carp_3", "yao_tiger"}       # light clothes: the tiers darken them
-DARK = {"ghost"}                           # dark clothes: the tiers brighten them
+DARK = {"ghost", "yao_tortoise"}                           # dark clothes: the tiers brighten them
 TIER6 = {"buddhist": (40, 0.75, 1.15), "ghost": (270, 0.45, 1.5), "yao_fox": (280, 0.55, 1.0),
          "yao_insect": (95, 0.65, 1.2), "yao_carp_0": (200, 0.6, 1.0), "yao_carp_1": (200, 0.6, 1.0),
          "yao_carp_2": (200, 0.6, 1.0), "yao_carp_3": (48, 0.45, 0.95), "yao_azure": (185, 0.6, 1.0),
-         "yao_tiger": (45, 0.35, 0.95)}
+         "yao_tiger": (45, 0.35, 0.95), "yao_phoenix": (45, 0.8, 1.15), "yao_tortoise": (170, 0.5, 1.4)}
 
 
 GLOBAL = {"buddhist"}     # the grey inside the halo ring goes too
