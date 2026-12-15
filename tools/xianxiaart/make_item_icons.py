@@ -819,5 +819,61 @@ for i, k in enumerate(['foti', 'bloodg', 'frost', 'star', 'thunder', 'dragon']):
 for i, (c, hi) in enumerate(PILLS4B):
     im.paste(Image.new('RGBA', (16, 16)), ((6 + i) * 16, (ROW + 18) * 16))
     im.paste(pill(c, hi), ((6 + i) * 16, (ROW + 18) * 16))
+
+# ---- 0.32: row 53 = more talismans (TALISMANS2 +0..7, Talisman.icon 29..36) and the mod's armors (XIANXIA_ARMOR = col 9) ----
+if im.size[1] < (ROW + 21) * 16:
+    big = Image.new('RGBA', (im.size[0], (ROW + 21) * 16)); big.paste(im, (0, 0)); im = big
+
+TALISMANS2 = [(0, ORANGE, 'flame'), (0, GREY, 'cross'), (0, GREEN, 'drop'), (0, GREY, 'wing'),
+              (1, CYAN, 'eye'), (1, GOLD, 'flame'), (1, GOLD, 'shield'), (2, VIOLET, 'bolt')]
+for j, (t, ink, g) in enumerate(TALISMANS2):
+    paper = (P0, P1, P2)[t]
+    im.paste(Image.new('RGBA', (16, 16)), (j * 16, (ROW + 20) * 16))
+    im.paste(talisman(paper, ink, R2 if t == 2 else None, g), (j * 16, (ROW + 20) * 16))
+
+def robe(kind):
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    O = (25, 20, 20, 255)
+    cols = {'cyan': ((70, 170, 190, 255), (200, 240, 245, 255)),
+            'rattan': ((170, 130, 60, 255), (110, 80, 35, 255)),
+            'silk': ((235, 235, 220, 255), (190, 190, 170, 255)),
+            'blood': ((150, 20, 35, 255), (60, 10, 15, 255)),
+            'cloud': ((205, 215, 235, 255), (150, 165, 200, 255)),
+            'gold': ((220, 180, 60, 255), (150, 110, 30, 255)),
+            'iron': ((70, 75, 90, 255), (40, 42, 52, 255))}
+    main, sub = cols[kind]
+    if kind in ('cyan', 'blood', 'cloud'):   # long robes with wide sleeves
+        d.polygon([(5, 1), (11, 1), (15, 6), (13, 8), (12, 6), (13, 15), (3, 15), (4, 6), (3, 8), (1, 6)], fill=O)
+        d.polygon([(6, 2), (10, 2), (14, 6), (13, 7), (11, 5), (12, 14), (4, 14), (5, 5), (3, 7), (2, 6)], fill=main)
+        d.line((8, 2, 8, 14), fill=sub); d.line((6, 2, 8, 6, 10, 2), fill=sub)
+        d.line((5, 8, 11, 8), fill=sub)
+        if kind == 'blood':
+            for x, y in ((4, 14), (7, 15), (10, 14), (12, 15)):
+                d.point((x, y), fill=(230, 60, 60, 255))
+        if kind == 'cloud':
+            d.arc((3, 10, 8, 14), 180, 360, fill=(255, 255, 255, 255)); d.arc((8, 9, 13, 13), 180, 360, fill=(255, 255, 255, 255))
+    else:                                    # body armors
+        d.polygon([(4, 1), (12, 1), (15, 4), (13, 7), (13, 14), (3, 14), (3, 7), (1, 4)], fill=O)
+        d.polygon([(5, 2), (11, 2), (14, 4), (12, 6), (12, 13), (4, 13), (4, 6), (2, 4)], fill=main)
+        if kind == 'rattan':
+            for y in (4, 7, 10):
+                d.line((4, y, 12, y + 2), fill=sub); d.line((4, y + 2, 12, y), fill=sub)
+        elif kind == 'silk':
+            d.line((8, 2, 8, 13), fill=sub)
+            for y in (5, 8, 11):
+                d.line((5, y, 11, y), fill=sub)
+        elif kind == 'gold':
+            for y in range(4, 13, 2):
+                for x in range(5 + (y // 2) % 2, 12, 2):
+                    d.point((x, y), fill=sub)
+            d.line((5, 3, 11, 3), fill=(255, 230, 130, 255))
+        else:
+            d.rectangle((5, 5, 11, 12), outline=sub)
+            d.line((8, 2, 8, 13), fill=sub); d.point((6, 7), fill=(150, 155, 170, 255)); d.point((10, 7), fill=(150, 155, 170, 255))
+    return t
+
+for i, k in enumerate(['cyan', 'rattan', 'silk', 'blood', 'cloud', 'gold', 'iron']):
+    im.paste(Image.new('RGBA', (16, 16)), ((8 + i) * 16, (ROW + 20) * 16))
+    im.paste(robe(k), ((8 + i) * 16, (ROW + 20) * 16))
 im.save(PNG)
 print('items.png', im.size)

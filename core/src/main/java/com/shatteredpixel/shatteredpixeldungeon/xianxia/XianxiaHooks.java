@@ -361,6 +361,7 @@ public class XianxiaHooks {
 		if (Random.Float() < (isUpper(Dungeon.depth) ? 0.4f : 0.3f)) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 0));
 		//0.30: the mod's weapons on a fifth of the floors
 		if (Random.Int(5) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Arms.random(Dungeon.depth));
+		if (Random.Int(5) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Robes.random(Dungeon.depth)); //0.32
 		if (!XianxiaChallenges.pillsAllowed()) return;
 		//spirit herbs (영약): half the floors, every upper floor
 		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritHerb.randomHerb());

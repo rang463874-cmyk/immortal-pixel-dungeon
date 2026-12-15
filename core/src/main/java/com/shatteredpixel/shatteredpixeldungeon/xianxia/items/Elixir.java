@@ -592,6 +592,15 @@ public abstract class Elixir extends Item {
 				new PillRecipe(SpiritHerb.StarGrass.class, Fadeleaf.Seed.class, 4, HeavenEyePill.class),
 				new PillRecipe(SpiritHerb.ThunderWood.class, Stormvine.Seed.class, 3, StormStepPill.class),
 				new PillRecipe(SpiritHerb.DragonScaleFruit.class, SpiritPill.class, 10, DragonScalePill.class),
+				//0.32: more talismans: a scroll + one of the newer spirit herbs
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution.class, SpiritHerb.FireFruit.class, 3, Talisman.BlastT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfLullaby.class, SpiritHerb.FrostGrass.class, 3, Talisman.BindT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse.class, SpiritHerb.BloodGinseng.class, 3, Talisman.HealT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror.class, SpiritHerb.CloudMushroom.class, 3, Talisman.HideT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping.class, SpiritHerb.StarGrass.class, 5, Talisman.TrackT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse.class, SpiritHerb.LotusSeed.class, 5, Talisman.ExorcismT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution.class, SpiritHerb.IronShoot.class, 5, Talisman.VajraT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging.class, SpiritHerb.ThunderWood.class, 8, Talisman.FiveThunder.class),
 		};
 
 		Recipe[] loot0 = MonsterLoot.recipes(); //0.14: the lower monsters' materials

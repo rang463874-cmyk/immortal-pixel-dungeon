@@ -134,10 +134,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 14 2026 (0.30): more kinds of weapons, more spirit herbs (영약) and alchemy recipes that use them (all Claude's).
 - Dec 15 2026 (0.31): still more weapons; battle treasures get weapon traits that fit them (reach, ambush damage, ...);
   more spirit herbs and recipes (all Claude's).
+- Dec 15 2026 (0.32): more talismans and kinds of armor (all Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.31.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1073 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.32.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1074 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -690,6 +691,14 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `Elixir`s icon 56..61 (PILLS4 +6..11): YouthPill (+8% limit in years, blindweed), GreatReturnPill (sungrass), FrostSoulPill (FrostImbue 40,
   icecap), HeavenEyePill (MindVision 40 + MagicalSight 20, fadeleaf), StormStepPill (haste 20 + full qi, stormvine), DragonScalePill (Marrow
   +10, spirit pill, energy 10 = secret). items.png TX_HEIGHT 832 (make_item_icons.py's 0.31 section).
+- 0.32.0 (Dec 15 2026): `xianxia/items/Robes` (`XianxiaArmor` = Armor; icons `ItemSpriteSheet.XIANXIA_ARMOR` = xy(9, 53)): CyanRobe T1
+  (evasion x1.2), RattanArmor T2 (proc x0.85), SilkVest T2 (non-adjacent attackers x0.65), BloodRobe T3 (25% Bleeding damage/2 on the
+  attacker), CloudRobe T3 (evasion x1.15, speed x1.1, 1/8 invisibility 2), GoldThreadArmor T4 (20% half the damage back to an adjacent
+  attacker), DarkIronArmor T5 (-(2 + lvl) per blow, evasion x0.8); trait lines are in each `desc`; `Robes.random(depth)` on a fifth of
+  the floors, in the catalog's ARMOR. Eight `Talisman`s icon 29..36 -> `ItemSpriteSheet.TALISMANS2` = xy(1, 53): BlastT (CELL 3x3 x0.7),
+  BindT (roots 6, paralysis 1), HealT (25% HP), HideT (invisible 15), TrackT 중품 (mind vision 30), ExorcismT 중품 (x1.4, x2.8 undead/
+  demonic), VajraT 중품 (IronSkin 50 + 25% barrier), FiveThunder 상품 (every enemy in sight x1.5 + paralysis 1); recipes = a scroll + a
+  0.30/0.31 spirit herb (`Elixir.recipes()`). items.png TX_HEIGHT 848 (make_item_icons.py's 0.32 section).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
