@@ -70,7 +70,6 @@ public class FatesTab extends Component {
 			for (Destiny.Fate f : d.fates) {
 				block(f.title(), 7, WndDestiny.GRADE_COLOR[f.grade], 4);
 				//0.29: benefits yellow, penalties red
-				if (!f.line().isEmpty()) block(f.line(), 6, 0xCCCCCC, 1);
 				if (!f.benefits().isEmpty()) block(f.benefits(), 6, WndDestiny.BENEFIT, 1);
 				if (!f.drawbacks().isEmpty()) block(f.drawbacks(), 6, WndDestiny.PENALTY, 1);
 			}

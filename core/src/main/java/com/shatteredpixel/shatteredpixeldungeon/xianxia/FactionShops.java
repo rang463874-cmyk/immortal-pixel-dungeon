@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.CultivationManual;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot;
+import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MethodManual;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.RecipeScroll;
@@ -211,10 +212,10 @@ public class FactionShops {
 	public static class ShopRoom extends SpecialRoom {
 		public Faction faction = Faction.ORTHODOX;
 
-		@Override public int minWidth() { return 7; }
-		@Override public int minHeight() { return 7; }
-		@Override public int maxWidth() { return 9; }
-		@Override public int maxHeight() { return 9; }
+		@Override public int minWidth() { return 8; } //0.41: more goods
+		@Override public int minHeight() { return 8; }
+		@Override public int maxWidth() { return 10; }
+		@Override public int maxHeight() { return 10; }
 
 		@Override
 		public void paint(Level level) {
@@ -267,20 +268,31 @@ public class FactionShops {
 		//methods: the faction's own and its elements', up to one grade above what the floor gives
 		ArrayList<Gongfa> methods = new ArrayList<>();
 		for (Gongfa g : Gongfa.values()) {
-			if (g.grade > Math.min(Gongfa.MAX_GRADE, top + 1) || g.grade < top - 2) continue;
+			if (g.grade > Math.min(Gongfa.MAX_GRADE, top + 1) || g.grade < top - 3) continue; //0.41: a wider range
 			//Xianxia 0.36: the Buddhist methods sell in orthodox shops, the ghost ones in demonic shops
 			boolean mine = g.cls == classOf(f) || (f == Faction.ORTHODOX && g.cls == HeroClass.BUDDHIST)
 					|| (f == Faction.DEMONIC && g.cls == HeroClass.GHOST) || (g.cls == null && (g.element == null || elements(f).contains(g.element)));
 			if (mine) methods.add(g);
 		}
-		pickInto(out, methods, 3, h, true);
+		pickInto(out, methods, 6, h, true); //0.41 (owner): more kinds of manuals
 		ArrayList<Spell> spells = new ArrayList<>();
 		int stop = Math.min(3, top + 1);
 		for (Spell s : Spell.values()) {
-			if (s.grade > stop || s.grade < Math.min(3, top) - 2) continue;
+			if (s.freeSlot() || s.grade > stop || s.grade < Math.min(3, top) - 2) continue; //planting spells: below
 			if (s.element == null || elements(f).contains(s.element)) spells.add(s);
 		}
 		pickInto(out, spells, 3, h, false);
+		//0.41 (owner): always the planting spell one grade above the one the hero knows
+		if (h != null) {
+			int next = DaoBook.get(h).plantGrade() + 1;
+			for (Spell s : Spell.values()) {
+				if (s.freeSlot() && s.grade == next) { out.add(new SpellSlip(s)); break; }
+			}
+		}
+		//0.41 (owner): pills too
+		out.add(Elixir.randomPill());
+		out.add(Elixir.randomPill());
+		out.add(Elixir.precious());
 		//secret recipes, each faction favouring its craft
 		int favoured = f == Faction.ORTHODOX ? 1 : f == Faction.DEMONIC ? 0 : 2;
 		ArrayList<String> seen = new ArrayList<>();

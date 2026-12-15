@@ -160,10 +160,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   missions, numbers and simplifications Claude's).
 - Dec 15 2026 (0.40): the upper realm's quests from sections 10-13 of the quest draft (lines from the draft; bounty titles, numbers
   and simplifications Claude's).
+- Dec 15 2026 (0.41): faction shops sell more kinds of method manuals, always the planting (영식) spell one grade above the
+  hero's, and pills; the fate picker and the hero window's fates tab no longer show the fates' grey flavour lines.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.40.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1087 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.41.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1088 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -837,6 +839,9 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   skill (an on-hit effect instead), envoys as NPCs (a window), a real hidden room for the second relic.
 - 0.40.1 (Dec 15 2026): WndYaoRace and WndOrigin laid out their ScrollPane before `resize`, so its camera was placed from the
   unplaced window and the rows drew in the screen's bottom-left corner; `pane.setRect` now runs after `resize`.
+- 0.41.0 (Dec 15 2026): `FactionShops.stock`: methods 6 (grades top-3..top+1), spells 3 (no planting ones), the planting spell of
+  grade `plantGrade()` + 1 when one exists, 2 `Elixir.randomPill` + 1 `Elixir.precious`, 3 recipe scrolls (16 goods; ShopRoom 8..10).
+  WndDestiny rows and FatesTab no longer show `Fate.line()` (the ruliweb line; the strings stay).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

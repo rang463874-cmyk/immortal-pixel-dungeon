@@ -291,7 +291,7 @@ public class WndDestiny extends Window {
 			name.text(fate.title());
 			cost.text(fate.good() ? "-" + fate.cost : "+" + (-fate.cost));
 			cost.hardlight(fate.good() ? GOOD : BAD);
-			line.text(fate.line(), width - 8);
+			line.text("", width - 8); //0.41 (owner): the borrowed flavour line is no longer shown
 			plus.text(fate.benefits(), width - 8);
 			minus.text(fate.drawbacks(), width - 8);
 			layout();
