@@ -149,6 +149,9 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 15 2026 (0.36.2): the owner's hero pictures (idle + attack) for the Buddhist and ghost cultivators and the fox, insect,
   carp (four stages), azure and tiger races, simplified to vanilla-sized sprites that only roughly keep the colours.
 - Dec 15 2026 (0.36.3): the same for the phoenix and tortoise races.
+- Dec 15 2026 (quests, planned): the four vanilla quests reworked in xianxia style, plus fortuitous encounters (기연),
+  sect entry and sect missions, and upper-realm quests. Claude drafts the design and lines in
+  `docs/owner/quest_design_draft.md`; the owner polishes them before anything is built.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
