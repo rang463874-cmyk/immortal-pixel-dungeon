@@ -726,5 +726,98 @@ for i, k in enumerate(['twin', 'fan', 'emei', 'whip', 'guandao', 'heavy']):
 for i, (c, hi) in enumerate(PILLS4):
     im.paste(Image.new('RGBA', (16, 16)), (i * 16, (ROW + 18) * 16))
     im.paste(pill(c, hi), (i * 16, (ROW + 18) * 16))
+
+# ---- 0.31: row 52 = more weapons (XIANXIA_ARMS2 +0..5) and spirit herbs (XIANXIA_HERBS3 = col 9, +0..5);
+# ---- their pills continue row 51 (XIANXIA_PILLS4 +6..11, Elixir.icon 56..61) ----
+if im.size[1] < (ROW + 20) * 16:
+    big = Image.new('RGBA', (im.size[0], (ROW + 20) * 16)); big.paste(im, (0, 0)); im = big
+
+def arm2(kind):
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    O = (25, 20, 20, 255); S = (215, 225, 235, 255); G = (220, 180, 60, 255); W = (120, 70, 40, 255)
+    if kind == 'willow':       # 유엽도: a slender curved saber
+        pts = [(4, 12), (6, 8), (9, 5), (12, 3), (15, 2)]
+        d.line(pts, fill=O, width=3); d.line(pts, fill=S)
+        d.line((2, 10, 6, 14), fill=G, width=2); d.line((0, 15, 3, 13), fill=W, width=2)
+    elif kind == 'plum':       # 매화창: a spear with a red tassel and a plum blossom
+        d.line((2, 15, 12, 3), fill=O, width=3); d.line((2, 15, 12, 3), fill=W)
+        d.polygon([(11, 2), (15, 0), (13, 5)], fill=O); d.polygon([(12, 2), (14, 1), (13, 4)], fill=S)
+        d.ellipse((7, 4, 11, 8), fill=(230, 80, 110, 255)); d.point((9, 6), fill=(255, 230, 120, 255))
+    elif kind == 'wolf':       # 낭아봉: a spiked club
+        d.line((2, 15, 7, 9), fill=O, width=3); d.line((2, 15, 7, 9), fill=W)
+        d.ellipse((5, 2, 14, 11), fill=O); d.ellipse((6, 3, 13, 10), fill=(110, 80, 55, 255))
+        for x, y in ((9, 1), (14, 6), (12, 2), (5, 4), (13, 10), (8, 11)):
+            d.point((x, y), fill=S)
+        for x, y in ((8, 5), (10, 7), (11, 4)):
+            d.point((x, y), fill=(200, 200, 210, 255))
+    elif kind == 'rings':      # 건곤권: two steel rings
+        d.ellipse((1, 3, 10, 12), outline=O, width=3); d.ellipse((2, 4, 9, 11), outline=S)
+        d.ellipse((6, 4, 15, 13), outline=O, width=3); d.ellipse((7, 5, 14, 12), outline=G)
+    elif kind == 'blood':      # 혈영도: a dark red saber
+        d.polygon([(3, 13), (13, 2), (15, 3), (6, 14)], fill=O)
+        d.polygon([(4, 13), (13, 3), (14, 4), (6, 13)], fill=(170, 30, 40, 255))
+        d.line((5, 12, 13, 3), fill=(240, 120, 120, 255))
+        d.line((1, 13, 5, 15), fill=(60, 60, 60, 255), width=2); d.line((0, 16, 2, 14), fill=W, width=2)
+    else:                      # 방천화극: a halberd with two crescents
+        d.line((2, 15, 12, 5), fill=O, width=3); d.line((2, 15, 12, 5), fill=(150, 40, 40, 255))
+        d.polygon([(11, 1), (15, 0), (14, 4)], fill=O); d.polygon([(12, 1), (14, 1), (14, 3)], fill=S)
+        d.arc((7, 1, 13, 7), 90, 270, fill=S); d.arc((10, 4, 16, 10), 270, 90, fill=S)
+    return t
+
+def herb3(kind):
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    O = (30, 20, 10, 255)
+    if kind == 'foti':         # 천년하수오: a brown root in a human shape
+        d.ellipse((6, 1, 10, 5), fill=O); d.ellipse((7, 2, 9, 4), fill=(150, 95, 55, 255))
+        d.polygon([(5, 5), (11, 5), (10, 11), (6, 11)], fill=O)
+        d.polygon([(6, 6), (10, 6), (9, 10), (7, 10)], fill=(150, 95, 55, 255))
+        d.line((7, 11, 5, 15), fill=(130, 80, 45, 255)); d.line((9, 11, 11, 15), fill=(130, 80, 45, 255))
+        d.line((6, 6, 3, 9), fill=(130, 80, 45, 255)); d.line((10, 6, 13, 9), fill=(130, 80, 45, 255))
+        d.line((7, 0, 9, 0), fill=(80, 160, 70, 255))
+    elif kind == 'bloodg':     # 혈삼: a red ginseng root
+        d.line((8, 1, 8, 4), fill=(80, 160, 70, 255)); d.point((7, 1), fill=(220, 40, 40, 255)); d.point((9, 1), fill=(220, 40, 40, 255))
+        d.polygon([(6, 4), (10, 4), (9, 12), (7, 12)], fill=O)
+        d.polygon([(7, 5), (9, 5), (8, 11), (8, 11)], fill=(190, 40, 50, 255))
+        d.line((7, 11, 4, 15), fill=(170, 40, 50, 255)); d.line((9, 11, 12, 15), fill=(170, 40, 50, 255))
+    elif kind == 'frost':      # 한빙초: icy blue blades with rime
+        for x0, top in ((4, 4), (7, 1), (10, 3), (12, 6)):
+            d.line((x0, 14, x0, top), fill=(120, 190, 230, 255))
+            d.point((x0, top), fill=(255, 255, 255, 255))
+        d.point((6, 8), fill=(255, 255, 255, 255)); d.point((11, 10), fill=(255, 255, 255, 255))
+        d.line((3, 14, 13, 14), fill=(60, 100, 140, 255))
+    elif kind == 'star':       # 칠성초: a broad leaf with seven gold spots
+        d.ellipse((2, 2, 14, 13), fill=O); d.ellipse((3, 3, 13, 12), fill=(60, 140, 80, 255))
+        for x, y in ((4, 5), (6, 6), (8, 6), (10, 7), (11, 9), (9, 10), (12, 11)):
+            d.point((x, y), fill=(255, 220, 80, 255))
+        d.line((8, 12, 8, 15), fill=(60, 120, 70, 255))
+    elif kind == 'thunder':    # 뇌격목: a charred wood sliver with sparks
+        d.polygon([(4, 14), (11, 2), (13, 3), (7, 15)], fill=O)
+        d.polygon([(5, 13), (11, 3), (12, 4), (7, 14)], fill=(70, 55, 45, 255))
+        d.line((12, 1, 14, 4, 12, 5, 15, 9), fill=(200, 200, 255, 255))
+        d.point((3, 9), fill=(255, 255, 140, 255)); d.point((10, 9), fill=(150, 180, 255, 255))
+    else:                      # 용린과: a fruit of gold-green scales
+        d.ellipse((3, 3, 13, 14), fill=O); d.ellipse((4, 4, 12, 13), fill=(70, 150, 110, 255))
+        for y in (6, 9, 12):
+            for x in range(5 + (y % 2), 12, 2):
+                d.arc((x - 1, y - 2, x + 1, y), 0, 180, fill=(220, 200, 90, 255))
+        d.line((8, 0, 8, 3), fill=(110, 70, 40, 255))
+    return t
+
+PILLS4B = [((40, 40, 40, 255), (200, 200, 200, 255)),   # 56 오발환원단
+           ((200, 30, 40, 255), (255, 160, 160, 255)),  # 57 대환단
+           ((120, 200, 240, 255), (240, 250, 255, 255)),# 58 한빙단
+           ((240, 210, 80, 255), (255, 250, 210, 255)), # 59 천안단
+           ((150, 140, 250, 255), (230, 230, 255, 255)),# 60 풍뢰단
+           ((60, 150, 110, 255), (230, 210, 110, 255))] # 61 용린단
+
+for i, k in enumerate(['willow', 'plum', 'wolf', 'rings', 'blood', 'halberd']):
+    im.paste(Image.new('RGBA', (16, 16)), (i * 16, (ROW + 19) * 16))
+    im.paste(arm2(k), (i * 16, (ROW + 19) * 16))
+for i, k in enumerate(['foti', 'bloodg', 'frost', 'star', 'thunder', 'dragon']):
+    im.paste(Image.new('RGBA', (16, 16)), ((8 + i) * 16, (ROW + 19) * 16))
+    im.paste(herb3(k), ((8 + i) * 16, (ROW + 19) * 16))
+for i, (c, hi) in enumerate(PILLS4B):
+    im.paste(Image.new('RGBA', (16, 16)), ((6 + i) * 16, (ROW + 18) * 16))
+    im.paste(pill(c, hi), ((6 + i) * 16, (ROW + 18) * 16))
 im.save(PNG)
 print('items.png', im.size)

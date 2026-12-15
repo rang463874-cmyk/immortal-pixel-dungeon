@@ -123,6 +123,162 @@ public abstract class Treasure extends MeleeWeapon implements Refinable {
 		this.recharge = recharge;
 		chargeCap = target == Target.PASSIVE && charges == 0 ? 0 : charges;
 		charge = chargeCap;
+		applyPerks();
+	}
+
+	// ---- 0.31 (owner): weapon traits that fit each battle treasure (reach, ambush damage, ...); Claude's picks ----
+
+	public enum Perk {
+		/** reach 2 */ REACH,
+		/** a surprise attack deals +60% */ AMBUSH,
+		/** attacks 25% faster */ SWIFT,
+		/** accuracy +25% */ PRECISE,
+		/** 20% chance to stagger (paralysis 1, not bosses) */ HEAVY,
+		/** pierces the target's armor */ SUNDER,
+		/** 25% chance to set the target alight */ BLAZE,
+		/** 25% chance to chill */ FROST,
+		/** 25% chance that lightning jumps to adjacent foes for a third of the blow */ SHOCK,
+		/** heals 12% of the damage dealt */ DRAIN,
+		/** blocks more: grade + refinement/2 */ GUARD,
+		/** 20% chance to cripple */ BIND,
+		/** 20% chance to weaken */ CURSE,
+		/** 20% chance to make the target reel */ DAZE
+	}
+
+	/** which traits each battle treasure has as a weapon */
+	private static final java.util.HashMap<Class<?>, Perk[]> PERKS = new java.util.HashMap<>();
+	private static void perk(Class<?> c, Perk... p) { PERKS.put(c, p); }
+	static {
+		perk(QinggangSword.class, Perk.REACH, Perk.PRECISE);
+		perk(DiamondShield.class, Perk.GUARD, Perk.HEAVY);
+		perk(FireGourd.class, Perk.BLAZE);
+		perk(WindBoots.class, Perk.SWIFT, Perk.AMBUSH);
+		perk(SoulBell.class, Perk.DAZE);
+		perk(QiankunBag.class, Perk.AMBUSH);
+		perk(ThousandWeightSword.class, Perk.HEAVY, Perk.SUNDER);
+		perk(GoldThreadFan.class, Perk.REACH, Perk.BIND);
+		perk(TortoiseTablet.class, Perk.GUARD);
+		perk(BoneBanner.class, Perk.DRAIN, Perk.REACH);
+		perk(VioletNeedles.class, Perk.AMBUSH, Perk.SHOCK);
+		perk(SeaPearl.class, Perk.FROST);
+		perk(SevenStarSword.class, Perk.PRECISE, Perk.SWIFT);
+		perk(PurpleBowl.class, Perk.GUARD, Perk.BIND);
+		perk(CycleDisk.class, Perk.GUARD, Perk.DAZE);
+		perk(ThunderBamboo.class, Perk.SHOCK, Perk.REACH);
+		perk(PhantomNet.class, Perk.BIND, Perk.REACH);
+		perk(BaguaMirror.class, Perk.DAZE, Perk.PRECISE);
+		perk(SkyOverturningSeal.class, Perk.HEAVY, Perk.SUNDER);
+		perk(DivineFireCover.class, Perk.BLAZE, Perk.SUNDER);
+		perk(MyriadSoulBanner.class, Perk.DRAIN, Perk.CURSE);
+		perk(LotusFlag.class, Perk.GUARD, Perk.REACH);
+		perk(YinYangSwords.class, Perk.SWIFT, Perk.FROST);
+		perk(VoidBoat.class, Perk.AMBUSH, Perk.SWIFT);
+		perk(FourSwords.class, Perk.SUNDER, Perk.PRECISE);
+		perk(KunlunMirror.class, Perk.DAZE, Perk.PRECISE);
+		perk(CosmosBag.class, Perk.AMBUSH, Perk.BIND);
+		perk(ThunderWhip.class, Perk.SHOCK, Perk.REACH);
+		perk(RiverMapScroll.class, Perk.BIND, Perk.GUARD);
+		perk(SoulCleaverSword.class, Perk.SUNDER, Perk.AMBUSH);
+		perk(GoldenDipper.class, Perk.HEAVY, Perk.CURSE);
+		perk(FallingCoins.class, Perk.DAZE, Perk.AMBUSH);
+		perk(SevenBirdFan.class, Perk.BLAZE, Perk.REACH);
+		perk(SeaPearls.class, Perk.FROST, Perk.HEAVY);
+		perk(PanguBannerCopy.class, Perk.SUNDER, Perk.REACH);
+		perk(SixSoulBanner.class, Perk.CURSE, Perk.DRAIN);
+		perk(NineFireWheels.class, Perk.BLAZE, Perk.SWIFT);
+		perk(StarSilk.class, Perk.BIND, Perk.REACH);
+		perk(RedGourd.class, Perk.DRAIN, Perk.AMBUSH);
+		perk(GodWhip.class, Perk.SUNDER, Perk.HEAVY);
+		perk(NineDragonCover.class, Perk.BLAZE, Perk.BIND);
+		perk(VoidShip.class, Perk.SWIFT, Perk.AMBUSH);
+		perk(HetuLuoshu.class, Perk.PRECISE, Perk.DAZE);
+		perk(EarthBook.class, Perk.GUARD, Perk.HEAVY);
+		perk(RedBall.class, Perk.FROST, Perk.REACH);
+		perk(RiverMapTrue.class, Perk.BIND, Perk.GUARD);
+		perk(SevenTreasureTree.class, Perk.REACH, Perk.DAZE);
+		perk(FiveColorLight.class, Perk.SUNDER, Perk.PRECISE);
+		perk(TaijiDiagram.class, Perk.GUARD, Perk.DAZE);
+		perk(PanguBanner.class, Perk.SUNDER, Perk.HEAVY);
+		perk(ChaosBell.class, Perk.GUARD, Perk.DAZE);
+		perk(ZhuxianArray.class, Perk.SUNDER, Perk.REACH);
+		perk(JadeDisc.class, Perk.PRECISE, Perk.SWIFT);
+		perk(BlackLotus.class, Perk.CURSE, Perk.DRAIN);
+		perk(BossLoot.LotusMirror.class, Perk.PRECISE, Perk.DAZE);
+		perk(BossLoot.BaguaCompass.class, Perk.AMBUSH, Perk.PRECISE);
+		perk(BossLoot.OrbitCore.class, Perk.SHOCK, Perk.REACH);
+		perk(BossLoot.SoulScaleRing.class, Perk.DRAIN, Perk.CURSE);
+		perk(BossLoot.CalamityWheel.class, Perk.BLAZE, Perk.SWIFT);
+	}
+
+	public Perk[] perks() {
+		Perk[] p = PERKS.get(getClass());
+		return p == null ? new Perk[0] : p;
+	}
+
+	public boolean has(Perk perk) {
+		for (Perk p : perks()) if (p == perk) return true;
+		return false;
+	}
+
+	private void applyPerks() {
+		RCH = has(Perk.REACH) ? 2 : 1;
+		DLY = has(Perk.SWIFT) ? 0.8f : 1f;
+		ACC = has(Perk.PRECISE) ? 1.25f : 1f;
+	}
+
+	@Override
+	public int damageRoll(Char owner) {
+		int dmg = super.damageRoll(owner);
+		if (has(Perk.AMBUSH) && Arms.surprised(owner)) dmg = Math.round(dmg * 1.6f);
+		return dmg;
+	}
+
+	@Override
+	public int defenseFactor(Char owner) {
+		return has(Perk.GUARD) ? grade + buffedLvl() / 2 : super.defenseFactor(owner);
+	}
+
+	@Override
+	public int proc(Char attacker, Char defender, int damage) {
+		damage = procPerks(attacker, defender, damage);
+		return super.proc(attacker, defender, damage);
+	}
+
+	int procPerks(Char attacker, Char defender, int damage) {
+		boolean boss = Char.hasProp(defender, Char.Property.BOSS) || Char.hasProp(defender, Char.Property.MINIBOSS);
+		if (has(Perk.SUNDER)) damage += Random.IntRange(0, defender.drRoll());
+		if (!defender.isAlive()) return damage;
+		if (has(Perk.HEAVY) && !boss && Random.Int(5) == 0) Buff.prolong(defender, Paralysis.class, 1f);
+		if (has(Perk.BLAZE) && Random.Int(4) == 0 && !Dungeon.level.water[defender.pos])
+			Buff.affect(defender, Burning.class).reignite(defender);
+		if (has(Perk.FROST) && Random.Int(4) == 0) Buff.prolong(defender, Chill.class, 3f);
+		if (has(Perk.BIND) && Random.Int(5) == 0) Buff.prolong(defender, Cripple.class, 3f);
+		if (has(Perk.CURSE) && Random.Int(5) == 0) Buff.prolong(defender, Weakness.class, 3f);
+		if (has(Perk.DAZE) && Random.Int(5) == 0) Buff.prolong(defender, Vertigo.class, 2f);
+		if (has(Perk.SHOCK) && Random.Int(4) == 0) {
+			int jump = Math.max(1, damage / 3);
+			for (int n : PathFinder.NEIGHBOURS8) {
+				Char ch = Actor.findChar(defender.pos + n);
+				if (ch == null || ch == attacker || ch.alignment == attacker.alignment || !ch.isAlive()) continue;
+				ch.damage(jump, this);
+				if (ch.sprite != null) ch.sprite.centerEmitter().burst(SparkParticle.FACTORY, 4);
+			}
+			if (defender.sprite != null) defender.sprite.centerEmitter().burst(SparkParticle.FACTORY, 4);
+		}
+		if (has(Perk.DRAIN) && damage > 0 && attacker.HP < attacker.HT) {
+			int heal = Math.min(attacker.HT - attacker.HP, Math.max(1, Math.round(damage * 0.12f)));
+			attacker.HP += heal;
+			if (attacker.sprite != null) attacker.sprite.emitter().burst(Speck.factory(Speck.HEALING), 1);
+		}
+		return damage;
+	}
+
+	String perkLines() {
+		Perk[] ps = perks();
+		if (ps.length == 0) return "";
+		StringBuilder s = new StringBuilder(Messages.get(Treasure.class, "perks"));
+		for (Perk p : ps) s.append("\n- ").append(Messages.get(Treasure.class, "perk_" + p.name().toLowerCase()));
+		return s.toString();
 	}
 
 	/** 0.24.9 (owner): weapon tiers 2..8 over the nine grades: 2, 3, 4, 4, 5, 6, 7, 7, 8 */
@@ -305,7 +461,9 @@ public abstract class Treasure extends MeleeWeapon implements Refinable {
 
 	@Override
 	public String desc() {
-		return gradeLines(this, grade, chargeCap, recharge, levelCap) + "\n" + Messages.get(Treasure.class, "wielded");
+		String perks = perkLines();
+		return gradeLines(this, grade, chargeCap, recharge, levelCap) + "\n" + Messages.get(Treasure.class, "wielded")
+				+ (perks.isEmpty() ? "" : "\n\n" + perks);
 	}
 
 	@Override

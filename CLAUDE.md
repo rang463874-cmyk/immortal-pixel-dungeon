@@ -132,10 +132,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 14 2026 (0.29): still more origins; the fate picker's rows get a background that keeps the text readable, and a fate's
   benefits are shown in yellow, its penalties in red (origins Claude's).
 - Dec 14 2026 (0.30): more kinds of weapons, more spirit herbs (영약) and alchemy recipes that use them (all Claude's).
+- Dec 15 2026 (0.31): still more weapons; battle treasures get weapon traits that fit them (reach, ambush damage, ...);
+  more spirit herbs and recipes (all Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.30.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1072 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.31.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1073 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -677,6 +679,17 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `randomHerb` roll < 5 + 4q); six `Elixir`s icon 50..55 -> `XIANXIA_PILLS4` = xy(1, 51): LotusHeartPill, FireSpiritPill (FireImbue),
   IronBodyPill, CloudStepPill, MoonBladePill, StoneMilkPill (secret, energy 9), one recipe each (new herb + a seed / spirit pill). Weapon icons
   `XIANXIA_ARMS` = xy(9, 50). items.png TX_HEIGHT 816 (make_item_icons.py's 0.30 section).
+- 0.31.0 (Dec 15 2026): `Arms` six more (icons `ItemSpriteSheet.XIANXIA_ARMS2` = xy(1, 52)): WillowSaber T1 sword (surprise hits x1.6 via
+  `Arms.surprised(owner)`), PlumSpear T2 RCH 2 ACC 1.1, WolfFangClub T3 (proc + a roll of the target's armor), UniverseRings T3 fist DLY 0.8
+  (20% weakness 3), BloodSaber T4 sword (heals 15% of damage), SkyHalberd T5 RCH 2 DLY 1.5 (25% cripple 3). `Treasure.Perk` (REACH, AMBUSH
+  x1.6, SWIFT DLY 0.8, PRECISE ACC 1.25, HEAVY 20% paralysis 1 not bosses, SUNDER + armor roll, BLAZE/FROST/SHOCK 25%, DRAIN 12%, GUARD
+  defenseFactor grade + lvl/2, BIND cripple/CURSE weakness/DAZE vertigo 20%): `PERKS` maps every battle treasure (and the 5 BossLoot ones) to
+  1-2 perks, `applyPerks` from `spec` sets RCH/DLY/ACC, `damageRoll`/`defenseFactor`/`proc` read them, `perkLines` in desc (strings
+  `xianxia.items.treasure.perks`/`perk_<perk>`). Six `SpiritHerb`s icon 13..18 -> `XIANXIA_HERBS3` = xy(9, 52): FoTiRoot (lifespan +3 y),
+  BloodGinseng (heal 50%), FrostGrass, StarGrass (mind vision 10), ThunderWood, DragonScaleFruit (rare: Marrow +5, roll < 7 + 5q); six
+  `Elixir`s icon 56..61 (PILLS4 +6..11): YouthPill (+8% limit in years, blindweed), GreatReturnPill (sungrass), FrostSoulPill (FrostImbue 40,
+  icecap), HeavenEyePill (MindVision 40 + MagicalSight 20, fadeleaf), StormStepPill (haste 20 + full qi, stormvine), DragonScalePill (Marrow
+  +10, spirit pill, energy 10 = secret). items.png TX_HEIGHT 832 (make_item_icons.py's 0.31 section).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

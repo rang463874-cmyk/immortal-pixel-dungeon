@@ -163,11 +163,13 @@ public abstract class Elixir extends Item {
 			VajraPill.class, SwiftPill.class, FuryPill.class, InvisPill.class, SensePill.class, AntidotePill.class, BloodPill.class,
 			IronSkinPill.class, SwordHeartPill.class, PurgePill.class, FrostHeartPill.class, OceanPill.class, BlazePill.class,
 			PureYangPill.class, UnmovingPill.class, ThunderPill.class,
-			FireSpiritPill.class, IronBodyPill.class, CloudStepPill.class}; //0.30
+			FireSpiritPill.class, IronBodyPill.class, CloudStepPill.class, //0.30
+			GreatReturnPill.class, FrostSoulPill.class, StormStepPill.class}; //0.31
 	private static final Class<?>[] RARE = {InsightPill.class, BreakthroughPill.class, MarrowPill.class,
 			FoundationPill.class, RootPill.class, QiCapPill.class, CrystalPill.class, NascentPill.class, SoulPill.class,
 			LifePill.class, RegrowthPill.class, MeridianPill.class, TribulationWardPill.class, LongevityPill.class,
-			LotusHeartPill.class, MoonBladePill.class, StoneMilkPill.class}; //0.30
+			LotusHeartPill.class, MoonBladePill.class, StoneMilkPill.class, //0.30
+			YouthPill.class, HeavenEyePill.class, DragonScalePill.class}; //0.31
 	private static final Class<?>[] PRECIOUS = {GoldenCorePill.class, RevivalPill.class, DivinePill.class, SourcePill.class};
 	/** 0.10: the immortal pills (선단) only lie in the upper realm */
 	private static final Class<?>[] PRECIOUS_UPPER = {GoldenCorePill.class, RevivalPill.class, DivinePill.class,
@@ -182,7 +184,9 @@ public abstract class Elixir extends Item {
 			PurgePill.class, FrostHeartPill.class, OceanPill.class, BlazePill.class, PureYangPill.class, MeridianPill.class,
 			UnmovingPill.class, ThunderPill.class, TribulationWardPill.class, LongevityPill.class, SourcePill.class,
 			LotusHeartPill.class, FireSpiritPill.class, IronBodyPill.class, CloudStepPill.class, MoonBladePill.class,
-			StoneMilkPill.class}; //0.30
+			StoneMilkPill.class, //0.30
+			YouthPill.class, GreatReturnPill.class, FrostSoulPill.class, HeavenEyePill.class, StormStepPill.class,
+			DragonScalePill.class}; //0.31
 
 	private static Class<?>[] precious(int depth) {
 		return XianxiaHooks.isUpper(depth) ? PRECIOUS_UPPER : PRECIOUS;
@@ -581,6 +585,13 @@ public abstract class Elixir extends Item {
 				new PillRecipe(SpiritHerb.CloudMushroom.class, Swiftthistle.Seed.class, 3, CloudStepPill.class),
 				new PillRecipe(SpiritHerb.MoonGrass.class, Starflower.Seed.class, 5, MoonBladePill.class),
 				new PillRecipe(SpiritHerb.StoneMilk.class, SpiritPill.class, 9, StoneMilkPill.class),
+				//0.31
+				new PillRecipe(SpiritHerb.FoTiRoot.class, Blindweed.Seed.class, 5, YouthPill.class),
+				new PillRecipe(SpiritHerb.BloodGinseng.class, Sungrass.Seed.class, 4, GreatReturnPill.class),
+				new PillRecipe(SpiritHerb.FrostGrass.class, Icecap.Seed.class, 3, FrostSoulPill.class),
+				new PillRecipe(SpiritHerb.StarGrass.class, Fadeleaf.Seed.class, 4, HeavenEyePill.class),
+				new PillRecipe(SpiritHerb.ThunderWood.class, Stormvine.Seed.class, 3, StormStepPill.class),
+				new PillRecipe(SpiritHerb.DragonScaleFruit.class, SpiritPill.class, 10, DragonScalePill.class),
 		};
 
 		Recipe[] loot0 = MonsterLoot.recipes(); //0.14: the lower monsters' materials
@@ -1260,6 +1271,71 @@ public abstract class Elixir extends Item {
 			c.amount += Math.round(8 * potency(h));
 			Lifespan.addShare(h, 0.03f * potency(h));
 			h.sprite.emitter().burst(Speck.factory(Speck.BLUE_LIGHT), 8);
+		}
+		@Override public int value() { return 150 * quantity; }
+	}
+
+	// ========== 0.31: pills of more spirit herbs ==========
+
+	/** 오발환원단: black hair again: the lifespan +8% of its limit in years (12 at least) */
+	public static class YouthPill extends Elixir {
+		@Override protected int icon() { return 56; }
+		@Override protected void take(Hero h) {
+			Lifespan.addYears(h, Lifespan.share(h, 0.08f, 12f) * potency(h));
+			h.sprite.emitter().burst(Speck.factory(Speck.HEALING), 6);
+		}
+		@Override public int value() { return 70 * quantity; }
+	}
+
+	/** 대환단: the great returning pill: full HP and a shield of a third of the max HP */
+	public static class GreatReturnPill extends Elixir {
+		@Override protected int icon() { return 57; }
+		@Override protected void take(Hero h) {
+			h.HP = h.HT;
+			h.sprite.emitter().burst(Speck.factory(Speck.HEALING), 8);
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier.class).setShield(Math.round(h.HT / 3f * potency(h)));
+		}
+	}
+
+	/** 한빙단: a frozen soul: for 40 turns the hero's blows freeze and cold can't touch them */
+	public static class FrostSoulPill extends Elixir {
+		@Override protected int icon() { return 58; }
+		@Override protected void take(Hero h) {
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FrostImbue.class, 40f * potency(h));
+			Buff.detach(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning.class);
+		}
+	}
+
+	/** 천안단: the heaven eye: every creature in sight of the mind for 40 turns, and the floor's layout */
+	public static class HeavenEyePill extends Elixir {
+		@Override protected int icon() { return 59; }
+		@Override protected void take(Hero h) {
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision.class, 40f * potency(h));
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalSight.class, 20f * potency(h));
+			com.shatteredpixel.shatteredpixeldungeon.Dungeon.observe();
+		}
+		@Override public int value() { return 60 * quantity; }
+	}
+
+	/** 풍뢰단: wind and thunder: haste for 20 turns and full qi */
+	public static class StormStepPill extends Elixir {
+		@Override protected int icon() { return 60; }
+		@Override protected void take(Hero h) {
+			Buff.prolong(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class, 20f * potency(h));
+			Qi qi = Qi.get(h);
+			qi.gain(qi.max());
+		}
+	}
+
+	/** 용린단: dragon scales: max HP +10 for good and iron skin for 120 turns */
+	public static class DragonScalePill extends Elixir {
+		@Override protected int icon() { return 61; }
+		@Override protected void take(Hero h) {
+			Marrow m = Buff.affect(h, Marrow.class);
+			m.hp += Math.round(10 * potency(h));
+			h.updateHT(true);
+			Buff.prolong(h, IronSkin.class, 4f * IronSkin.DURATION * potency(h));
+			GLog.p(Messages.get(MarrowPill.class, "taken", m.hp));
 		}
 		@Override public int value() { return 150 * quantity; }
 	}

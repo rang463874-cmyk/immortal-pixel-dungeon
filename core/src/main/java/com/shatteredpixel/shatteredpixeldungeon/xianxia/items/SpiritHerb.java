@@ -43,6 +43,7 @@ public abstract class SpiritHerb extends Item {
 
 	@Override
 	public int image() {
+		if (icon() >= 13) return ItemSpriteSheet.XIANXIA_HERBS3 + icon() - 13; //0.31
 		if (icon() >= 7) return ItemSpriteSheet.XIANXIA_HERBS2 + icon() - 7; //0.30
 		return ItemSpriteSheet.XIANXIA_HERBS + icon();
 	}
@@ -94,12 +95,15 @@ public abstract class SpiritHerb extends Item {
 	/** 0.16: every herb, for the catalog */
 	public static final Class<?>[] ALL = {Ginseng.class, Lingzhi.class, SnowLotus.class, VermilionFruit.class,
 			BloodGrass.class, DragonFruit.class, NineLeaf.class,
-			LotusSeed.class, FireFruit.class, IronShoot.class, MoonGrass.class, CloudMushroom.class, StoneMilk.class};
+			LotusSeed.class, FireFruit.class, IronShoot.class, MoonGrass.class, CloudMushroom.class, StoneMilk.class,
+			FoTiRoot.class, BloodGinseng.class, FrostGrass.class, StarGrass.class, ThunderWood.class, DragonScaleFruit.class}; //0.31
 
 	private static final Class<?>[] COMMON = {Ginseng.class, BloodGrass.class, SnowLotus.class,
-			FireFruit.class, IronShoot.class, CloudMushroom.class}; //0.30
+			FireFruit.class, IronShoot.class, CloudMushroom.class, //0.30
+			FrostGrass.class, StarGrass.class, ThunderWood.class}; //0.31
 	private static final Class<?>[] UNCOMMON = {Lingzhi.class, VermilionFruit.class, NineLeaf.class,
-			LotusSeed.class, MoonGrass.class}; //0.30
+			LotusSeed.class, MoonGrass.class, //0.30
+			FoTiRoot.class, BloodGinseng.class}; //0.31
 
 	/** mostly common herbs, a third uncommon, 3% the dragon blood fruit */
 	public static Item randomHerb() {
@@ -111,6 +115,7 @@ public abstract class SpiritHerb extends Item {
 		int roll = Random.Int(100);
 		if (roll < 3 + 3 * quality) return new DragonFruit();
 		if (roll < 5 + 4 * quality) return new StoneMilk(); //0.30
+		if (roll < 7 + 5 * quality) return new DragonScaleFruit(); //0.31
 		Class<?>[] pool = roll < 35 + 8 * quality ? UNCOMMON : COMMON;
 		try {
 			return (Item) pool[Random.Int(pool.length)].newInstance();
@@ -260,5 +265,71 @@ public abstract class SpiritHerb extends Item {
 			h.sprite.emitter().burst(Speck.factory(Speck.BLUE_LIGHT), 8);
 		}
 		@Override public int value() { return 200 * quantity; }
+	}
+
+	// ========== 0.31 ==========
+
+	/** 천년하수오: a thousand-year fo-ti root: the hair turns black again: lifespan +3 years, heals 20% */
+	public static class FoTiRoot extends SpiritHerb {
+		@Override protected int icon() { return 13; }
+		@Override protected void eat(Hero h) {
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.Lifespan.addYears(h, 3);
+			heal(h, Math.round(h.HT * 0.2f));
+		}
+		@Override public int value() { return 50 * quantity; }
+	}
+
+	/** 혈삼: a blood-red ginseng: heals half the max HP */
+	public static class BloodGinseng extends SpiritHerb {
+		@Override protected int icon() { return 14; }
+		@Override protected void eat(Hero h) {
+			heal(h, Math.round(h.HT * 0.5f));
+		}
+		@Override public int value() { return 45 * quantity; }
+	}
+
+	/** 한빙초: frost grass: puts out burning, cures poison, qi +20% */
+	public static class FrostGrass extends SpiritHerb {
+		@Override protected int icon() { return 15; }
+		@Override protected void eat(Hero h) {
+			Buff.detach(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning.class);
+			Buff.detach(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison.class);
+			Qi qi = Qi.get(h);
+			qi.gain(qi.max() * 0.2f);
+			h.sprite.emitter().burst(com.shatteredpixel.shatteredpixeldungeon.effects.particles.SnowParticle.FACTORY, 6);
+		}
+	}
+
+	/** 칠성초: seven-star grass: the eyes see every creature of the floor for 10 turns */
+	public static class StarGrass extends SpiritHerb {
+		@Override protected int icon() { return 16; }
+		@Override protected void eat(Hero h) {
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision.class, 10f);
+			com.shatteredpixel.shatteredpixeldungeon.Dungeon.observe();
+		}
+	}
+
+	/** 뇌격목: a sliver of lightning-struck wood: haste 5 turns, qi +20% */
+	public static class ThunderWood extends SpiritHerb {
+		@Override protected int icon() { return 17; }
+		@Override protected void eat(Hero h) {
+			Buff.prolong(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class, 5f);
+			Qi qi = Qi.get(h);
+			qi.gain(qi.max() * 0.2f);
+			h.sprite.emitter().burst(com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle.FACTORY, 6);
+		}
+	}
+
+	/** 용린과: a rare dragon-scale fruit: max HP +5 for good and iron skin for 30 turns */
+	public static class DragonScaleFruit extends SpiritHerb {
+		@Override protected int icon() { return 18; }
+		@Override protected void eat(Hero h) {
+			Elixir.Marrow m = Buff.affect(h, Elixir.Marrow.class);
+			m.hp += 5;
+			h.updateHT(true);
+			Buff.prolong(h, Elixir.IronSkin.class, Elixir.IronSkin.DURATION);
+			GLog.p(Messages.get(Elixir.MarrowPill.class, "taken", m.hp));
+		}
+		@Override public int value() { return 80 * quantity; }
 	}
 }
