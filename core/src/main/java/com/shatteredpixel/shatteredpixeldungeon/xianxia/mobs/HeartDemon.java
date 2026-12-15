@@ -124,7 +124,9 @@ public class HeartDemon extends UpperBoss {
 
 	@Override protected int cooldown(int s) {
 		int cd = (s == GUARD || s == BEAST) ? 8 : 4;
-		return merged() ? cd - 1 : cd;
+		//0.40: each omen dealt with slows one path; all three take away the merged form's haste
+		cd += UpperQuests.heartCooldown(s <= GUARD ? 0 : s <= BLOOD_SEA ? 1 : 2);
+		return merged() && !UpperQuests.allOmens() ? cd - 1 : cd;
 	}
 
 	@Override protected int[] prepare(int s, Char target) {

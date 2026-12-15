@@ -158,10 +158,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   lingzhi, seated master; lines from the draft, numbers and simplifications Claude's).
 - Dec 15 2026 (0.39): sect entry and sect missions from section 9 of the quest draft (sect names and steward lines from the draft;
   missions, numbers and simplifications Claude's).
+- Dec 15 2026 (0.40): the upper realm's quests from sections 10-13 of the quest draft (lines from the draft; bounty titles, numbers
+  and simplifications Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.39.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1085 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.40.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1086 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -818,6 +820,21 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `PossessedSenior` miniboss. Demonic/ghost/yao true disciples may `betray` (treasure, 2 recipe scrolls, rival +150, expelled, own faction's
   pursuers for PURSUIT_FLOORS + 2). Strings `xianxia.mobs.sects*`. Not done: secret-realm exploration missions, faction allies in the
   lingzhi fight, the material-delivery entry trial.
+- 0.40.0 (Dec 15 2026), upper realm quests: `xianxia/mobs/UpperQuests` (`State` hero buff, revivePersists; `tick` from XianxiaHooks.tick after
+  Sects, upper regular floors, branch 0; `onEnemyDeath` from XianxiaHooks.onEnemyDeath; dev menu "이 층에 상계 퀘스트 만들기" = `forceHere`).
+  10: `SeniorSoul` (Fixture, Echo sprite) out of sight on 27; relics `SeniorRelic` kind 0 = a `RelicCarrier` buff on an upper mob of the first
+  floor >= 27, 1 = a heap out of sight on 28+, 2 = carried by `SeniorKiller` (SwordCultivator MINIBOSS x2.5 HP) on 29+; with all three in the
+  pack the soul comes beside the hero: Treasure.random(depth, 3) + a tip about the next boss (`tip_<depth>`), an extra line if the killer died.
+  11: `BountyBoard` (LeyFlag sprite) on 27/31/35/39; one of the next 2 floors gets a band rotation mob with the `Bounty` ChampionEnemy (title
+  from `TITLES`, HT x2, melee x1.3, 25% paralysis/bleeding/cripple by faction); slain = 200 + 20 x depth gold, +20 contribution with each
+  faction, 25% a method of `DaoLoot.maxGrade`. 12: on 27/31/35/39 a WndOptions of the three envoys; the chosen faction's upper mobs in the
+  band get `Truce` (PASSIVE until struck: `UpperMob.damage` -> `onStruck` = `Provoked`), the opposite (demonic for orthodox, else orthodox) get
+  `Zeal` (x1.2 both ways); the band boss (`UpperMobs.bossFor`) slain = +100 contribution (150 when it is the hero's sect's faction) + a
+  treasure; siding against one's sect costs it 50. 13: `OmenFragment` on 39/40/41 (`goodPast`: 0 fed the old man, 1 never robbed the sage /
+  devoured the abode's soul (`Encounters.State.sageRobbed/soulAbsorbed`), 2 never betrayed the sect): talk (good past only) or break
+  (`OmenShade` = MirrorDemon copy without braziers); each sets an `omens` bit, `HeartDemon.cooldown` +2 for that path (0 orthodox, 1
+  demonic, 2 yao skills) and all three cancel the merged form's -1. Strings `xianxia.mobs.upperquests*`. Not done: the bounty's extra
+  skill (an on-hit effect instead), envoys as NPCs (a window), a real hidden room for the second relic.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

@@ -84,6 +84,8 @@ public class Encounters {
 		public boolean abode1Done, abode2Done, beggarDone, beggarAgainDone, herbDone, sageDone;
 		/** what the hero did for the old man: 0 nothing yet, 1 fed him, 2 walked past, 3 struck him */
 		public int beggarChoice = 0;
+		/** 0.40: read by the heart demon's omens (UpperQuests) */
+		public boolean sageRobbed, soulAbsorbed;
 		@Override public boolean act() { spend(TICK * 1000); return true; }
 		@Override public void storeInBundle(Bundle b) {
 			super.storeInBundle(b);
@@ -92,6 +94,7 @@ public class Encounters {
 			b.put("abode1_done", abode1Done); b.put("abode2_done", abode2Done); b.put("beggar_done", beggarDone);
 			b.put("beggar_again_done", beggarAgainDone); b.put("herb_done", herbDone); b.put("sage_done", sageDone);
 			b.put("beggar_choice", beggarChoice);
+			b.put("sage_robbed", sageRobbed); b.put("soul_absorbed", soulAbsorbed);
 		}
 		@Override public void restoreFromBundle(Bundle b) {
 			super.restoreFromBundle(b);
@@ -100,6 +103,7 @@ public class Encounters {
 			abode1Done = b.getBoolean("abode1_done"); abode2Done = b.getBoolean("abode2_done"); beggarDone = b.getBoolean("beggar_done");
 			beggarAgainDone = b.getBoolean("beggar_again_done"); herbDone = b.getBoolean("herb_done"); sageDone = b.getBoolean("sage_done");
 			beggarChoice = b.getInt("beggar_choice");
+			sageRobbed = b.getBoolean("sage_robbed"); soulAbsorbed = b.getBoolean("soul_absorbed");
 		}
 	}
 
@@ -399,6 +403,7 @@ public class Encounters {
 
 		void absorb(Hero h) {
 			stage = 4;
+			state(h).soulAbsorbed = true;
 			GLog.p(Messages.get(AbodeStele.class, "absorbed"));
 			h.earnExp(h.maxExp(), AbodeStele.class);
 			if (Random.Int(3) == 0) {
@@ -801,6 +806,7 @@ public class Encounters {
 		}
 
 		void rob(Hero h) {
+			state(h).sageRobbed = true;
 			give(h, Treasure.random(Dungeon.depth, 1), pos);
 			if (h.heroClass == HeroClass.DEMONIC) {
 				Qi q = Qi.get(h);

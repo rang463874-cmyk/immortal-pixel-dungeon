@@ -204,6 +204,20 @@ public class WndDevTools extends Window {
 				});
 			}
 		});
+		addBtn(new RedButton("이 층에 상계 퀘스트 만들기") {
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions("상계 퀘스트", "지금 있는 층(일반 층)에 만듭니다.",
+						"비승 선배의 잔혼", "천정 현상수배 게시판 (대상도 이 층에)", "선역 쟁탈전 사신", "심마의 조각") {
+					@Override
+					protected void onSelect(int index) {
+						com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperQuests.forceHere = index;
+						GLog.p("이 층에 상계 퀘스트가 생깁니다.");
+					}
+				});
+			}
+		});
 		addBtn(new RedButton("이 층에 기연 만들기") {
 			@Override
 			protected void onClick() {

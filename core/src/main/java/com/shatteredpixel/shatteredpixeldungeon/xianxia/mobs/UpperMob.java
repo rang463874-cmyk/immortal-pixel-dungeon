@@ -52,6 +52,13 @@ public abstract class UpperMob extends Mob implements UpperSprites.Tinted {
 
 	// ---- per kind factors ----
 	protected float hpFactor() { return 1f; }
+
+	/** 0.40: striking a monster that keeps a truce with the hero's side (UpperQuests) ends it */
+	@Override
+	public void damage(int dmg, Object src) {
+		UpperQuests.onStruck(this);
+		super.damage(dmg, src);
+	}
 	protected float dmgFactor() { return 1f; }
 	protected float accFactor() { return 1f; }
 	protected float defFactor() { return 1f; }
