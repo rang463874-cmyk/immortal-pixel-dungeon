@@ -163,10 +163,22 @@
 
 > wide 16:9 xianxia illustration, the four sacred beast clan cultivators standing back to back on a floating stone altar above the clouds: an azure dragon youth with a spear (east), a white tiger warrior with a saber (west), a vermilion bird maiden with a flaming feather cloak (south), a black tortoise guardian with a hexagonal shield and snake (north), giant translucent spirits of the azure dragon, white tiger, vermilion bird and black tortoise circling behind them, teal, silver, crimson and deep blue accents, characters in the center, dark simple lower quarter, painterly anime style, no text
 
-**일러스트 (종족별 네 장을 원하시면)**
+**일러스트 (종족별 네 장)** — `splash_art/yao_azure.png`, `yao_tiger.png`, `yao_phoenix.png`, `yao_tortoise.png`
 
-위 문장에서 한 종족만 남기고 배경을 바꿉니다.
-- 청룡: 동쪽 대나무 숲과 폭풍 구름
-- 백호: 서쪽 바위산과 가을 낙엽
-- 주작: 남쪽 화산과 노을
-- 현무: 북쪽 얼어붙은 바다와 밤하늘
+청룡:
+
+> wide 16:9 xianxia illustration, an azure-dragon-clan yao cultivator with teal dragon horns and long teal hair, in a jade green and azure robe, standing on a cliff-top pine above an eastern bamboo forest, thrusting a spear upward into a storm, a colossal translucent azure dragon coiling through the thunderclouds behind him, wind tearing bamboo leaves into spirals, spring rain, teal, jade green and silver-white palette, character on the left third, dark simple lower quarter, painterly anime style, no text
+
+백호:
+
+> wide 16:9 xianxia illustration, a white-tiger-clan yao cultivator with white tiger ears and black-striped white hair, in silver-white armored robes, crouched on a jagged western rock peak, saber drawn and gleaming, a giant translucent white tiger roaring behind him with the evening star of slaughter shining above, autumn maple leaves and falling metal sparks on the wind, silver, white and blood-orange palette, character on the left third, dark simple lower quarter, painterly anime style, no text
+
+주작:
+
+> wide 16:9 xianxia illustration, a vermilion-bird-clan yao cultivator with a crimson and gold feathered crest, wrapped in a flaming phoenix feather cloak, rising from a southern volcano caldera at sunset, arms spread like wings, a huge translucent vermilion bird of fire spreading its wings behind her, embers and glowing ash rising, lava rivers far below, crimson, gold and deep purple palette, character in the center-left, dark simple lower quarter, painterly anime style, no text
+
+현무:
+
+> wide 16:9 xianxia illustration, a black-tortoise-clan yao cultivator with dark hexagonal shell-patterned armor and a black snake coiled around one arm, standing firm on an ice floe of a frozen northern sea at night, a glowing hexagonal water shield raised before him, a gigantic translucent black tortoise entwined with a serpent rising from the dark waves behind, aurora and cold stars overhead, deep navy, black-green and pale cyan palette, character on the left third, dark simple lower quarter, painterly anime style, no text
+
+넷을 같은 결로 맞추려면 네 장 모두 같은 세션에서 차례로 만들고, 두 번째부터는 "same art style as the previous image"를 앞에 붙이면 좋습니다.
