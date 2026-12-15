@@ -409,6 +409,7 @@ public class XianxiaHooks {
 		if (Destiny.settled(h)) Origin.tick(h); //the origin window waits for the fates
 		Samsara.tick(h);
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.tick(h);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Encounters.tick(h);
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Trace.record(h);
 	}
 
@@ -438,6 +439,7 @@ public class XianxiaHooks {
 	public static int heroDamageTaken(Hero h, int dmg){
 		if (!h.heroClass.isXianxia()) return dmg;
 		float d = dmg * DaoBook.damageTakenMult(h) * Destiny.takenMult(h) * Lineage.takenMult(h);
+		d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Encounters.Grudge.mult(h);
 		if (Qi.immortal(h)) d *= 0.9f;
 		d *= Formation.EarthWard.mult(h);
 		return Math.round(d);

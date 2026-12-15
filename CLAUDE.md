@@ -154,10 +154,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `docs/owner/quest_design_draft.md`; the owner polishes them before anything is built.
 - Dec 15 2026 (0.37): the four vanilla quests reworked first, from sections 1-4 of the quest draft (lines Claude's draft, the owner
   may polish them later).
+- Dec 15 2026 (0.38): the fortuitous encounters (기연) of sections 5-8 of the quest draft (cave abode, testing old man, thousand-year
+  lingzhi, seated master; lines from the draft, numbers and simplifications Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.37.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1083 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.38.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1084 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -787,6 +789,19 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   weapon art exp +20 (`smithLesson`; there is no forging art). Imp.Quest.spawn: xianxia heroes' vault rewards hold `Robes.random` and a
   battle treasure (`Treasure.random(depth, 1)`, level 2..4) instead of plate armor and a wand. Not done from the draft: the demonic
   hero absorbing the merchant's tokens (the vault quest has no tokens) and the wanderer's two-material choice (an extra recipe instead).
+- 0.38.0 (Dec 15 2026), fortuitous encounters: `xianxia/mobs/Encounters` (`State` hero buff, revivePersists: rolled floors abode1 3..12 60%,
+  abode2 13..24 40%, beggar 4..10, beggarAgain = +5..8 after the first meeting (set by the choice), herb 11..24 70%, sage 2..24 60%, never
+  x5; `tick` from XianxiaHooks.tick after LowerEvents.tick places each out of sight via `LowerEvents.spot` on the first visit, xianxia heroes,
+  branch 0 regular floors; dev menu "이 층에 기연 만들기" = `forceHere`). `AbodeStele` (Fixture; stage 0 offer half max qi, 1 five
+  `ElementPillar`s touched in GENERATING order wood..water (wrong = ToxicGas + reset), 2 `AbodePuppet` MINIBOSS, 3 legacy: DaoLoot.method(min(3,
+  realm+1)) + Treasure.random(depth, 1) + gold, demonic/ghost may `absorb` = earnExp(maxExp), 1/3 Injury). `Beggar` (give food else a pill,
+  Buddhist karma -5 / ignore / attack) -> `HiddenMaster` (manual or one art's exp filled), `Shrugger` (a pill) or `Duelist` (LowerMob MINIBOSS,
+  `DuelSprite`; stops at the hero's HT/4 and takes 1 year of lifespan, killed = a treasure, demonic +30 contribution). `ThousandLingzhi` (item,
+  EAT: lifespan `addShare` 0.10 or spirit root `refine` 0.1; first pickup wakes the `HerbGuardian` and starts `Rivals`: 3 turns later a
+  SwordStraggler, Hexer and QiFox hunt the hero). `SeatedSage` (vigil: `Vigil` buff 30 turns adjacent, enemies within 18 beckoned every 6
+  turns, then every art +15 and method +40; bow: a pill; rob: a treasure + `Grudge` 100 turns x1.2 damage taken in heroDamageTaken, demonic
+  full qi / ghost +2 souls instead). Strings `xianxia.mobs.encounters*` in actors*.properties. Not done: rival infighting, faction allies,
+  escaping with the lingzhi as a win condition, placement as a generated room.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

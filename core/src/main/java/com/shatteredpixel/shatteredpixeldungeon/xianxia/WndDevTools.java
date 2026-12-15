@@ -180,6 +180,20 @@ public class WndDevTools extends Window {
 				});
 			}
 		});
+		addBtn(new RedButton("이 층에 기연 만들기") {
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions("기연", "지금 있는 층의 시야 밖에 이 기연이 생깁니다 (일반 층만).",
+						"동부 유적", "시험하는 노인 (첫 만남)", "시험하는 노인 (재회)", "천재지보 출세", "좌화한 고수") {
+					@Override
+					protected void onSelect(int index) {
+						com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Encounters.forceHere = index;
+						GLog.p("이 층 어딘가에 기연이 생깁니다.");
+					}
+				});
+			}
+		});
 		addBtn(new RedButton("세력 상점 (다음 층) / 공헌도") {
 			@Override
 			protected void onClick() {
