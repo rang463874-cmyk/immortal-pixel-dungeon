@@ -180,6 +180,30 @@ public class WndDevTools extends Window {
 				});
 			}
 		});
+		addBtn(new RedButton("종문: 집사 소환 / 공헌도 +200 / 임무 +5") {
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions("종문", "",
+						"이 층에 외문 집사 부르기", "소속 세력 공헌도 +200", "완료한 임무 +5") {
+					@Override
+					protected void onSelect(int index) {
+						com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Sects.State st = com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Sects.state(Dungeon.hero);
+						if (index == 0) {
+							com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Sects.forceEnvoy = true;
+							GLog.p("이 층 어딘가에 외문 집사가 나타납니다.");
+						} else if (index == 1) {
+							if (st.sect() == null) { GLog.w("아직 문파에 들지 않았습니다."); return; }
+							FactionShops.state(Dungeon.hero).contrib[st.sect().faction.ordinal()] += 200;
+							GLog.p("공헌도가 200 올랐습니다.");
+						} else if (index == 2) {
+							st.missions += 5;
+							GLog.p("완료한 임무가 5 늘었습니다.");
+						}
+					}
+				});
+			}
+		});
 		addBtn(new RedButton("이 층에 기연 만들기") {
 			@Override
 			protected void onClick() {

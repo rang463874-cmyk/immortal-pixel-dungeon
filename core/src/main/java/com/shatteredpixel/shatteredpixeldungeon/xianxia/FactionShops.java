@@ -320,6 +320,7 @@ public class FactionShops {
 		else base = Math.max(10, it.value() / 4);
 		Hero h = Dungeon.hero;
 		if (h != null && of(h) != shop) base = Math.round(base * 1.25f);
+		base = Math.round(base * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Sects.priceMult(h, shop)); //0.39: elders pay less
 		return Math.max(1, base);
 	}
 

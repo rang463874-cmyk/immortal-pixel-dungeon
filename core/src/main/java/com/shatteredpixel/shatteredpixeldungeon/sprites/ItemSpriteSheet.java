@@ -832,6 +832,7 @@ public class ItemSpriteSheet {
 	public static final int XIANXIA_ARMOR   = xy(9, 53);  //Xianxia 0.32: the mod's armors +0..+7
 	public static final int FORMATION_DISKS2 = xy(1, 54); //Xianxia 0.33: more formation disks (FormationDisk.icon 23+) +0..+15
 	public static final int TALISMANS3      = xy(1, 55);  //Xianxia 0.33: more talismans (Talisman.icon 37+) +0..+15
+	public static final int SECT_TOKEN      = xy(13, 55); //Xianxia 0.39: the sect's jade token (옥패)
 	static{
 		for (int i = 0; i < 16; i++) assignItemRect(XIANXIA_HERBS2 + i, 16, 16);
 		for (int i = 0; i < 16; i++) assignItemRect(XIANXIA_PILLS4 + i, 16, 16);

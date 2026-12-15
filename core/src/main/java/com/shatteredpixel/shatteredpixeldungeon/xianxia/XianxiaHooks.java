@@ -304,6 +304,7 @@ public class XianxiaHooks {
 		Hero h = hero();
 		if (h == null || !h.heroClass.isXianxia()) return;
 		FactionShops.onEnemyDeath(mob); //0.21: errands and pursuers
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Sects.onEnemyDeath(mob); //0.39: sect trial and missions
 		Qi.get(h).onKill();
 		Lineage.onKill(h, mob); //0.35: karma, souls
 		int rd = RealmSuppression.diff(h, mob);
@@ -410,6 +411,7 @@ public class XianxiaHooks {
 		Samsara.tick(h);
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.tick(h);
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Encounters.tick(h);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Sects.tick(h);
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Trace.record(h);
 	}
 

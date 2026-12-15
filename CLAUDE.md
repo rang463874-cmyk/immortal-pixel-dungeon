@@ -156,10 +156,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   may polish them later).
 - Dec 15 2026 (0.38): the fortuitous encounters (기연) of sections 5-8 of the quest draft (cave abode, testing old man, thousand-year
   lingzhi, seated master; lines from the draft, numbers and simplifications Claude's).
+- Dec 15 2026 (0.39): sect entry and sect missions from section 9 of the quest draft (sect names and steward lines from the draft;
+  missions, numbers and simplifications Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.38.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1084 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.39.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1085 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -802,6 +804,20 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   turns, then every art +15 and method +40; bow: a pill; rob: a treasure + `Grudge` 100 turns x1.2 damage taken in heroDamageTaken, demonic
   full qi / ghost +2 souls instead). Strings `xianxia.mobs.encounters*` in actors*.properties. Not done: rival infighting, faction allies,
   escaping with the lingzhi as a win condition, placement as a generated room.
+- 0.39.0 (Dec 15 2026), sects: `xianxia/mobs/Sects` (`State` hero buff, revivePersists: sect, rank R_NONE..R_ELDER, guest, trial kills,
+  missions done, mission fields, stipend depths). `Sect` enum TAIQING (orthodox) / GREAT_MERCY (Buddhist) / BLOOD_SEA (demonic) / NETHER_GATE
+  (ghost) / MYRIAD_YAO (yao), `natural(h)`; the wanderer gets a random faction's steward who makes it a guest (객경: no ranks, rewards x0.75).
+  `tick` (XianxiaHooks.tick after Encounters) places the `Envoy` (외문 집사) once on the first regular floor >= rolled 2..4 (dev menu
+  `forceEnvoy`); accepting = trial of `TRIAL_KILLS` 5 kills (`onEnemyDeath` from XianxiaHooks.onEnemyDeath) -> outer disciple + `SectToken`
+  (옥패, icon `ItemSpriteSheet.SECT_TOKEN` = xy(13, 55), glows in the sect's colour; CALL = status, take one mission per floor / abandon,
+  betray). Ranks from the faction's shop contribution: inner 100 (2 pills on the first visit of 6/11/16/21/27/31/35/39), true 300 + 5
+  missions (`secretMethod`: the lowest unknown Gongfa of the hero's class/race), elder 800 on floor 27+ (Treasure.random(depth, 2),
+  `priceMult` 0.75 in FactionShops.price). Missions (reward 20 + 3d contribution x type): HUNT 6 + d/3 kills, ESCORT a `Junior` ally (follows,
+  never fights) to this floor's exit (dies / floor left = fail), SUPPRESS on the next regular floor a `CampLeader` (MINIBOSS, rival
+  faction's sprite) + Bandits (going deeper = fail; + a pill), SEARCH a `LostSenior` on the next floor, half the time turning into a
+  `PossessedSenior` miniboss. Demonic/ghost/yao true disciples may `betray` (treasure, 2 recipe scrolls, rival +150, expelled, own faction's
+  pursuers for PURSUIT_FLOORS + 2). Strings `xianxia.mobs.sects*`. Not done: secret-realm exploration missions, faction allies in the
+  lingzhi fight, the material-delivery entry trial.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

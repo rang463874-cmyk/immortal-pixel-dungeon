@@ -943,3 +943,21 @@ for col, (c1, c2) in ((14, ((220, 150, 40, 255), (250, 230, 150, 255))),   # Bud
     im.paste(Image.new('RGBA', (16, 16)), (col * 16, ROW * 16))
     im.paste(manual(c1, c2), (col * 16, ROW * 16))
 im.save(PNG)
+
+# ---------- 0.39: the sect's jade token (옥패), ItemSpriteSheet.SECT_TOKEN = xy(13, 55) = row 55 +12 ----------
+def jade_token():
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    O = (25, 35, 30, 255)
+    d.line((8, 0, 8, 2), fill=(200, 40, 40, 255))                      # red cord
+    d.rounded_rectangle((3, 2, 12, 12), radius=2, fill=O)
+    d.rounded_rectangle((4, 3, 11, 11), radius=2, fill=(110, 200, 150, 255))  # jade
+    d.line((5, 4, 5, 9), fill=(190, 245, 210, 255))                     # shine
+    d.rectangle((6, 5, 9, 9), outline=(50, 120, 85, 255))               # carved seal
+    d.line((7, 6, 8, 6), fill=(50, 120, 85, 255)); d.line((7, 8, 8, 8), fill=(50, 120, 85, 255))
+    d.line((7, 12, 6, 15), fill=(200, 40, 40, 255)); d.line((8, 12, 8, 15), fill=(230, 60, 60, 255)); d.line((9, 12, 10, 15), fill=(200, 40, 40, 255))  # tassel
+    return t
+
+im = Image.open(PNG).convert('RGBA')
+im.paste(Image.new('RGBA', (16, 16)), (12 * 16, (ROW + 22) * 16))
+im.paste(jade_token(), (12 * 16, (ROW + 22) * 16))
+im.save(PNG)
