@@ -52,7 +52,7 @@ public class HeroSprite extends CharSprite {
 	public HeroSprite() {
 		super();
 		
-		texture( Dungeon.hero.heroClass.spritesheet() );
+		texture( com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.sheet( Dungeon.hero ) ); //Xianxia: race/stage sheets
 		updateArmor();
 		
 		link( Dungeon.hero );
@@ -61,6 +61,12 @@ public class HeroSprite extends CharSprite {
 			idle();
 		else
 			die();
+	}
+
+	//Xianxia: the hero's own sheet again (the carp's growth stage changed)
+	public void refreshSheet(){
+		texture( com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.sheet( Dungeon.hero ) );
+		updateArmor();
 	}
 
 	public void disguise(HeroClass cls){
@@ -241,13 +247,17 @@ public class HeroSprite extends CharSprite {
 		if (hero.buff(HeroDisguise.class) != null){
 			return avatar(hero.buff(HeroDisguise.class).getDisguise(), hero.tier());
 		} else {
-			return avatar(hero.heroClass, hero.tier());
+			return avatar(com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.sheet(hero), hero.tier()); //Xianxia
 		}
 	}
 	
 	public static Image avatar( HeroClass cl, int armorTier ) {
+		return avatar( cl.spritesheet(), armorTier ); //Xianxia: by sheet, so races can have their own
+	}
 
-		SmartTexture tx = TextureCache.get( cl.spritesheet() );
+	public static Image avatar( String sheet, int armorTier ) {
+
+		SmartTexture tx = TextureCache.get( sheet );
 		if (hiRes( tx )) {
 			//a square from the middle of the first frame (the figures are wider than vanilla's), scaled to 15 high
 			int fw = frameW( tx ), fh = frameH( tx );
@@ -261,7 +271,7 @@ public class HeroSprite extends CharSprite {
 		}
 		
 		RectF patch = tiers().get( armorTier );
-		Image avatar = new Image( cl.spritesheet() );
+		Image avatar = new Image( sheet );
 		RectF frame = avatar.texture.uvRect( 1, 0, FRAME_WIDTH, FRAME_HEIGHT );
 		frame.shift( patch.left, patch.top );
 		avatar.frame( frame );

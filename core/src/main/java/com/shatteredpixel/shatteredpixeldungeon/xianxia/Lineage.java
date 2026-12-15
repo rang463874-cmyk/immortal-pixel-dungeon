@@ -138,6 +138,22 @@ public class Lineage {
 		}
 	}
 
+	/** 0.36.2: the hero's sprite sheet: the yao races have their own (the carp's by growth stage); phoenix and
+	 *  tortoise keep the yao sheet until the owner draws them */
+	public static String sheet(Hero h) {
+		if (h == null) return HeroClass.YAO.spritesheet();
+		Race r = race(h);
+		if (r == null) return h.heroClass.spritesheet();
+		switch (r) {
+			case FOX: return "sprites/yao_fox.png";
+			case INSECT: return "sprites/yao_insect.png";
+			case CARP: return "sprites/yao_carp_" + carpStage(h) + ".png";
+			case AZURE: return "sprites/yao_azure.png";
+			case TIGER: return "sprites/yao_tiger.png";
+			default: return h.heroClass.spritesheet();
+		}
+	}
+
 	// ---- the yao bloodline ----
 
 	public static class Blood extends Buff {
@@ -177,6 +193,8 @@ public class Lineage {
 					//0.36.1 (owner): the new form's illustration
 					final int shown = s;
 					com.watabou.noosa.Game.runOnRenderThread(() -> {
+						if (h.sprite instanceof com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite)
+							((com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite) h.sprite).refreshSheet();
 						if (com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon.scene() instanceof GameScene)
 							GameScene.show(new WndSplash(splash(Race.CARP, shown),
 									Messages.get(Lineage.class, "carp_name_" + shown),

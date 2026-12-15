@@ -146,10 +146,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 15 2026 (0.36): class methods for the new lineages (Buddhist, ghost, one or two per yao race) and art prompts for their
   select illustrations and hero pictures (`tools/xianxiaart/hero_art/PROMPTS.md`; methods and prompts Claude's).
 - Dec 15 2026 (0.36.1): the owner's illustrations for the carp clan's four growth stages and the four sacred beasts.
+- Dec 15 2026 (0.36.2): the owner's hero pictures (idle + attack) for the Buddhist and ghost cultivators and the fox, insect,
+  carp (four stages), azure and tiger races, simplified to vanilla-sized sprites that only roughly keep the colours.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.36.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1080 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.36.2 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1081 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -757,6 +759,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   HeroSelectScene shows the YAO splash of `Lineage.shownRace()` (`previewRace` while WndYaoRace is open: its new `preview` callback
   re-runs `setSelectedHero(YAO)`; confirm stores the race in SPDSettings `xianxia_last_race` via `remember`). A carp's stage-up opens
   `xianxia/WndSplash` (the stage's picture + `carp_name_<s>`/`carp_stage_<s>`).
+- 0.36.2 (Dec 15 2026): `tools/xianxiaart/make_race_sprites.py` (uses make_hero_sprites' shrink/build_frames/build_sheet): the owner's
+  `hero_art/{buddhist,ghost,yao_fox,yao_insect,yao_carp_0..3,yao_azure,yao_tiger}/{front,attack}.png` (grey background) are cut at
+  `WORK` 160 px (flood fill + shadow, sparkle box, islands < `ISLAND` 0.12 dropped, buddhist also inside the halo), dark lines to
+  black, then shrunk by area majority to a `FIGURE` 15 px front -> `sprites/<name>.png` (16 px frames), avatars.png frames 10/11.
+  `Lineage.sheet(hero)` picks the sheet (yao by race, carp by `carpStage`; phoenix/tortoise keep yao.png) for HeroSprite and
+  `HeroSprite.avatar(Hero)` (new `avatar(String sheet, tier)`); a carp stage-up calls `HeroSprite.refreshSheet()`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
