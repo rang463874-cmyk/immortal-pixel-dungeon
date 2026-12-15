@@ -338,7 +338,10 @@ public class FactionShops {
 
 	/** what a shop gives for an item the hero hands over */
 	public static int sellValue(Item it) {
-		return Math.max(1, it.value() / 10);
+		//0.41.1 (owner): more contribution; manuals and slips give half what the shops ask for them
+		if (it instanceof MethodManual) return 15 + 15 * ((MethodManual) it).method.grade;
+		if (it instanceof SpellSlip) return 10 + 12 * ((SpellSlip) it).spell.grade;
+		return Math.max(1, it.value() / 5);
 	}
 
 	public static boolean canSell(Item it) {
@@ -616,7 +619,7 @@ public class FactionShops {
 		}
 
 		private void sellConfirm(final Hero h, final Item item) {
-			final int one = Math.max(1, item.value() / Math.max(1, item.quantity()) / 10);
+			final int one = Math.max(1, item.value() / Math.max(1, item.quantity()) / 5); //0.41.1: was /10
 			final int all = sellValue(item);
 			String[] opts = item.quantity() > 1
 					? new String[]{Messages.get(Merchant.class, "sell_one", one), Messages.get(Merchant.class, "sell_all", all), Messages.get(FactionShops.class, "cancel")}
