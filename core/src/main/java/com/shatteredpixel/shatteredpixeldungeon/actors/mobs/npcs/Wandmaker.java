@@ -175,6 +175,10 @@ public class Wandmaker extends NPC {
 				case CLERIC:
 					msg1 += Messages.get(this, "intro_cleric");
 					break;
+				//Xianxia: the reclusive alchemist greets each path
+				default:
+					if (Dungeon.hero.heroClass.isXianxia()) msg1 += Messages.get(this, "intro_x_" + com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.path(Dungeon.hero));
+					break;
 			}
 
 			msg1 += Messages.get(this, "intro_1");

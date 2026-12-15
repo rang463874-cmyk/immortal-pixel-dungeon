@@ -165,6 +165,79 @@ public class WndBlacksmith extends Window {
 		smith.enable(Blacksmith.Quest.favor >= 2000);
 		buttons.add(smith);
 
+		//Xianxia: the smith works treasures too: refine one (+1 refinement level), forge a new one, grind a yao's claws
+		if (hero.heroClass.isXianxia()) {
+			final com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons boons = com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.get(hero);
+			final int refineCost = com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.refineCost(hero);
+			RedButton refine = new RedButton(Messages.get(this, "treasure_refine", refineCost), 6){
+				@Override
+				protected void onClick() {
+					GameScene.selectItem(new TreasureRefineSelector());
+				}
+			};
+			refine.enable(Blacksmith.Quest.favor >= refineCost);
+			buttons.add(refine);
+
+			final int forgeCost = com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.FORGE_COST;
+			RedButton forge = new RedButton(Messages.get(this, "treasure_forge", forgeCost), 6){
+				@Override
+				protected void onClick() {
+					GameScene.show(new WndOptions(
+							troll.sprite(),
+							Messages.titleCase( troll.name() ),
+							Messages.get(WndBlacksmith.class, "treasure_forge_verify"),
+							Messages.get(WndBlacksmith.class, "smith_yes"),
+							Messages.get(WndBlacksmith.class, "smith_no")
+					){
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0){
+								Blacksmith.Quest.favor -= forgeCost;
+								boons.forges++;
+								com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.smithLesson(hero);
+								WndBlacksmith.this.hide();
+								Item t = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 0);
+								t.identify(false);
+								t.cursed = false;
+								Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+								Item.evoke( hero );
+								if (t.doPickUp( hero )) {
+									GLog.i( Messages.capitalize(Messages.get(hero, "you_now_have", t.name())) );
+								} else {
+									Dungeon.level.drop( t, hero.pos ).sprite.drop();
+								}
+								if (!Blacksmith.Quest.rewardsAvailable()){
+									Notes.remove( Notes.Landmark.TROLL );
+								}
+							}
+						}
+					});
+				}
+			};
+			forge.enable(Blacksmith.Quest.favor >= forgeCost);
+			buttons.add(forge);
+
+			if (hero.heroClass == com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.YAO && boons.claws == 0) {
+				final int clawCost = 1000;
+				RedButton claws = new RedButton(Messages.get(this, "treasure_claws", clawCost, com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.CLAW_BONUS), 6){
+					@Override
+					protected void onClick() {
+						Blacksmith.Quest.favor -= clawCost;
+						boons.claws += com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.CLAW_BONUS;
+						com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.smithLesson(hero);
+						WndBlacksmith.this.hide();
+						Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+						GLog.p( Messages.get(WndBlacksmith.class, "treasure_claws_done") );
+						if (!Blacksmith.Quest.rewardsAvailable()){
+							Notes.remove( Notes.Landmark.TROLL );
+						}
+					}
+				};
+				claws.enable(Blacksmith.Quest.favor >= clawCost);
+				buttons.add(claws);
+			}
+		}
+
 		RedButton cashOut = new RedButton(Messages.get(this, "cashout"), 6){
 			@Override
 			protected void onClick() {
@@ -398,6 +471,47 @@ public class WndBlacksmith extends Window {
 
 				Sample.INSTANCE.play(Assets.Sounds.EVOKE);
 				Item.evoke( Dungeon.hero );
+
+				if (!Blacksmith.Quest.rewardsAvailable()){
+					Notes.remove( Notes.Landmark.TROLL );
+				}
+			}
+		}
+	}
+
+	//Xianxia: a battle treasure or craft aid below its refinement cap gets one refinement level
+	private class TreasureRefineSelector extends WndBag.ItemSelector {
+
+		@Override
+		public String textPrompt() {
+			return Messages.get(this, "prompt");
+		}
+
+		@Override
+		public Class<?extends Bag> preferredBag(){
+			return Belongings.Backpack.class;
+		}
+
+		@Override
+		public boolean itemSelectable(Item item) {
+			return item instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Refinable
+					&& !(item instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.ForgeMaterial)
+					&& item.level() < ((com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Refinable) item).cap();
+		}
+
+		@Override
+		public void onSelect(Item item) {
+			if (item != null && itemSelectable(item)) {
+				Hero h = Dungeon.hero;
+				Blacksmith.Quest.favor -= com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.refineCost(h);
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.get(h).refines++;
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.smithLesson(h);
+				((com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Refinable) item).temperStep(h);
+
+				WndBlacksmith.this.hide();
+
+				Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+				Item.evoke( h );
 
 				if (!Blacksmith.Quest.rewardsAvailable()){
 					Notes.remove( Notes.Landmark.TROLL );

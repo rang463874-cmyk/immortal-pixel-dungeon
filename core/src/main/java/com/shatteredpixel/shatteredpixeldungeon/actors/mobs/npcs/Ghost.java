@@ -181,6 +181,11 @@ public class Ghost extends NPC {
 					questBoss = new GreatCrab();
 					txt_quest = Messages.get(this, "crab_1", Messages.titleCase(Dungeon.hero.name())); break;
 			}
+			//Xianxia: the outer disciple smells blood on a demonic hero
+			if ("demonic".equals(com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.path(Dungeon.hero))) {
+				txt_quest = Messages.get(this, "demonic_note") + "\n\n" + txt_quest;
+			}
+			final String txtFinal = txt_quest;
 
 			questBoss.pos = Dungeon.level.randomRespawnCell( this );
 
@@ -190,7 +195,7 @@ public class Ghost extends NPC {
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
-						GameScene.show( new WndQuest( Ghost.this, txt_quest ){
+						GameScene.show( new WndQuest( Ghost.this, txtFinal ){
 							@Override
 							public void hide() {
 								super.hide();

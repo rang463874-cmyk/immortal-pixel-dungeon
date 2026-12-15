@@ -311,7 +311,7 @@ public class Lineage {
 		public int souls = 0;
 
 		public static int max(Hero h) {
-			return 3 + realm(h);
+			return 3 + realm(h) + QuestBoons.extraSouls(h); //0.37: a gathered outer disciple
 		}
 
 		@Override public int icon() { return BuffIndicator.CORRUPT; }

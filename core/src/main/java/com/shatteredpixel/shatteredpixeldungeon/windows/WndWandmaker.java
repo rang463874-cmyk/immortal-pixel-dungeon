@@ -84,7 +84,11 @@ public class WndWandmaker extends Window {
 				}
 			}
 		};
-		btnWand1.item(Wandmaker.Quest.wand1);
+		//Xianxia: the reclusive alchemist gives a battle treasure or a secret recipe instead of his wands
+		final boolean xianxia = Dungeon.hero.heroClass.isXianxia();
+		Item recipe = xianxia ? com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.alchemistRecipe() : null;
+		if (xianxia && recipe == null) recipe = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.randomPill();
+		btnWand1.item(xianxia ? com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.alchemistTreasure() : Wandmaker.Quest.wand1);
 		btnWand1.setRect( (WIDTH - BTN_GAP) / 2 - BTN_SIZE, message.top() + message.height() + BTN_GAP, BTN_SIZE, BTN_SIZE );
 		add( btnWand1 );
 		
@@ -98,7 +102,7 @@ public class WndWandmaker extends Window {
 				}
 			}
 		};
-		btnWand2.item(Wandmaker.Quest.wand2);
+		btnWand2.item(xianxia ? recipe : Wandmaker.Quest.wand2);
 		btnWand2.setRect( btnWand1.right() + BTN_GAP, btnWand1.top(), BTN_SIZE, BTN_SIZE );
 		add(btnWand2);
 		
@@ -121,6 +125,8 @@ public class WndWandmaker extends Window {
 		} else {
 			Dungeon.level.drop( reward, wandmaker.pos ).sprite.drop();
 		}
+		//Xianxia: a pill and alchemy experience come with either reward
+		if (Dungeon.hero.heroClass.isXianxia()) com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.alchemistExtras(Dungeon.hero);
 		
 		wandmaker.yell( Messages.get(this, "farewell", Messages.titleCase(Dungeon.hero.name())) );
 		wandmaker.destroy();

@@ -342,11 +342,21 @@ public class Imp extends NPC {
 					rewardOptions.add(((Weapon)Generator.random(Generator.Category.MIS_T5)).enchant().identify(false).level(Random.IntRange(2, 4)));
 					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T4)).enchant().identify(false).level(Random.IntRange(3, 5)));
 				}
+				if (Dungeon.hero != null && Dungeon.hero.heroClass.isXianxia()) {
+					//Xianxia: the white-masked merchant's old cave abode holds a robe and a battle treasure instead
+					Item robe = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Robes.random(Dungeon.depth);
+					if (robe instanceof com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor) ((com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor) robe).inscribe();
+					rewardOptions.add(robe.identify(false).level(Random.IntRange(2, 4)));
+					Item t = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 1);
+					t.identify(false).level(Random.IntRange(2, 4));
+					rewardOptions.add(t);
+				} else {
 				rewardOptions.add(new PlateArmor().inscribe().identify(false).level(Random.IntRange(2, 4)));
 				Wand w = (Wand) Generator.random(Generator.Category.WAND);
 				w.identify(false).level(Random.IntRange(2, 4));
 				w.curCharges = w.maxCharges;
 				rewardOptions.add(w);
+				}
 
 				for (Item i : rewardOptions){
 					i.cursed = false;

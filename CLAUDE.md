@@ -152,10 +152,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 15 2026 (quests, planned): the four vanilla quests reworked in xianxia style, plus fortuitous encounters (기연),
   sect entry and sect missions, and upper-realm quests. Claude drafts the design and lines in
   `docs/owner/quest_design_draft.md`; the owner polishes them before anything is built.
+- Dec 15 2026 (0.37): the four vanilla quests reworked first, from sections 1-4 of the quest draft (lines Claude's draft, the owner
+  may polish them later).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.36.3 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1082 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.37.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1083 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -769,6 +771,22 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   black, then shrunk by area majority to a `FIGURE` 15 px front -> `sprites/<name>.png` (16 px frames), avatars.png frames 10/11.
   `Lineage.sheet(hero)` picks the sheet (yao by race, carp by `carpStage`; phoenix/tortoise since 0.36.3) for HeroSprite and
   `HeroSprite.avatar(Hero)` (new `avatar(String sheet, tier)`); a carp stage-up calls `HeroSprite.refreshSheet()`.
+- 0.37.0 (Dec 15 2026), the four vanilla quests in xianxia style (draft `docs/owner/quest_design_draft.md` 1-4): the NPC/window/quest item/
+  target mob strings rewritten in place (ko + en): 외문 제자 운하의 잔혼 (부패한 영서 왕 / 사술 쓰는 산적 두목 / 철갑 영게), 은거 연단사 단허자
+  (음시분, 화령정, 썩은 영과), 연기사 철완 (현철 광석; 영정 / 광부 산적 / 독버섯 지맥), 백면 상인 (the vault is an old cave abode). New keys
+  under `###### Xianxia: 0.37 ...` in actors/windows: per-path greetings `wandmaker.intro_x_<path>`, `blacksmith.intro_quest_x_<path>`
+  (`xianxia/QuestBoons.path`: orthodox+Buddhist / demonic+ghost / yao / wanderer, from the vanilla class switches' `default`), the
+  ghost's `demonic_note`. `xianxia/QuestBoons` (hero buff, revivePersists; saved meditation/souls/claws/refines/forges/smith_taught;
+  rewards seeded by `Dungeon.seed` + depth so reopening never rerolls): WndSadGhost has a third button (`ghostManual` = DaoLoot.method(0),
+  2 pills when already known) for xianxia heroes and, for Buddhist/ghost, a `btn_rest`/`btn_gather` row instead of an item (`layToRest`:
+  karma -10, meditation +5% in `XianxiaHooks.meditationFactor`; `gatherSoul`: `Lineage.Souls.max` +1 for good and a soul). WndWandmaker
+  offers `alchemistTreasure` (Treasure.random) / `alchemistRecipe` (RecipeScroll, a pill when none is left) instead of the wands, and
+  `alchemistExtras` (a pill, alchemy exp +30, a wanderer a second recipe scroll). WndBlacksmith adds `treasure_refine`
+  (`TreasureRefineSelector`: a Refinable below its cap gets `temperStep`, 1000 + 1000 x refines), `treasure_forge` (2000: Treasure.random
+  for the depth) and, for yao once, `treasure_claws` (1000: unarmed +2 via `QuestBoons.unarmed` in heroDamage); the first of these gives
+  weapon art exp +20 (`smithLesson`; there is no forging art). Imp.Quest.spawn: xianxia heroes' vault rewards hold `Robes.random` and a
+  battle treasure (`Treasure.random(depth, 1)`, level 2..4) instead of plate armor and a wand. Not done from the draft: the demonic
+  hero absorbing the merchant's tokens (the vault quest has no tokens) and the wanderer's two-material choice (an extra recipe instead).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

@@ -251,7 +251,8 @@ public class XianxiaHooks {
 		return f * Rebirth.meditationMult() * SpiritRoot.cultivationMult(h) * Origin.meditationMult(h) * Destiny.meditationMult(h)
 				* XianxiaChallenges.meditationMult() * DaoBook.meditationMult(h) * Formation.Gathering.meditationMult(h)
 				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritPill.Gathered.mult(h)
-				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.meditationMult(h);
+				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.meditationMult(h)
+				* QuestBoons.meditationMult(h); //0.37: the outer disciple laid to rest
 	}
 
 	//max HP: the rebirth perk
@@ -518,6 +519,7 @@ public class XianxiaHooks {
 		d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.weaponMult(h);
 		d *= Formation.Might.mult(h); //0.33: the heavenly host formation
 		d += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.flatDamage(h); //0.18: the soul scale ring
+		d += QuestBoons.unarmed(h); //0.37: claws ground at the smith's
 		return Math.round(d);
 	}
 

@@ -96,6 +96,8 @@ public class Blacksmith extends NPC {
 				case HUNTRESS:  msg1 += Messages.get(Blacksmith.this, "intro_quest_huntress"); break;
 				case DUELIST:   msg1 += Messages.get(Blacksmith.this, "intro_quest_duelist"); break;
 				case CLERIC:    msg1 += Messages.get(Blacksmith.this, "intro_quest_cleric"); break;
+				//Xianxia: the iron-armed smith greets each path
+				default: if (Dungeon.hero.heroClass.isXianxia()) msg1 += Messages.get(Blacksmith.this, "intro_quest_x_" + com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.path(Dungeon.hero)); break;
 			}
 
 			msg1 += "\n\n" + Messages.get(Blacksmith.this, "intro_quest_start");

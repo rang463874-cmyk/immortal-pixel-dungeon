@@ -77,6 +77,19 @@ public class WndSadGhost extends Window {
 		titlebar.setRect( 0, 0, WIDTH, 0 );
 		add( titlebar );
 
+		//Xianxia: the outer disciple's entry method as a third reward, and a soul to lay to rest or gather
+		final com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero hero = Dungeon.hero;
+		final boolean xianxia = hero.heroClass.isXianxia();
+		final com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass cls = hero.heroClass;
+		final boolean soulChoice = cls == com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.BUDDHIST
+				|| cls == com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.GHOST;
+		if (soulChoice) {
+			String extra = Messages.get(this, cls == com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.BUDDHIST ? "offer_rest" : "offer_gather");
+			RenderedTextBlock old = message;
+			message = PixelScene.renderTextBlock( old.text() + "\n\n" + extra, 6 );
+			old.destroy();
+		}
+
 		message.maxWidth(WIDTH);
 		message.setPos(0, titlebar.bottom() + GAP);
 		add( message );
@@ -88,7 +101,7 @@ public class WndSadGhost extends Window {
 			}
 		};
 		btnWeapon.item( Ghost.Quest.weapon );
-		btnWeapon.setRect( (WIDTH - BTN_GAP) / 2 - BTN_SIZE, message.top() + message.height() + BTN_GAP, BTN_SIZE, BTN_SIZE );
+		btnWeapon.setRect( xianxia ? (WIDTH - 3*BTN_SIZE - 2*BTN_GAP) / 2f : (WIDTH - BTN_GAP) / 2 - BTN_SIZE, message.top() + message.height() + BTN_GAP, BTN_SIZE, BTN_SIZE );
 		add( btnWeapon );
 
 		ItemButton btnArmor = new ItemButton(){
@@ -101,7 +114,38 @@ public class WndSadGhost extends Window {
 		btnArmor.setRect( btnWeapon.right() + BTN_GAP, btnWeapon.top(), BTN_SIZE, BTN_SIZE );
 		add(btnArmor);
 
-		resize(WIDTH, (int) btnArmor.bottom() + BTN_GAP);
+		float bottom = btnArmor.bottom();
+		if (xianxia) {
+			ItemButton btnManual = new ItemButton(){
+				@Override
+				protected void onClick() {
+					GameScene.show(new RewardWindow(item()));
+				}
+			};
+			btnManual.item( com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.ghostManual() );
+			btnManual.setRect( btnArmor.right() + BTN_GAP, btnArmor.top(), BTN_SIZE, BTN_SIZE );
+			add(btnManual);
+		}
+		if (soulChoice) {
+			final boolean buddhist = cls == com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.BUDDHIST;
+			RedButton btnSoul = new RedButton(Messages.get(this, buddhist ? "btn_rest" : "btn_gather")){
+				@Override
+				protected void onClick() {
+					hide();
+					if (buddhist) com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.layToRest(hero);
+					else com.shatteredpixel.shatteredpixeldungeon.xianxia.QuestBoons.gatherSoul(hero);
+					GLog.p( Messages.get(WndSadGhost.class, buddhist ? "done_rest" : "done_gather") );
+					WndSadGhost.this.ghost.yell( Messages.get(WndSadGhost.class, buddhist ? "farewell_rest" : "farewell_gather") );
+					WndSadGhost.this.ghost.die( null );
+					Ghost.Quest.complete();
+				}
+			};
+			btnSoul.setRect(0, bottom + BTN_GAP, WIDTH, 18);
+			add(btnSoul);
+			bottom = btnSoul.bottom();
+		}
+
+		resize(WIDTH, (int) bottom + BTN_GAP);
 	}
 	
 	private void selectReward( Item reward ) {
