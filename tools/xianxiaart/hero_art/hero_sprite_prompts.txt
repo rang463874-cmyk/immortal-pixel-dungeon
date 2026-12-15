@@ -1,0 +1,119 @@
+선도 픽셀 던전 - 새 계통 캐릭터 스프라이트 프롬프트 (0.35~0.36에 추가한 캐릭터 전부)
+==================================================================================
+
+공통 규칙
+- 1024px 정사각형 한 장에 한 자세
+- 도트 한 칸이 약 32px인 픽셀 아트 (32 x 32 그리드 정도)
+- 배경은 무늬 없는 회색 한 색, 그림자/바닥/글자/반짝이 표시 없음
+- front = 정면을 보고 선 대기 자세, attack = 오른쪽을 보는 옆모습 공격 자세
+- 몸(무기 제외)은 바닐라 영웅(12 x 15 도트)과 비슷한 비율, 머리가 큰 2.5등신 정도
+- 한 캐릭터의 front와 attack은 같은 세션에서 연달아 만들고, attack 앞에
+  "same character and same pixel scale as the previous image, " 를 붙이면 크기와 색이 맞는다
+- 완성된 그림은 tools/xianxiaart/hero_art/<폴더>/front.png, attack.png 로 넣는다
+
+모든 프롬프트 끝에 붙이는 꼬리말:
+pixel art, chunky 32x32 grid, crisp hard pixel edges, no anti-aliasing, limited palette, full body, centered, flat plain grey background, no text, no frame, no shadow on the ground
+
+
+1. 불수 (불문 수사)  — 폴더 buddhist
+-----------------------------------
+front:
+chibi young buddhist warrior monk, shaved head with small incense burn dots, calm closed eyes, saffron and ochre kasaya robe over one shoulder, red sash, large dark wooden prayer beads around the neck, wrapped forearms, straw sandals, palms pressed together in prayer, faint golden halo ring behind the head, standing facing the viewer, idle pose, xianxia buddhist cultivator, + 꼬리말
+
+attack:
+same chibi buddhist warrior monk seen from the side facing right, stepping forward and thrusting an open palm strike, a golden translucent buddha palm print bursting from the hand, robe sleeve flaring, prayer beads swinging, + 꼬리말
+
+
+2. 귀수 (귀도 수사)  — 폴더 ghost
+--------------------------------
+front:
+chibi pale ghost cultivator, long loose black hair covering one eye, gaunt pale face, dark teal and black layered robe with tattered hems, white paper talismans hanging from the sleeves, small glowing cyan soul lantern at the waist, two tiny cyan will-o-wisps floating near the feet, standing facing the viewer, idle pose, eerie xianxia ghost path cultivator, + 꼬리말
+
+attack:
+same chibi ghost cultivator seen from the side facing right, sweeping one arm forward, a screaming translucent cyan ghost skull flying out of the sleeve, talismans fluttering, hair whipping back, + 꼬리말
+
+
+3. 요호족 (여우)  — 폴더 yao_fox
+-------------------------------
+front:
+chibi fox-clan yao cultivator girl, fox ears, several fluffy white-tipped orange fox tails fanned behind, amber slit eyes, red and white layered hanfu with long sleeves, small blue fox-fire flame floating over one palm, standing facing the viewer, idle pose, + 꼬리말
+
+attack:
+same chibi fox-clan cultivator seen from the side facing right, flinging a swirl of blue fox fire from the sleeve, tails flared, + 꼬리말
+
+
+4. 충족 (곤충)  — 폴더 yao_insect
+--------------------------------
+front:
+chibi insect-clan yao cultivator, short dark green hair with two thin antennae, iridescent beetle-shell shoulder plates, translucent dragonfly wings folded behind, dark green and black robe with chitin segments, tiny glowing gu insects circling, standing facing the viewer, idle pose, + 꼬리말
+
+attack:
+same chibi insect-clan cultivator seen from the side facing right, wings spread, thrusting a hand that releases a stream of poison-green glowing insects, + 꼬리말
+
+
+5. 어족 (잉어 → 용), 성장 단계별 네 벌
+--------------------------------------
+같은 인물이 자라는 것이므로 얼굴, 머리 모양, 붉은 금빛 옷의 기본은 네 단계 모두 같게 둔다.
+단계마다 몸집을 조금씩 키운다 (0단계 소년 → 3단계 늠름한 청년). 네 단계를 한 세션에서 차례로 만들면 좋다.
+
+5-0. 잉어 (처음 ~ 결단 전)  — 폴더 yao_carp_0
+front:
+chibi carp-clan yao cultivator boy, orange and white koi scale patches on cheeks and forearms, fin-like ear frills, long flowing koi fin sleeves, red-gold and white robe with wave patterns, holding a small water orb, standing facing the viewer, idle pose, + 꼬리말
+
+attack:
+same chibi carp-clan cultivator seen from the side facing right, breathing a curling torrent of water from the mouth, sleeves billowing like fins, + 꼬리말
+
+5-1. 교룡 (결단부터)  — 폴더 yao_carp_1
+front:
+same carp-clan cultivator grown into a young jiao, slightly taller, two small budding horn nubs, crimson-gold scales spreading over the neck and shoulders, a short serpentine scaled tail, fin ear frills turning into fins of a water dragon, the same red-gold robe now with a scaled collar, standing facing the viewer, idle pose, + 꼬리말
+
+attack:
+same young jiao cultivator seen from the side facing right, lashing the serpentine tail forward while spitting a high-pressure jet of water, droplets flying, + 꼬리말
+
+5-2. 용 (화신부터)  — 폴더 yao_carp_2
+front:
+same cultivator grown into a dragon-clan warrior, taller and broader, branching golden dragon horns, long golden whiskers, clawed hands, crimson-gold scales on arms and neck, a longer dragon tail, regal red-gold armored robe with cloud patterns, standing facing the viewer, idle pose, + 꼬리말
+
+attack:
+same dragon-clan warrior seen from the side facing right, raking forward with glowing golden dragon claws, a crackle of blue lightning and a wave of water following the claw, tail swinging, + 꼬리말
+
+5-3. 진룡 (승선 후)  — 폴더 yao_carp_3
+front:
+same cultivator ascended as a true dragon immortal, radiant golden horns with a faint halo above them, scales of pure shining gold, flowing white and gold immortal robe with dragon embroidery, long golden tail, a small glowing dragon pearl floating beside one hand, serene expression, standing facing the viewer, idle pose, + 꼬리말
+
+attack:
+same true dragon immortal seen from the side facing right, thrusting the dragon pearl forward and unleashing a golden dragon-shaped beam of light and water, robe and tail streaming back, + 꼬리말
+
+
+6. 사신수족
+-----------
+6-1. 청룡  — 폴더 yao_azure
+front:
+chibi azure-dragon-clan cultivator, teal dragon horns, azure scales on the cheeks, long teal hair, jade green and azure robe with dragon cloud patterns, holding a short spear, standing facing the viewer, idle pose, + 꼬리말
+
+attack:
+same chibi azure-dragon-clan cultivator seen from the side facing right, thrusting a spear wrapped in a spiraling green wind dragon, + 꼬리말
+
+6-2. 백호  — 폴더 yao_tiger
+front:
+chibi white-tiger-clan cultivator, white tiger ears, white hair with black stripes, fierce golden eyes, silver-white armored robe with black stripe trim, holding a saber, standing facing the viewer, idle pose, + 꼬리말
+
+attack:
+same chibi white-tiger-clan cultivator seen from the side facing right, slashing a saber that leaves a white tiger-claw shaped arc of metal qi, + 꼬리말
+
+6-3. 주작  — 폴더 yao_phoenix
+front:
+chibi vermilion-bird-clan cultivator, crimson and gold feathered hair crest, phoenix feather cloak, vermilion robe with flame patterns, small flames at the hems, standing facing the viewer, idle pose, + 꼬리말
+
+attack:
+same chibi vermilion-bird-clan cultivator seen from the side facing right, sweeping the feather cloak like a wing and throwing a crescent of phoenix fire, + 꼬리말
+
+6-4. 현무  — 폴더 yao_tortoise
+front:
+chibi black-tortoise-clan cultivator, sturdy build, dark green-black hexagonal shell-patterned armor on the back and shoulders, a small black snake coiled around one arm, dark blue robe, standing facing the viewer, idle pose, + 꼬리말
+
+attack:
+same chibi black-tortoise-clan cultivator seen from the side facing right, slamming a fist forward behind a glowing hexagonal water shield while the arm snake strikes, + 꼬리말
+
+
+합계: 불수 2, 귀수 2, 요호족 2, 충족 2, 어족 8 (4단계 x 2), 사신수족 8 = 24장
