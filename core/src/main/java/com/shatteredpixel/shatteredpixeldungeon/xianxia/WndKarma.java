@@ -59,7 +59,7 @@ public class WndKarma extends Window {
 		title.text(level == 0 ? Messages.get(this, "title_none") : Karma.title(level));
 		title.setPos((WIDTH - title.width()) / 2f, 0);
 
-		body.text(Messages.get(this, "intro", Karma.maxUnlocked()) + "\n\n" + Karma.describe(level));
+		body.text(Messages.get(this, "intro", Karma.maxUnlocked()) + "\n\n" + Karma.describe(level) + Karma.contentOf(level));
 		body.setPos(0, title.bottom() + 4);
 
 		float y = body.bottom() + 6;

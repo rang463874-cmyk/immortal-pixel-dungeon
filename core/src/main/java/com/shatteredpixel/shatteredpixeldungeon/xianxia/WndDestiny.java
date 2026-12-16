@@ -91,6 +91,7 @@ public class WndDestiny extends Window {
 			headers[g] = hd;
 		}
 		for (Destiny.Fate f : Destiny.Fate.values()) {
+			if (!f.available()) continue; //0.46
 			Row r = new Row(f, width);
 			content.add(r);
 			rows.add(r);
@@ -197,7 +198,7 @@ public class WndDestiny extends Window {
 	private void randomize() {
 		picked.clear();
 		ArrayList<Destiny.Fate> all = new ArrayList<>();
-		Collections.addAll(all, Destiny.Fate.values());
+		for (Destiny.Fate f : Destiny.Fate.values()) if (f.available()) all.add(f); //0.46
 		Collections.shuffle(all, new java.util.Random(Random.Long()));
 		int bad = Random.IntRange(0, 3);
 		for (Destiny.Fate f : all) {
@@ -268,7 +269,7 @@ public class WndDestiny extends Window {
 		void refresh() {
 			int n = 0, taken = 0;
 			for (Destiny.Fate f : Destiny.Fate.values()) {
-				if (f.grade != grade) continue;
+				if (f.grade != grade || !f.available()) continue;
 				n++;
 				if (picked.contains(f)) taken++;
 			}

@@ -61,13 +61,13 @@ public class DaoLoot {
 		ArrayList<Gongfa> pool = new ArrayList<>();
 		ArrayList<Gongfa> unknown = new ArrayList<>();
 		for (Gongfa g : Gongfa.values()) {
-			if (g.grade != grade) continue;
+			if (g.grade != grade || g.karmaOnly()) continue;
 			if (ownRoots && !(g.rootOk(h) && g.classOk(h))) continue;
 			pool.add(g);
 			if (h == null || !DaoBook.get(h).knows(g)) unknown.add(g);
 		}
 		if (pool.isEmpty()) {
-			for (Gongfa g : Gongfa.values()) if (g.grade == grade) pool.add(g);
+			for (Gongfa g : Gongfa.values()) if (g.grade == grade && !g.karmaOnly()) pool.add(g);
 		}
 		ArrayList<Gongfa> from = !unknown.isEmpty() && Random.Int(4) != 0 ? unknown : pool;
 		return new MethodManual(from.get(Random.Int(from.size())));

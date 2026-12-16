@@ -43,6 +43,8 @@ public class Origin extends Buff {
 		TEMPLE(4),       //temple-raised: damage taken -10%, regeneration +30%; damage -10%
 		GHOST_BORN(4),   //born of a ghost: evasion +15%, max qi +15%; max HP -15%
 		LAST_HEIR(5),    //last of a slaughtered clan: damage +20%, kill exp +20%; tribulation +20%, shop prices +20%
+		//0.46: opened by the run's karma level, not by rebirths
+		KARMA_BEARER(99),//bearer of karma: damage, max HP and meditation +3% per karma level; lifespan -25%
 		DRAGON_VEIN(7);  //true dragon blood: max HP +20%, damage +10%, techniques +10%, lifespan +30%; meditation -25%
 
 		public final int rebirths;
@@ -50,6 +52,7 @@ public class Origin extends Buff {
 		Kind(int rebirths) { this.rebirths = rebirths; }
 
 		public boolean unlocked() {
+			if (this == KARMA_BEARER) return Karma.level() >= 6;
 			return com.watabou.utils.DeviceCompat.isDebug() || Rebirth.count() >= rebirths;
 		}
 
@@ -82,6 +85,7 @@ public class Origin extends Buff {
 			case ORPHAN: return 0.95f;
 			case GHOST_BORN: return 0.85f;
 			case DRAGON_VEIN: return 1.2f;
+			case KARMA_BEARER: return 1f + 0.03f * Karma.level();
 			default: return 1f;
 		}
 	}
@@ -94,6 +98,7 @@ public class Origin extends Buff {
 			case TEMPLE: return 0.9f;
 			case LAST_HEIR: return 1.2f;
 			case DRAGON_VEIN: return 1.1f;
+			case KARMA_BEARER: return 1f + 0.03f * Karma.level();
 			default: return 1f;
 		}
 	}
@@ -118,6 +123,7 @@ public class Origin extends Buff {
 		switch (of(ch)) {
 			case IMMORTAL_VEIN: return 0.5f;
 			case DRAGON_VEIN: return 0.3f;
+			case KARMA_BEARER: return -0.25f;
 			default: return 0f;
 		}
 	}
@@ -146,6 +152,7 @@ public class Origin extends Buff {
 			case IMMORTAL_VEIN: return 1.2f;
 			case EXILE: return 1.4f;
 			case DRAGON_VEIN: return 0.75f;
+			case KARMA_BEARER: return 1f + 0.03f * Karma.level();
 			default: return 1f;
 		}
 	}

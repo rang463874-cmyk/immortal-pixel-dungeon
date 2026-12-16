@@ -155,7 +155,12 @@ public enum Gongfa {
 	AZURE_SCALE     (null,            2, HeroClass.YAO,      Trait.SPEAR),
 	TIGER_BLADE     (null,            2, HeroClass.YAO,      Trait.BLADE),
 	PHOENIX_FLAME   (null,            2, HeroClass.YAO,      Trait.REGEN),
-	BLACK_TORTOISE  (null,            2, HeroClass.YAO,      Trait.ARMOR);
+	BLACK_TORTOISE  (null,            2, HeroClass.YAO,      Trait.ARMOR),
+	//0.46: the karma method, only from karma avatars (karma level 5+)
+	KARMA_LOTUS     (null,            3, null,               Trait.KILL);
+
+	/** 0.46: never sold or dropped as ordinary loot */
+	public boolean karmaOnly() { return this == KARMA_LOTUS; }
 
 	/** the yao race a race method belongs to, or null */
 	public Lineage.Race race() {

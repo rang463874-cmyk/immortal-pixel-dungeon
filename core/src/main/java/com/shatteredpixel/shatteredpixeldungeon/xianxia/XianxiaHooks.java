@@ -258,7 +258,7 @@ public class XianxiaHooks {
 
 	//max HP: the rebirth perk
 	public static int heroHT(Hero h, int ht){
-		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * Destiny.hpMult(h) * Lifespan.hpMult(h) * Lineage.hpMult(h) * DaoBook.hpMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidSickness.mult(h) * Tribulation.Tempered.hpMult(h))
+		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * Destiny.hpMult(h) * Lifespan.hpMult(h) * Lineage.hpMult(h) * DaoBook.hpMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidSickness.mult(h) * Tribulation.Tempered.hpMult(h) * Karma.Boon.mult(h))
 				+ com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Marrow.bonus(h);
 	}
 
@@ -418,6 +418,7 @@ public class XianxiaHooks {
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Encounters.tick(h);
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Sects.tick(h);
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperQuests.tick(h);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.KarmaAvatar.tick(h); //0.46
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Trace.record(h);
 	}
 
@@ -525,7 +526,7 @@ public class XianxiaHooks {
 		if (form != null && !(h.belongings.attackingWeapon() instanceof MissileWeapon)) d *= form.damageMult();
 		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
 		if (h.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.class) != null) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.DAMAGE;
-		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * Destiny.damageMult(h) * Destiny.critMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h) * Lifespan.damageMult(h) * Lineage.damageMult(h);
+		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * Destiny.damageMult(h) * Destiny.critMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h) * Lifespan.damageMult(h) * Lineage.damageMult(h) * Karma.Boon.mult(h); //0.46: karma crystals
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(h)) d *= 2f;

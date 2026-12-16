@@ -191,6 +191,11 @@ public class Destiny extends Buff {
 		MUGIDAESA(5, 7, 0, "sword:20,blade:20,spear:20,weapexp:30"), //무기대사
 		GAESANSSANGJEOL(5, 6, 0, "fist:30,palm:30,def:5"), //개산쌍절
 		BAEKHONGGWANIL(5, 6, 0, "spear:30,finger:30,crit:20"), //백홍관일
+		//0.46: karma fates, offered only for runs at karma level 2+ (Claude's)
+		KARMA_WISDOM(5, 6, 0, "wis:30,artsp:30"), //숙세혜근
+		KARMA_FIRE(5, 6, 0, "medp:30,qip:20"), //업화정심
+		KARMA_UNDYING(5, 6, 0, "hpp:15,life:30"), //윤회불멸
+		KARMA_SLAYER(5, 6, 0, "dmgp:15,kexpp:30"), //전세살신
 		WONHONYUHAN(6, -4, 6, "dmgp:-15"), //원혼유한
 		GONGPO(6, -3, 6, "dmgp:-10"), //공포
 		GYEONGSANG(6, -3, 7, "hpp:-10,qip:-10"), //경상
@@ -229,6 +234,11 @@ public class Destiny extends Buff {
 		}
 
 		public boolean good() { return cost > 0; }
+
+		/** 0.46: the karma fates need a karma level of 2 or more */
+		public boolean available() {
+			return !name().startsWith("KARMA_") || Karma.selected() >= 2;
+		}
 		public int v(Stat s) { return v[s.ordinal()]; }
 
 		/** an element stat of this fate, with "그 외 영근" for the elements it doesn't name */

@@ -268,6 +268,7 @@ public class FactionShops {
 		//methods: the faction's own and its elements', up to one grade above what the floor gives
 		ArrayList<Gongfa> methods = new ArrayList<>();
 		for (Gongfa g : Gongfa.values()) {
+			if (g.karmaOnly()) continue; //0.46
 			if (g.grade > Math.min(Gongfa.MAX_GRADE, top + 1) || g.grade < top - 3) continue; //0.41: a wider range
 			//Xianxia 0.36: the Buddhist methods sell in orthodox shops, the ghost ones in demonic shops
 			boolean mine = g.cls == classOf(f) || (f == Faction.ORTHODOX && g.cls == HeroClass.BUDDHIST)

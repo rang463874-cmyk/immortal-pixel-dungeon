@@ -152,13 +152,88 @@ public class Karma {
 		}
 
 		public int level;
+		/** 0.46: floors whose karma avatar was placed, and the karma method handed out */
+		public final java.util.HashSet<Integer> avatars = new java.util.HashSet<>();
+		public boolean methodGiven = false;
 
 		@Override public int icon() { return BuffIndicator.CORRUPT; }
 		@Override public String iconTextDisplay() { return Integer.toString(level); }
 		@Override public String name() { return title(level); }
 		@Override public String desc() { return describe(level); }
 
-		@Override public void storeInBundle(Bundle b) { super.storeInBundle(b); b.put("level", level); }
-		@Override public void restoreFromBundle(Bundle b) { super.restoreFromBundle(b); level = b.getInt("level"); }
+		@Override public void storeInBundle(Bundle b) {
+			super.storeInBundle(b);
+			b.put("level", level);
+			int[] a = new int[avatars.size()];
+			int i = 0;
+			for (int d : avatars) a[i++] = d;
+			b.put("avatars", a);
+			b.put("method_given", methodGiven);
+		}
+		@Override public void restoreFromBundle(Bundle b) {
+			super.restoreFromBundle(b);
+			level = b.getInt("level");
+			avatars.clear();
+			if (b.contains("avatars")) for (int d : b.getIntArray("avatars")) avatars.add(d);
+			methodGiven = b.getBoolean("method_given");
+		}
+	}
+
+	// ---- 0.46: what the higher levels open (Claude's design) ----
+
+	/** levels at which something new opens, for the picker */
+	public static final int[] CONTENT_LEVELS = {2, 3, 5, 6, 7, 9};
+
+	/** the level the fate picker on the hero select screen is for: the pending pick, or the running hero's */
+	public static int selected() {
+		return Dungeon.hero != null && Dungeon.hero.buff(Mark.class) != null ? level() : pending;
+	}
+
+	/** 7: a reincarnation from such a run raises the chosen perk by two levels */
+	public static int perkSteps() { return level() >= 7 ? 2 : 1; }
+
+	/** the opened content of a level, for the picker */
+	public static String contentOf(int level) {
+		StringBuilder sb = new StringBuilder();
+		for (int n : CONTENT_LEVELS) {
+			if (n > level) break;
+			sb.append("\n+ ").append(Messages.get(Karma.class, "c" + n));
+		}
+		return sb.length() == 0 ? "" : "\n\n" + Messages.get(Karma.class, "content") + sb;
+	}
+
+	/** 업화 결정's lasting blessing: +3% damage and max HP a stack */
+	public static class Boon extends Buff {
+		{
+			type = buffType.POSITIVE;
+			revivePersists = true;
+		}
+
+		public int stacks;
+
+		public static int cap() { return level() >= 9 ? 15 : 10; }
+
+		public static float mult(Char ch) {
+			Boon b = ch == null ? null : ch.buff(Boon.class);
+			return b == null ? 1f : 1f + 0.03f * b.stacks;
+		}
+
+		/** false when already full */
+		public static boolean add(Hero h) {
+			Boon b = Buff.affect(h, Boon.class);
+			if (b.stacks >= cap()) return false;
+			b.stacks++;
+			h.updateHT(false);
+			return true;
+		}
+
+		@Override public int icon() { return BuffIndicator.UPGRADE; }
+		@Override public void tintIcon(com.watabou.noosa.Image icon) { icon.hardlight(0xFF4040); }
+		@Override public String iconTextDisplay() { return Integer.toString(stacks); }
+		@Override public String name() { return Messages.get(Karma.class, "boon_name"); }
+		@Override public String desc() { return Messages.get(Karma.class, "boon_desc", 3 * stacks, stacks, cap()); }
+
+		@Override public void storeInBundle(Bundle b) { super.storeInBundle(b); b.put("stacks", stacks); }
+		@Override public void restoreFromBundle(Bundle b) { super.restoreFromBundle(b); stacks = b.getInt("stacks"); }
 	}
 }

@@ -170,10 +170,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   stronger realm bosses through patterns and gimmicks, not stats (laws, a time limit, new skills; all design and numbers Claude's).
 - Dec 16 2026 (0.44): a movement art (둔술) for every element (design and numbers Claude's).
 - Dec 16 2026 (0.45): karma levels (업장 단계) for replays, like an ascension ladder (levels, rules, unlock and score: Claude's).
+- Dec 16 2026 (0.46): content opened by higher karma levels (what opens at which level: Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.45.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1094 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.46.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1095 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -896,6 +897,16 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   9 regen delay x2 (Destiny.regenDelay), 10 another +15% HP/damage and `tryRevive` off. Score: `Rankings` chalMultiplier x(1 + 0.25 level).
   Unlock: `Rebirth.offer` sets `clearedFinal`; `reincarnate` then calls `Karma.onFinalVictory` (run level >= opened max -> max + 1; lifespan
   rebirths don't count); `unlockList` shows the count. Strings `xianxia.karma.*`, `xianxia.wndkarma.*`.
+- 0.46.0 (Dec 16 2026), karma content (gated by the run's karma level; `Karma.CONTENT_LEVELS`, `contentOf` lines `c<n>` in WndKarma):
+  2 four karma fates `Destiny.Fate.KARMA_WISDOM/FIRE/UNDYING/SLAYER` (grade 5, cost 6; `Fate.available()` = `Karma.selected()` >= 2, which
+  reads the pending pick on the hero select screen; WndDestiny rows/random/header counts skip unavailable ones); 3 `xianxia/mobs/KarmaAvatar`
+  (MirrorDemon copy without braziers, HP x(1 + 0.08 karma), damage x(1 + 0.03 karma), crimson tint) placed by `tick` (XianxiaHooks.tick after
+  UpperQuests) out of sight on the first visit of 3/8/13/18/23 and 28/32/36/40 (`avatarFloor`; placed depths in `Karma.Mark.avatars`), drops
+  `xianxia/items/KarmaShard` 업화 결정 (MONSTER_LOOT +21 glowing crimson; REFINE = `Karma.Boon` +1: damage and max HP +3% a stack in
+  heroDamage/heroHT, cap 10, 15 from karma 9); 5 the first avatar slain drops `Gongfa.KARMA_LOTUS` 업화홍련공 (null element, grade 3, KILL;
+  `karmaOnly()` keeps it out of FactionShops/DaoLoot; `Mark.methodGiven`); 6 `Origin.Kind.KARMA_BEARER` (unlocked only at karma >= 6, damage/
+  max HP/meditation +3% per level, lifespan -25%, `locked_karma`); 7 `Rebirth.reincarnate` raises the perk by `Karma.perkSteps()` 2; 9 two
+  crystals per avatar and the 15 cap.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

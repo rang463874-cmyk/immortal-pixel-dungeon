@@ -121,7 +121,7 @@ public class WndOrigin extends Window {
 			super();
 			this.kind = kind;
 			this.rowW = width;
-			name.text(kind.unlocked() ? kind.title() : Messages.get(Origin.class, "locked", kind.title(), kind.rebirths));
+			name.text(kind.unlocked() ? kind.title() : (kind == Origin.Kind.KARMA_BEARER ? Messages.get(Origin.class, "locked_karma", kind.title(), 6) : Messages.get(Origin.class, "locked", kind.title(), kind.rebirths)));
 			//the description: the intro, then "- " lines; the last one is the weakness when there are two or more
 			String intro = "";
 			ArrayList<String> bullets = new ArrayList<>();

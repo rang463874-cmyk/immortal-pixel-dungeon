@@ -163,7 +163,7 @@ public class Rebirth {
 	}
 
 	private static void reincarnate(Perk perk) {
-		if (perk != null) SPDSettings.put(KEY_PERK + perk.name(), Math.min(Perk.MAX, perk.level() + 1));
+		if (perk != null) SPDSettings.put(KEY_PERK + perk.name(), Math.min(Perk.MAX, perk.level() + Karma.perkSteps())); //0.46: karma 7+ = two levels
 		SPDSettings.put(KEY_COUNT, count() + 1);
 		for (Content c : Content.values()) {
 			if (c.rebirths == count()) com.shatteredpixel.shatteredpixeldungeon.utils.GLog.p(Messages.get(Rebirth.class, "unlocked", c.title()));
