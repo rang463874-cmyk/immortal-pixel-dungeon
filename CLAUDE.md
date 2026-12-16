@@ -173,10 +173,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 16 2026 (0.46): content opened by higher karma levels (what opens at which level: Claude's).
 - Dec 16 2026 (0.47): the karma avatar gets its own skill patterns, and long window texts (the karma window, option windows such as the
   rebirth offer) scroll (skills Claude's).
+- Dec 16 2026 (0.48): rare equipment made when rare chances line up (e.g. every kind of ring gathered): marvels (기보); which
+  marvels, their parts and effects are Claude's.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.47.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1096 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.48.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1097 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -915,6 +917,20 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `damage`), WAVE (below 50%: ring 2..3 around itself, x1.5). `xianxia/ScrollText` (`place(parent, text, top, width, maxH)` puts a text in a
   ScrollPane only when taller than maxH, `room(reserved)` = 85% of the screen minus the rest, `layout()` after resize): vanilla
   `WndOptions.layoutBody` uses it (//Xianxia), so every option window with a long message scrolls; WndKarma's body is always in a ScrollPane.
+- 0.48.0 (Dec 16 2026), marvels: `xianxia/items/Marvels` (`Marvel` enum: `needs()` = one item each, held at once, worn or in the bags,
+  cursed worn ones don't count; `match`, `craft` uses them up (worn ones unequipped), a base weapon/armor's level carries over),
+  opened by CultivationManual `AC_MARVEL` 기보 -> `show()` (WndOptions list with have/need counts -> `detail` window with the parts
+  and where they come from, craft enabled when complete). MYRIAD_RING 만환귀일환 (the 12 vanilla ring kinds; `MyriadRing` activates an
+  unseen phantom ring of every kind at min(4, realm/2), its `Myriad` buff re-activates them when the realm changes), FIVEFOLD_ARMOR
+  오행현천갑 (5 ForgeMaterials + armor tier >= 4: tier 5, STR 10, taken x0.8, `immune` via Char.isImmune //Xianxia: burning/frost/chill/
+  freezing/ooze), CALAMITY_SWORD 겁화천도검 (5 lower boss materials + melee tier >= 4: tier 6 sword, STR 10, 25% burning, 20% arcs to 2
+  adjacent for half, kills qi 3), LONGEVITY_PEARL 장생영주 (stone milk, dragon scale fruit, blood ginseng, thousand-year lingzhi: lifespan
+  +0.3, HP x1.1, regen delay x0.5), THUNDER_SEAL 뇌정천인 (5 thunder shards + tribulation ward pill: tribulation strike x0.6, electricity
+  immune, 25% lightning back at adjacent attackers + paralysis 1 but bosses), GU_KING_BAND 만독고왕환 (gu king core + the 5 monster
+  Materials: poison/gas/corrosion/stench/ooze immune, 30% poison on hit, poisoned foes x1.2). Rings are `MarvelRing`s (known, not
+  upgradable, RingBuff subclasses carry immunities). Hooks: XianxiaHooks heroHT/onHeroHit/onHeroStruck, Lifespan.limitMult,
+  Destiny.regenDelay, Tribulation.strikeDamage. Icons `ItemSpriteSheet.MARVELS` = xy(1, 56) +0..5 (items.png TX_HEIGHT 896,
+  make_item_icons.py's 0.48 section); in the catalog's melee/armor/ring lists. Strings `xianxia.items.marvels*` in items*.properties.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

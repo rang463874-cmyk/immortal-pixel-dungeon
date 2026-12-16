@@ -168,7 +168,7 @@ public class Tribulation extends Buff {
 
 	private int strikeDamage(Hero hero){
 		return Math.max(1, Math.round(hero.HT * strikePercent() * Rebirth.tribulationMult()
-				* Origin.tribulationMult(hero) * Destiny.tribulationMult(hero) * XianxiaChallenges.tribulationMult() * Karma.tribulationMult()
+				* Origin.tribulationMult(hero) * Destiny.tribulationMult(hero) * XianxiaChallenges.tribulationMult() * Karma.tribulationMult() * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.tribulationMult(hero)
 				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.factor(hero)));
 	}
 

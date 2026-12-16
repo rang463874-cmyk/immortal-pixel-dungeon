@@ -204,9 +204,11 @@ public enum Catalog {
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T4.classes);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T5.classes);
 		MELEE_WEAPONS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Arms.ALL); //Xianxia 0.30: the mod's weapons
+		MELEE_WEAPONS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.CalamitySword.class); //Xianxia 0.48: marvels
 
 		ARMOR.addItems(Generator.Category.ARMOR.classes);
 		ARMOR.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Robes.ALL); //Xianxia 0.32: the mod's armors
+		ARMOR.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.FivefoldArmor.class); //Xianxia 0.48: marvels
 
 		THROWN_WEAPONS.addItems(Generator.Category.MIS_T1.classes);
 		THROWN_WEAPONS.addItems(Generator.Category.MIS_T2.classes);
@@ -227,6 +229,7 @@ public enum Catalog {
 		WANDS.addItems(Generator.Category.WAND.classes);
 
 		RINGS.addItems(Generator.Category.RING.classes);
+		RINGS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.MyriadRing.class, com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.LongevityPearl.class, com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.ThunderSeal.class, com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.GuKingBand.class); //Xianxia 0.48: marvels
 
 		ARTIFACTS.addItems(Generator.Category.ARTIFACT.classes);
 

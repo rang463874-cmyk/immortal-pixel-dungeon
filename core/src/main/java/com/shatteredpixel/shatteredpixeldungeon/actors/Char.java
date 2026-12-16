@@ -1391,6 +1391,7 @@ public abstract class Char extends Actor {
 	protected final HashSet<Class> immunities = new HashSet<>();
 	
 	public boolean isImmune(Class effect ){
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.immune(this, effect)) return true; //Xianxia 0.48: the five-element armor
 		HashSet<Class> immunes = new HashSet<>(immunities);
 		for (Property p : properties()){
 			immunes.addAll(p.immunities());

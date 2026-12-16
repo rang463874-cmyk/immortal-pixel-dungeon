@@ -961,3 +961,63 @@ im = Image.open(PNG).convert('RGBA')
 im.paste(Image.new('RGBA', (16, 16)), (12 * 16, (ROW + 22) * 16))
 im.paste(jade_token(), (12 * 16, (ROW + 22) * 16))
 im.save(PNG)
+
+# ---------- 0.48: marvels (기보), ItemSpriteSheet.MARVELS = xy(1, 56) = row 56 +0..5 ----------
+def marvel_icons():
+    O = (25, 20, 15, 255)
+    out = []
+    # 0 ring of myriad returns: gold band with a rainbow of gems
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    d.ellipse((2, 5, 13, 15), outline=O, width=3)
+    d.ellipse((3, 6, 12, 14), outline=(240, 200, 60, 255), width=1)
+    gems = [(230, 50, 50), (250, 150, 40), (250, 230, 60), (80, 210, 90), (70, 140, 240), (170, 80, 220)]
+    for k, (x, y) in enumerate(((3, 3), (5, 1), (7, 0), (9, 1), (11, 3), (7, 3))):
+        d.rectangle((x - 1, y, x + 1, y + 2), fill=O); d.point((x, y + 1), fill=gems[k] + (255,))
+    out.append(t)
+    # 1 fivefold armor: five coloured plates on a dark cuirass
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    d.polygon(((3, 2), (12, 2), (14, 6), (12, 14), (3, 14), (1, 6)), fill=O)
+    cols = [(120, 200, 90), (230, 80, 50), (220, 180, 60), (220, 220, 230), (70, 120, 220)]
+    for k, c in enumerate(cols):
+        d.rectangle((3 + k * 2, 4, 3 + k * 2 + 1, 12), fill=c + (255,))
+    d.line((3, 3, 12, 3), fill=(250, 220, 120, 255))
+    out.append(t)
+    # 2 calamity sword: red-orange blade with a violet edge
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    d.line((3, 12, 13, 2), fill=O, width=3)
+    d.line((4, 11, 13, 2), fill=(255, 120, 40, 255))
+    d.line((5, 11, 13, 3), fill=(190, 90, 255, 255))
+    d.line((1, 11, 5, 15), fill=(240, 200, 60, 255), width=2)
+    d.line((1, 15, 3, 13), fill=(120, 60, 30, 255), width=2)
+    out.append(t)
+    # 3 pearl of long life: pale jade pearl in a golden setting
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    d.ellipse((3, 2, 12, 11), fill=O)
+    d.ellipse((4, 3, 11, 10), fill=(200, 245, 215, 255))
+    d.ellipse((5, 4, 7, 6), fill=(255, 255, 255, 255))
+    d.polygon(((4, 10), (11, 10), (9, 14), (6, 14)), fill=(230, 180, 60, 255), outline=O)
+    out.append(t)
+    # 4 thunder seal: dark violet seal block with a lightning mark
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    d.rectangle((3, 5, 12, 14), fill=O)
+    d.rectangle((4, 6, 11, 13), fill=(90, 60, 160, 255))
+    d.rectangle((6, 1, 9, 5), fill=O); d.rectangle((7, 2, 8, 4), fill=(150, 120, 220, 255))
+    d.line(((9, 7), (6, 10), (9, 10), (6, 13)), fill=(250, 240, 120, 255))
+    out.append(t)
+    # 5 band of the gu king: green band with a crimson insect gem
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    d.ellipse((2, 5, 13, 15), outline=O, width=3)
+    d.ellipse((3, 6, 12, 14), outline=(90, 190, 90, 255), width=1)
+    d.ellipse((5, 0, 10, 6), fill=O); d.ellipse((6, 1, 9, 5), fill=(200, 30, 60, 255))
+    d.point((7, 2), fill=(255, 150, 160, 255))
+    out.append(t)
+    return out
+
+im = Image.open(PNG).convert('RGBA')
+need = (ROW + 24) * 16
+if im.size[1] < need:
+    big = Image.new('RGBA', (im.size[0], need)); big.paste(im, (0, 0)); im = big
+im.paste(Image.new('RGBA', (256, 16)), (0, (ROW + 23) * 16))
+for j, ic in enumerate(marvel_icons()):
+    im.paste(ic, (j * 16, (ROW + 23) * 16))
+im.save(PNG)

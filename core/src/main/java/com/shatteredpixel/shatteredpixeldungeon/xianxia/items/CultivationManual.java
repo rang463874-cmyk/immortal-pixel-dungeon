@@ -25,6 +25,7 @@ public class CultivationManual extends Item {
 
 	public static final String AC_TECHNIQUE = "TECHNIQUE";
 	public static final String AC_DAO = "DAO";
+	public static final String AC_MARVEL = "MARVEL"; //0.48: marvels
 	public static final String AC_BURN = "BURN_LIFE"; //0.24: 연수, burning years for strength
 
 	{
@@ -41,6 +42,7 @@ public class CultivationManual extends Item {
 		actions.remove(AC_THROW);
 		actions.add(AC_TECHNIQUE);
 		actions.add(AC_DAO);
+		actions.add(AC_MARVEL);
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.Lifespan l = com.shatteredpixel.shatteredpixeldungeon.xianxia.Lifespan.get(hero);
 		if (l != null && !l.eternal()) actions.add(AC_BURN);
 		return actions;
@@ -51,6 +53,7 @@ public class CultivationManual extends Item {
 		if (action.equals(AC_TECHNIQUE)) return Messages.get(this, "ac_technique");
 		if (action.equals(AC_DAO)) return Messages.get(this, "ac_dao");
 		if (action.equals(AC_BURN)) return Messages.get(this, "ac_burn");
+		if (action.equals(AC_MARVEL)) return Messages.get(this, "ac_marvel");
 		return super.actionName(action, hero);
 	}
 
@@ -59,6 +62,8 @@ public class CultivationManual extends Item {
 		super.execute(hero, action);
 		if (action.equals(AC_TECHNIQUE)) {
 			showTechniques(hero);
+		} else if (action.equals(AC_MARVEL)) {
+			Marvels.show();
 		} else if (action.equals(AC_DAO)) {
 			GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndDao());
 		} else if (action.equals(AC_BURN)) {

@@ -485,7 +485,7 @@ public class Destiny extends Buff {
 
 	/** Regeneration.act: larger = slower regen */
 	public static float regenDelay(Char ch) {
-		return 1f / atLeast(0.3f, 1f + sum(ch, Stat.MOOD) / 100f + sum(ch, Stat.REGENP) / 100f) * Origin.regenDelay(ch) * Karma.regenDelay(); //0.29, 0.45
+		return 1f / atLeast(0.3f, 1f + sum(ch, Stat.MOOD) / 100f + sum(ch, Stat.REGENP) / 100f) * Origin.regenDelay(ch) * Karma.regenDelay() * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.regenDelay(ch); //0.29, 0.45
 	}
 
 	/** XianxiaHooks.meditationFactor: 수위, and the elements of the hero's own spirit root */

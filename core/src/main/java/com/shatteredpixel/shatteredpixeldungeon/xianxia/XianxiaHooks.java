@@ -258,7 +258,7 @@ public class XianxiaHooks {
 
 	//max HP: the rebirth perk
 	public static int heroHT(Hero h, int ht){
-		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * Destiny.hpMult(h) * Lifespan.hpMult(h) * Lineage.hpMult(h) * DaoBook.hpMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidSickness.mult(h) * Tribulation.Tempered.hpMult(h) * Karma.Boon.mult(h))
+		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * Destiny.hpMult(h) * Lifespan.hpMult(h) * Lineage.hpMult(h) * DaoBook.hpMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidSickness.mult(h) * Tribulation.Tempered.hpMult(h) * Karma.Boon.mult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.hpMult(h))
 				+ com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Marrow.bonus(h);
 	}
 
@@ -543,6 +543,7 @@ public class XianxiaHooks {
 		Art a = weaponArt(h);
 		damage = ArtPerks.onHit(h, enemy, damage, a); //0.19: the arts' rank effects
 		if (h.heroClass.isXianxia()) damage = Lineage.onHit(h, enemy, damage); //0.35
+		damage = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.onHit(h, enemy, damage); //0.48
 		if (a != Art.HIDDEN_WEAPON) HeroFx.slash(h, enemy, damage >= enemy.HP + enemy.shielding()); //0.21.4: slash pictures
 		book(h).train(a, 1f);
 		if (h.heroClass.isXianxia()) Qi.get(h).onHit();
@@ -597,6 +598,7 @@ public class XianxiaHooks {
 		}
 		if (h.heroClass.isXianxia()) Qi.get(h).onStruck(damage);
 		ArtPerks.onStruck(h, enemy, damage);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.onStruck(h, enemy, damage); //0.48: the thunder seal
 	}
 
 	//Char.attack miss branch
