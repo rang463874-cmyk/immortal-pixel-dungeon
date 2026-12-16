@@ -159,6 +159,21 @@ public class HeroSelectScene extends PixelScene {
 				if (GamesInProgress.selectedClass.isXianxia()) {
 					com.shatteredpixel.shatteredpixeldungeon.xianxia.Destiny.pending = null;
 					com.shatteredpixel.shatteredpixeldungeon.xianxia.Lineage.pending = null;
+					com.shatteredpixel.shatteredpixeldungeon.xianxia.Karma.pending = 0;
+					//Xianxia 0.45: the karmic burden level first, once one is open
+					if (com.shatteredpixel.shatteredpixeldungeon.xianxia.Karma.maxUnlocked() > 0) {
+						ShatteredPixelDungeon.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndKarma(this::beginXianxia));
+						return;
+					}
+					beginXianxia();
+					return;
+				}
+				startRun();
+			}
+
+			//Xianxia: the race (yao) and the innate fates before the run
+			private void beginXianxia() {
+				{
 					//Xianxia 0.35 (owner): a yao cultivator picks a race first
 					if (GamesInProgress.selectedClass == HeroClass.YAO) {
 						ShatteredPixelDungeon.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndYaoRace(race -> {
@@ -171,9 +186,7 @@ public class HeroSelectScene extends PixelScene {
 						return;
 					}
 					ShatteredPixelDungeon.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndDestiny(this::startRun));
-					return;
 				}
-				startRun();
 			}
 
 			private void startRun() {

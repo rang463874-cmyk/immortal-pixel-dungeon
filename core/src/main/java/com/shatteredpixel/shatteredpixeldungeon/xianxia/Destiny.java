@@ -465,7 +465,7 @@ public class Destiny extends Buff {
 
 	public static float shopMult(Char ch) {
 		float charm = Math.max(-0.3f, Math.min(0.3f, sum(ch, Stat.CHARM) / 2000f));
-		return atLeast(0.3f, (1f - charm) * (1f - sum(ch, Stat.MARKET) / 100f) * (1f + sum(ch, Stat.SHOPP) / 100f)) * Origin.shopMult(ch); //0.28
+		return atLeast(0.3f, (1f - charm) * (1f - sum(ch, Stat.MARKET) / 100f) * (1f + sum(ch, Stat.SHOPP) / 100f)) * Origin.shopMult(ch) * Karma.shopMult(); //0.28, 0.45
 	}
 
 	/** Hunger.act: larger = slower hunger */
@@ -475,7 +475,7 @@ public class Destiny extends Buff {
 
 	/** Regeneration.act: larger = slower regen */
 	public static float regenDelay(Char ch) {
-		return 1f / atLeast(0.3f, 1f + sum(ch, Stat.MOOD) / 100f + sum(ch, Stat.REGENP) / 100f) * Origin.regenDelay(ch); //0.29
+		return 1f / atLeast(0.3f, 1f + sum(ch, Stat.MOOD) / 100f + sum(ch, Stat.REGENP) / 100f) * Origin.regenDelay(ch) * Karma.regenDelay(); //0.29, 0.45
 	}
 
 	/** XianxiaHooks.meditationFactor: 수위, and the elements of the hero's own spirit root */

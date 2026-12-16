@@ -231,7 +231,7 @@ public class XianxiaHooks {
 		//0.22 (owner): far weaker foes still give something: full up to 2x maxLvl, then 2maxLvl/lvl, at least 20%
 		if (h.lvl > maxLvl * 2) e *= Math.max(0.2f, maxLvl * 2f / h.lvl);
 		if (h.heroClass == HeroClass.DEMONIC) e *= 2f; //the demonic path cultivates through slaughter
-		e *= Origin.killExpMult(h) * Destiny.killExpMult(h);
+		e *= Origin.killExpMult(h) * Destiny.killExpMult(h) * Karma.expMult(); //0.45
 		return Math.max(1, Math.round(e));
 	}
 
@@ -252,7 +252,8 @@ public class XianxiaHooks {
 				* XianxiaChallenges.meditationMult() * DaoBook.meditationMult(h) * Formation.Gathering.meditationMult(h)
 				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritPill.Gathered.mult(h)
 				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.meditationMult(h)
-				* QuestBoons.meditationMult(h); //0.37: the outer disciple laid to rest
+				* QuestBoons.meditationMult(h) //0.37: the outer disciple laid to rest
+				* Karma.expMult(); //0.45: karmic burden
 	}
 
 	//max HP: the rebirth perk
@@ -390,6 +391,7 @@ public class XianxiaHooks {
 		Lifespan.ensure(h); //0.24 (owner): lifespan
 		DaoBook.onInitHero(h);
 		Lineage.onInitHero(h); //0.35: the yao race, karma, souls
+		Karma.onInitHero(h); //0.45: karmic burden levels
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritSatchel.grant(h); //0.22 (owner): the start kit's spirit satchel
 	}
 
@@ -422,6 +424,7 @@ public class XianxiaHooks {
 	//Hero.die: a revival pill (환혼단) in the pack
 	public static boolean tryRevive(Hero h){
 		if (!h.heroClass.isXianxia()) return false;
+		if (Karma.noRevive()) return false; //0.45
 		return com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.LifeThread.save(h) || com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.ReturnLight.revive(h)
 				|| com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.reviveAny(h);
 	}
@@ -435,6 +438,8 @@ public class XianxiaHooks {
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) dmg = Math.round(dmg * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.TAKEN);
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.Tempered.taken(h, dmg, src);
 		dmg = RealmSuppression.heroTaken(h, dmg, src);
+		if (src instanceof com.shatteredpixel.shatteredpixeldungeon.actors.Char && ((com.shatteredpixel.shatteredpixeldungeon.actors.Char) src).alignment == com.shatteredpixel.shatteredpixeldungeon.actors.Char.Alignment.ENEMY)
+			dmg = Math.round(dmg * Karma.dealtMult()); //0.45
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.HeartVictory.taken(h, dmg);
 		dmg = ArtPerks.taken(h, dmg, src); //0.19: the arts' rank effects
 		dmg = heroDamageTaken(h, dmg);

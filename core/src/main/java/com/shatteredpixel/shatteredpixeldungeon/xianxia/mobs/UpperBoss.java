@@ -210,8 +210,14 @@ public abstract class UpperBoss extends UpperMob {
 				&& Dungeon.hero.invisible <= 0;
 	}
 
+	private boolean karmaBoosted = false;
+
 	@Override
 	protected boolean act() {
+		if (!karmaBoosted) { //0.45: karmic burden
+			karmaBoosted = true;
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.Karma.boostBoss(this);
+		}
 		if (state == PASSIVE && (alerted || seesHero())) {
 			alerted = false;
 			aggro(Dungeon.hero);
@@ -584,6 +590,7 @@ public abstract class UpperBoss extends UpperMob {
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put("skill", skill);
+		bundle.put("karma_boosted", karmaBoosted);
 		bundle.put("marked", marked);
 		bundle.put("skill_cd", skillCooldown);
 		bundle.put("greeted", greeted);
@@ -601,6 +608,7 @@ public abstract class UpperBoss extends UpperMob {
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		skill = bundle.getInt("skill");
+		karmaBoosted = bundle.getBoolean("karma_boosted");
 		marked = bundle.getIntArray("marked");
 		if (marked == null) marked = new int[0];
 		skillCooldown = bundle.getFloat("skill_cd");

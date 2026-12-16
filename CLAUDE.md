@@ -169,10 +169,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 16 2026 (0.43): 천도의 감시 (a heaven's-secret gauge for the upper realm with heavenly lightning and heavenly soldiers) and
   stronger realm bosses through patterns and gimmicks, not stats (laws, a time limit, new skills; all design and numbers Claude's).
 - Dec 16 2026 (0.44): a movement art (둔술) for every element (design and numbers Claude's).
+- Dec 16 2026 (0.45): karma levels (업장 단계) for replays, like an ascension ladder (levels, rules, unlock and score: Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.44.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1093 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.45.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1094 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -886,6 +887,15 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   THUNDER_ESCAPE 뇌둔술 (thunder 2, r8: damage + paralysis 1 to adjacent foes on landing), GALE_STEP 질풍보 (wind 2, r6: takes no time, haste),
   BLAZE_DESCENT 염천강림 (fire 3, r7: damage + burning within 2 on landing). `moveBefore/moveAfter/moveLine` in Spell; line arts refuse a blocked
   line (`no_path`). Strings `xianxia.spell.*` under the 0.44 header.
+- 0.45.0 (Dec 16 2026), karma levels: `xianxia/Karma` (`MAX` 10; SPDSettings `xianxia_karma_max` (opened, debug: all) / `xianxia_karma_last`;
+  static `pending` from `xianxia/WndKarma` (< level >, confirm), opened by HeroSelectScene's start button before the race/fates once a level is
+  open (`beginXianxia`); `onInitHero` (XianxiaHooks.initHero, not dailies) adds the visible `Karma.Mark` buff (CORRUPT icon, level saved)).
+  Cumulative rules: 1 enemy HP x1.15 (`onMobCreated` in Level.createMob before the elite roll), 2 meditation/kill exp x0.85, 3 elite chance
+  x1.5 (cap 0.6; `Elites.baseChance`), 4 enemy damage x1.1 (heroDamageTaken from an ENEMY Char), 5 tribulation strike x1.25, 6 lifespan x0.8,
+  7 prices x1.25 (Destiny.shopMult, FactionShops.price), 8 boss HP x1.25 (`UpperBoss.act` once, saved `karma_boosted`; lower bosses too),
+  9 regen delay x2 (Destiny.regenDelay), 10 another +15% HP/damage and `tryRevive` off. Score: `Rankings` chalMultiplier x(1 + 0.25 level).
+  Unlock: `Rebirth.offer` sets `clearedFinal`; `reincarnate` then calls `Karma.onFinalVictory` (run level >= opened max -> max + 1; lifespan
+  rebirths don't count); `unlockList` shows the count. Strings `xianxia.karma.*`, `xianxia.wndkarma.*`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

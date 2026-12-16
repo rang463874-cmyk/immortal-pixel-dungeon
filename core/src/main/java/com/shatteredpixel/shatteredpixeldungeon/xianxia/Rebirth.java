@@ -118,10 +118,13 @@ public class Rebirth {
 				Messages.get(Rebirth.class, "yes"), Messages.get(Rebirth.class, "no")) {
 			@Override
 			protected void onSelect(int index) {
-				if (index == 0) choosePerk();
+				if (index == 0) { clearedFinal = true; choosePerk(); }
 			}
 		}));
 	}
+
+	/** 0.45: this rebirth follows the final boss (not a lifespan's end): it may open the next karma level */
+	static boolean clearedFinal = false;
 
 	static void choosePerk() {
 		final Perk[] perks = Perk.values();
@@ -165,6 +168,8 @@ public class Rebirth {
 		for (Content c : Content.values()) {
 			if (c.rebirths == count()) com.shatteredpixel.shatteredpixeldungeon.utils.GLog.p(Messages.get(Rebirth.class, "unlocked", c.title()));
 		}
+		if (clearedFinal) Karma.onFinalVictory(); //0.45
+		clearedFinal = false;
 		Dungeon.win(Amulet.class);
 		Dungeon.deleteGame(GamesInProgress.curSlot, true);
 		Badges.saveGlobal();
@@ -193,6 +198,7 @@ public class Rebirth {
 			sb.append("\n").append(Messages.get(Rebirth.class, count() >= k.rebirths ? "content_done" : "content_todo",
 					Messages.get(Rebirth.class, "origin_unlock", k.title()), k.rebirths));
 		}
+		sb.append("\n").append(Messages.get(Karma.class, "rebirth_line", Karma.maxUnlocked(), Karma.MAX)); //0.45
 		return sb.toString();
 	}
 

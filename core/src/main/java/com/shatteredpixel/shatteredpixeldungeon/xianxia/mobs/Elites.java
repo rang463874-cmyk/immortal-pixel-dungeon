@@ -40,6 +40,10 @@ public class Elites {
 
 	/** chance that a new monster of this depth is an elite */
 	public static float chance(int depth) {
+		return Math.min(0.6f, baseChance(depth) * com.shatteredpixel.shatteredpixeldungeon.xianxia.Karma.eliteMult()); //0.45
+	}
+
+	static float baseChance(int depth) {
 		if (depth < 3) return 0f;
 		if (XianxiaHooks.isUpper(depth)) return Math.min(0.40f, 0.22f + 0.01f * (depth - XianxiaHooks.UPPER_FIRST));
 		return Math.min(0.20f, 0.04f + 0.006f * depth);

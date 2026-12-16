@@ -98,7 +98,7 @@ public class Lifespan extends Buff {
 			m += 0.2f * (b.weight(Gongfa.EVERGREEN) + b.weight(Gongfa.EARTH_VEIN)) + 0.4f * b.weight(Gongfa.AZURE_EMPEROR);
 		}
 		if (Treasure.wearing(h, Treasure.JudgeBrush.class) != null) m += 0.2f;
-		return Math.max(0.3f, m);
+		return Math.max(0.3f, m * Karma.lifeMult()); //0.45
 	}
 
 	/** the limit in years (Float.MAX_VALUE for immortals) */
