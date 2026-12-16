@@ -81,7 +81,7 @@ public class HeavenWatch extends Buff {
 	public static void add(Hero h, float amount) {
 		if (!watching() || amount <= 0) return;
 		HeavenWatch w = get(h);
-		w.gauge = Math.min(MAX, w.gauge + amount * pathMult(h));
+		w.gauge = Math.min(MAX, w.gauge + amount * pathMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.watchMult(h)); //0.49: the veiling ring
 		BuffIndicator.refreshHero();
 	}
 

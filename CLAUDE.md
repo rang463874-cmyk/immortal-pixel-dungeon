@@ -175,10 +175,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   rebirth offer) scroll (skills Claude's).
 - Dec 16 2026 (0.48): rare equipment made when rare chances line up (e.g. every kind of ring gathered): marvels (기보); which
   marvels, their parts and effects are Claude's.
+- Dec 16 2026 (0.49): marvels made from the upper realm's materials too (materials, marvels and effects Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.48.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1097 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.49.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1098 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -931,6 +932,16 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   upgradable, RingBuff subclasses carry immunities). Hooks: XianxiaHooks heroHT/onHeroHit/onHeroStruck, Lifespan.limitMult,
   Destiny.regenDelay, Tribulation.strikeDamage. Icons `ItemSpriteSheet.MARVELS` = xy(1, 56) +0..5 (items.png TX_HEIGHT 896,
   make_item_icons.py's 0.48 section); in the catalog's melee/armor/ring lists. Strings `xianxia.items.marvels*` in items*.properties.
+- 0.49.0 (Dec 16 2026), upper realm marvels: `xianxia/items/UpperLoot` (`UpperMaterial`s, icons `ItemSpriteSheet.UPPER_LOOT` = xy(1, 57)
+  +0..6, items.png TX_HEIGHT 912; `onDeath` from XianxiaHooks.onEnemyDeath): faction drops from `UpperMob`s with EXP (8% + 10% per elite
+  affix by `faction()`): SwordHeartJade 검심옥 / BloodSoulCrystal 혈백정 / YaoKingBone 천요골; HeavenArmorShard 천병 영갑편 (heavenly soldiers
+  35%); always from the realm bosses: DragonReverseScale 교룡 역린 (FloodDragonKing), SeaHeartBlood 혈해 심혈 (BloodSeaPatriarch),
+  SwordIntentShard 검선 검의 (SwordImmortal). Five more `Marvels.Marvel`s (icons MARVELS +6..+10): TRI_PATH_SEAL 삼도귀일인 (2 of each
+  faction material; ring: heroDamage x1.15, heroDamageTaken x0.9), DRAGON_SCALE_ARMOR 교룡역린갑 (scale + 2 bones + armor tier >= 5: tier 6,
+  taken x0.8, x0.6 on water), BLOOD_SEA_HALBERD 혈해마극 (heart blood + 2 crystals + melee tier >= 5: tier 7, RCH 2, DLY 1.2, heals 15%,
+  1/3 bleeding), HEAVEN_SWORD 천외비검 (intent + 2 jades + melee tier >= 5: tier 8, ACC 1.2, 30% a `HeroFx.swordQi` hits another visible
+  foe within 4 for 60%), VEILING_RING 천기차폐환 (4 soldier shards + one of each faction material: `HeavenWatch.add` x0.5). All STR 10;
+  materials in the catalog's MATERIALS, marvels in its lists.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

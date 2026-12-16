@@ -1021,3 +1021,90 @@ im.paste(Image.new('RGBA', (256, 16)), (0, (ROW + 23) * 16))
 for j, ic in enumerate(marvel_icons()):
     im.paste(ic, (j * 16, (ROW + 23) * 16))
 im.save(PNG)
+
+# ---------- 0.49: the upper realm's marvels (MARVELS +6..+10) and materials (UPPER_LOOT = xy(1, 57) = row 57 +0..6) ----------
+def upper_icons():
+    O = (25, 20, 15, 255)
+    def ring(band, gem):
+        t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+        d.ellipse((2, 5, 13, 15), outline=O, width=3)
+        d.ellipse((3, 6, 12, 14), outline=band, width=1)
+        d.ellipse((5, 0, 10, 6), fill=O); d.ellipse((6, 1, 9, 5), fill=gem)
+        d.point((7, 2), fill=(255, 255, 255, 255))
+        return t
+    marv = []
+    # 6 seal of three paths: white, red and green thirds on a jade seal
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    d.rectangle((2, 5, 13, 14), fill=O)
+    d.rectangle((3, 6, 5, 13), fill=(235, 235, 245, 255)); d.rectangle((6, 6, 9, 13), fill=(200, 30, 50, 255)); d.rectangle((10, 6, 12, 13), fill=(80, 200, 100, 255))
+    d.rectangle((6, 1, 9, 5), fill=O); d.rectangle((7, 2, 8, 4), fill=(240, 200, 70, 255))
+    marv.append(t)
+    # 7 dragon scale armor: blue-green scales
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    d.polygon(((3, 2), (12, 2), (14, 6), (12, 14), (3, 14), (1, 6)), fill=O)
+    for y in range(4, 13, 3):
+        for x in range(3 + (y % 2), 12, 3):
+            d.ellipse((x, y, x + 2, y + 2), fill=(70, 170, 200, 255), outline=(30, 90, 120, 255))
+    d.line((3, 3, 12, 3), fill=(250, 220, 120, 255))
+    marv.append(t)
+    # 8 blood sea halberd: long shaft, crimson crescent head
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    d.line((1, 15, 11, 5), fill=O, width=3); d.line((2, 14, 11, 5), fill=(110, 50, 40, 255))
+    d.polygon(((10, 1), (15, 0), (14, 6), (11, 7), (9, 4)), fill=O)
+    d.polygon(((11, 2), (14, 1), (13, 5), (11, 5)), fill=(210, 30, 50, 255))
+    marv.append(t)
+    # 9 sword beyond heaven: white-blue blade with a small flying sword beside it
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+    d.line((3, 12, 13, 2), fill=O, width=3); d.line((4, 11, 13, 2), fill=(230, 240, 255, 255)); d.line((5, 11, 13, 3), fill=(130, 180, 255, 255))
+    d.line((1, 11, 5, 15), fill=(240, 200, 60, 255), width=2)
+    d.line((9, 13, 13, 9), fill=(200, 230, 255, 255))
+    marv.append(t)
+    # 10 heaven-veiling ring: dark band with a clouded eye
+    marv.append(ring((90, 90, 120, 255), (70, 60, 110, 255)))
+    mats = []
+    def chunk(c1, c2):
+        t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)
+        d.polygon(((8, 2), (13, 6), (12, 12), (6, 14), (3, 9), (4, 4)), fill=O)
+        d.polygon(((8, 3), (12, 6), (11, 11), (6, 13), (4, 9), (5, 5)), fill=c1)
+        d.line((6, 5, 8, 4), fill=c2); d.line((5, 7, 6, 6), fill=c2)
+        return t
+    mats.append(chunk((160, 230, 200, 255), (240, 255, 250, 255)))   # sword heart jade
+    mats.append(chunk((190, 20, 40, 255), (255, 120, 130, 255)))     # blood soul crystal
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)            # heavenly yao bone
+    d.line((3, 12, 12, 3), fill=O, width=4); d.line((3, 12, 12, 3), fill=(235, 225, 190, 255), width=2)
+    for (x, y) in ((2, 11), (4, 13), (11, 2), (13, 4)):
+        d.ellipse((x - 2, y - 2, x + 1, y + 1), fill=O); d.ellipse((x - 1, y - 1, x, y), fill=(235, 225, 190, 255))
+    mats.append(t)
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)            # heavenly soldier's armor shard
+    d.polygon(((3, 3), (13, 4), (11, 13), (4, 11)), fill=O)
+    d.polygon(((4, 4), (12, 5), (10, 12), (5, 10)), fill=(240, 200, 80, 255))
+    d.line((5, 6, 10, 7), fill=(255, 245, 190, 255))
+    mats.append(t)
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)            # dragon reverse scale
+    d.polygon(((8, 1), (14, 7), (8, 15), (2, 7)), fill=O)
+    d.polygon(((8, 3), (12, 7), (8, 13), (4, 7)), fill=(60, 160, 210, 255))
+    d.line((8, 4, 8, 11), fill=(180, 230, 255, 255))
+    mats.append(t)
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)            # heart blood: a big drop
+    d.polygon(((8, 1), (12, 8), (4, 8)), fill=O); d.ellipse((3, 6, 13, 15), fill=O)
+    d.polygon(((8, 3), (11, 8), (5, 8)), fill=(200, 20, 40, 255)); d.ellipse((4, 7, 12, 14), fill=(200, 20, 40, 255))
+    d.point((6, 9), fill=(255, 150, 160, 255))
+    mats.append(t)
+    t = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(t)            # sword intent: a glowing shard
+    d.polygon(((9, 1), (12, 4), (6, 14), (4, 12)), fill=O)
+    d.polygon(((9, 2), (11, 4), (6, 12), (5, 11)), fill=(220, 240, 255, 255))
+    d.line((9, 3, 6, 10), fill=(120, 170, 255, 255))
+    mats.append(t)
+    return marv, mats
+
+im = Image.open(PNG).convert('RGBA')
+need = (ROW + 25) * 16
+if im.size[1] < need:
+    big = Image.new('RGBA', (im.size[0], need)); big.paste(im, (0, 0)); im = big
+marv, mats = upper_icons()
+for j, ic in enumerate(marv):
+    im.paste(Image.new('RGBA', (16, 16)), ((6 + j) * 16, (ROW + 23) * 16)); im.paste(ic, ((6 + j) * 16, (ROW + 23) * 16))
+im.paste(Image.new('RGBA', (256, 16)), (0, (ROW + 24) * 16))
+for j, ic in enumerate(mats):
+    im.paste(ic, (j * 16, (ROW + 24) * 16))
+im.save(PNG)

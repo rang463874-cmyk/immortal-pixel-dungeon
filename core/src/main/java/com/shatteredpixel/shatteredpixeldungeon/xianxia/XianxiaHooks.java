@@ -317,6 +317,7 @@ public class XianxiaHooks {
 		DaoBook.onKill(h);
 		ArtPerks.onKill(h, mob); //0.19
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.onKill(h, mob);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.UpperLoot.onDeath(mob); //0.49: the upper realm's materials
 		float pill = isUpper(Dungeon.depth) ? 0.04f : 0.02f;
 		if (XianxiaChallenges.pillsAllowed() && Random.Float() < pill && Dungeon.level != null && !Dungeon.level.solid[mob.pos]){
 			dropAt(new SpiritPill(), mob.pos);
@@ -454,6 +455,7 @@ public class XianxiaHooks {
 		d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Encounters.Grudge.mult(h);
 		if (Qi.immortal(h)) d *= 0.9f;
 		d *= Formation.EarthWard.mult(h);
+		d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.takenMult(h); //0.49
 		return Math.round(d);
 	}
 
@@ -526,7 +528,7 @@ public class XianxiaHooks {
 		if (form != null && !(h.belongings.attackingWeapon() instanceof MissileWeapon)) d *= form.damageMult();
 		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
 		if (h.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.class) != null) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.DAMAGE;
-		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * Destiny.damageMult(h) * Destiny.critMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h) * Lifespan.damageMult(h) * Lineage.damageMult(h) * Karma.Boon.mult(h); //0.46: karma crystals
+		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * Destiny.damageMult(h) * Destiny.critMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h) * Lifespan.damageMult(h) * Lineage.damageMult(h) * Karma.Boon.mult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Marvels.damageMult(h); //0.46: karma crystals, 0.49: tri-path seal
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(h)) d *= 2f;

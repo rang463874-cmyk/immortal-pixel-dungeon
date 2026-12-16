@@ -29,7 +29,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 896; //Xianxia: rows 33-56 hold the mod's items (was 512)
+	private static final int TX_HEIGHT = 912; //Xianxia: rows 33-57 hold the mod's items (was 512)
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -833,7 +833,8 @@ public class ItemSpriteSheet {
 	public static final int FORMATION_DISKS2 = xy(1, 54); //Xianxia 0.33: more formation disks (FormationDisk.icon 23+) +0..+15
 	public static final int TALISMANS3      = xy(1, 55);  //Xianxia 0.33: more talismans (Talisman.icon 37+) +0..+15
 	public static final int SECT_TOKEN      = xy(13, 55); //Xianxia 0.39: the sect's jade token (옥패)
-	public static final int MARVELS         = xy(1, 56);  //Xianxia 0.48: marvels (기보) +0..+5
+	public static final int MARVELS         = xy(1, 56);  //Xianxia 0.48: marvels (기보) +0..+10
+	public static final int UPPER_LOOT      = xy(1, 57);  //Xianxia 0.49: the upper realm's materials +0..+6
 	static{
 		for (int i = 0; i < 16; i++) assignItemRect(XIANXIA_HERBS2 + i, 16, 16);
 		for (int i = 0; i < 16; i++) assignItemRect(XIANXIA_PILLS4 + i, 16, 16);
@@ -841,7 +842,8 @@ public class ItemSpriteSheet {
 		for (int i = 0; i < 16; i++) assignItemRect(TALISMANS2 + i, 16, 16);
 		for (int i = 0; i < 16; i++) assignItemRect(FORMATION_DISKS2 + i, 16, 16);
 		for (int i = 0; i < 16; i++) assignItemRect(TALISMANS3 + i, 16, 16);
-		for (int i = 0; i < 6; i++) assignItemRect(MARVELS + i, 16, 16);
+		for (int i = 0; i < 11; i++) assignItemRect(MARVELS + i, 16, 16);
+		for (int i = 0; i < 7; i++) assignItemRect(UPPER_LOOT + i, 16, 16);
 		for (int i = 0; i < 4; i++) assignItemRect(METHOD_MANUAL + i, 16, 16);
 		for (int i = 0; i < 4; i++) assignItemRect(SPELL_SLIP + i, 16, 16);
 		for (int i = 0; i < 15; i++) assignItemRect(XIANXIA_PILLS + i, 16, 16);

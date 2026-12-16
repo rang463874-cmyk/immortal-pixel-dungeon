@@ -71,7 +71,9 @@ public class Marvels {
 	}
 
 	public enum Marvel {
-		MYRIAD_RING, FIVEFOLD_ARMOR, CALAMITY_SWORD, LONGEVITY_PEARL, THUNDER_SEAL, GU_KING_BAND;
+		MYRIAD_RING, FIVEFOLD_ARMOR, CALAMITY_SWORD, LONGEVITY_PEARL, THUNDER_SEAL, GU_KING_BAND,
+		//0.49: from the upper realm's materials
+		TRI_PATH_SEAL, DRAGON_SCALE_ARMOR, BLOOD_SEA_HALBERD, HEAVEN_SWORD, VEILING_RING;
 
 		public String title() { return Messages.get(Marvels.class, "m_" + name().toLowerCase()); }
 		public String desc() { return Messages.get(Marvels.class, "m_" + name().toLowerCase() + "_desc"); }
@@ -115,6 +117,33 @@ public class Marvels {
 					n.add(of(MonsterLoot.FoxTailPowder.class)); n.add(of(MonsterLoot.IronMarrow.class));
 					n.add(of(MonsterLoot.DreamHerb.class));
 					break;
+				case TRI_PATH_SEAL:
+					for (int k = 0; k < 2; k++) {
+						n.add(of(UpperLoot.SwordHeartJade.class)); n.add(of(UpperLoot.BloodSoulCrystal.class)); n.add(of(UpperLoot.YaoKingBone.class));
+					}
+					break;
+				case DRAGON_SCALE_ARMOR:
+					n.add(of(UpperLoot.DragonReverseScale.class));
+					n.add(of(UpperLoot.YaoKingBone.class)); n.add(of(UpperLoot.YaoKingBone.class));
+					n.add(new Need() {
+						@Override public boolean matches(Item i) { return i instanceof Armor && !(i instanceof DragonScaleArmor) && ((Armor) i).tier >= 5; }
+						@Override public String label() { return Messages.get(Marvels.class, "need_armor5"); }
+					});
+					break;
+				case BLOOD_SEA_HALBERD:
+					n.add(of(UpperLoot.SeaHeartBlood.class));
+					n.add(of(UpperLoot.BloodSoulCrystal.class)); n.add(of(UpperLoot.BloodSoulCrystal.class));
+					n.add(weapon5(BloodSeaHalberd.class));
+					break;
+				case HEAVEN_SWORD:
+					n.add(of(UpperLoot.SwordIntentShard.class));
+					n.add(of(UpperLoot.SwordHeartJade.class)); n.add(of(UpperLoot.SwordHeartJade.class));
+					n.add(weapon5(HeavenSword.class));
+					break;
+				case VEILING_RING:
+					for (int k = 0; k < 4; k++) n.add(of(UpperLoot.HeavenArmorShard.class));
+					n.add(of(UpperLoot.SwordHeartJade.class)); n.add(of(UpperLoot.BloodSoulCrystal.class)); n.add(of(UpperLoot.YaoKingBone.class));
+					break;
 			}
 			return n;
 		}
@@ -126,9 +155,21 @@ public class Marvels {
 				case CALAMITY_SWORD: return new CalamitySword();
 				case LONGEVITY_PEARL: return new LongevityPearl();
 				case THUNDER_SEAL: return new ThunderSeal();
-				default: return new GuKingBand();
+				case GU_KING_BAND: return new GuKingBand();
+				case TRI_PATH_SEAL: return new TriPathSeal();
+				case DRAGON_SCALE_ARMOR: return new DragonScaleArmor();
+				case BLOOD_SEA_HALBERD: return new BloodSeaHalberd();
+				case HEAVEN_SWORD: return new HeavenSword();
+				default: return new VeilingRing();
 			}
 		}
+	}
+
+	static Need weapon5(Class<?> product) {
+		return new Need() {
+			@Override public boolean matches(Item i) { return i instanceof MeleeWeapon && i.getClass() != product && ((MeleeWeapon) i).tier >= 5; }
+			@Override public String label() { return Messages.get(Marvels.class, "need_weapon5"); }
+		};
 	}
 
 	private static boolean usable(Hero h, Item i) {
@@ -237,6 +278,12 @@ public class Marvels {
 	public static float hpMult(Hero h) { return h.buff(LongevityPearl.Pearl.class) != null ? 1.1f : 1f; }
 
 	public static float regenDelay(Char ch) { return ch.buff(LongevityPearl.Pearl.class) != null ? 0.5f : 1f; }
+
+	/** 0.49: the three paths' seal */
+	public static float damageMult(Hero h) { return h.buff(TriPathSeal.Seal3.class) != null ? 1.15f : 1f; }
+	public static float takenMult(Hero h) { return h.buff(TriPathSeal.Seal3.class) != null ? 0.9f : 1f; }
+	/** 0.49: the heaven-veiling ring halves what heaven's watch notices */
+	public static float watchMult(Hero h) { return h != null && h.buff(VeilingRing.Veil.class) != null ? 0.5f : 1f; }
 
 	public static float tribulationMult(Hero h) { return h.buff(ThunderSeal.Seal.class) != null ? 0.6f : 1f; }
 
@@ -418,6 +465,95 @@ public class Marvels {
 			}
 			if (attacker instanceof Hero && damage >= defender.HP + defender.shielding() && ((Hero) attacker).heroClass.isXianxia()) {
 				Qi.get((Hero) attacker).gain(3);
+			}
+			return super.proc(attacker, defender, damage);
+		}
+	}
+
+	// ================= 0.49: the upper realm's marvels =================
+
+	/** 삼도귀일인: damage +15%, damage taken -10% */
+	public static class TriPathSeal extends MarvelRing {
+		{ unique = true; }
+		@Override protected int icon() { return 6; }
+		@Override protected RingBuff buff() { return new Seal3(); }
+		public class Seal3 extends RingBuff { }
+	}
+
+	/** 천기차폐환: heaven's watch gains half as much */
+	public static class VeilingRing extends MarvelRing {
+		{ unique = true; }
+		@Override protected int icon() { return 10; }
+		@Override protected RingBuff buff() { return new Veil(); }
+		public class Veil extends RingBuff { }
+	}
+
+	/** 교룡역린갑: tier 6, damage taken -20% (-40% standing in water), immune to ooze */
+	public static class DragonScaleArmor extends Robes.XianxiaArmor {
+		{ image = ItemSpriteSheet.MARVELS + 7; unique = true; }
+		public DragonScaleArmor() { super(6); }
+		@Override public ItemSprite.Glowing glowing() { return new ItemSprite.Glowing(0x60C0FF, 2f); }
+		@Override public int STRReq(int lvl) { return 10; }
+		@Override public int proc(Char attacker, Char defender, int damage) {
+			boolean wet = Dungeon.level != null && Dungeon.level.water[defender.pos];
+			return super.proc(attacker, defender, Math.round(damage * (wet ? 0.6f : 0.8f)));
+		}
+	}
+
+	/** 혈해마극: tier 7 halberd, reach 2; heals 15% of the damage, a third of hits bleed */
+	public static class BloodSeaHalberd extends Arms.XianxiaWeapon {
+		{
+			image = ItemSpriteSheet.MARVELS + 8;
+			hitSound = Assets.Sounds.HIT_STAB;
+			hitSoundPitch = 0.8f;
+			tier = 7;
+			RCH = 2;
+			DLY = 1.2f;
+			unique = true;
+		}
+		@Override public Art art() { return Art.WEAPONRY; }
+		@Override public ItemSprite.Glowing glowing() { return new ItemSprite.Glowing(0xC01020, 1.5f); }
+		@Override public int STRReq(int lvl) { return 10; }
+		@Override public int proc(Char attacker, Char defender, int damage) {
+			if (Random.Int(3) == 0) Buff.affect(defender, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class).set(Math.max(1, damage / 3f));
+			int heal = Math.min(attacker.HT - attacker.HP, Math.round(damage * 0.15f));
+			if (heal > 0) {
+				attacker.HP += heal;
+				if (attacker.sprite != null) attacker.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText.HEALING);
+			}
+			return super.proc(attacker, defender, damage);
+		}
+	}
+
+	/** 천외비검: tier 8 sword, accuracy +20%; three hits in ten send a flying sword at another foe within 4 for 60% */
+	public static class HeavenSword extends Arms.XianxiaWeapon {
+		{
+			image = ItemSpriteSheet.MARVELS + 9;
+			hitSound = Assets.Sounds.HIT_SLASH;
+			hitSoundPitch = 1.1f;
+			tier = 8;
+			ACC = 1.2f;
+			unique = true;
+		}
+		@Override public Art art() { return Art.SWORD; }
+		@Override public ItemSprite.Glowing glowing() { return new ItemSprite.Glowing(0xE0F0FF, 1.5f); }
+		@Override public int STRReq(int lvl) { return 10; }
+		@Override public int proc(Char attacker, Char defender, int damage) {
+			if (Random.Int(10) < 3) {
+				ArrayList<Char> others = new ArrayList<>();
+				for (Char c : Actor.chars()) {
+					if (c == defender || c == attacker || !c.isAlive() || c.alignment == attacker.alignment) continue;
+					if (c.alignment != Char.Alignment.ENEMY || Dungeon.level.distance(attacker.pos, c.pos) > 4) continue;
+					if (!Dungeon.level.heroFOV[c.pos]) continue;
+					others.add(c);
+				}
+				if (!others.isEmpty()) {
+					Char c = Random.element(others);
+					final int dmg = Math.max(1, Math.round(damage * 0.6f));
+					if (attacker.sprite != null && attacker.sprite.parent != null) {
+						com.shatteredpixel.shatteredpixeldungeon.xianxia.HeroFx.swordQi(attacker, c.pos, () -> { if (c.isAlive()) c.damage(dmg, attacker); });
+					} else c.damage(dmg, attacker);
+				}
 			}
 			return super.proc(attacker, defender, damage);
 		}
