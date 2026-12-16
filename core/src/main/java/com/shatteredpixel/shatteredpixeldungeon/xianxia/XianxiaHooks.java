@@ -307,6 +307,7 @@ public class XianxiaHooks {
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Sects.onEnemyDeath(mob); //0.39: sect trial and missions
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperQuests.onEnemyDeath(mob); //0.40: the upper realm's quests
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Elites.onDeath(mob); //0.42: elites' loot
+		HeavenWatch.onKill(h, mob); //0.43: slaughter draws heaven's eye
 		Qi.get(h).onKill();
 		Lineage.onKill(h, mob); //0.35: karma, souls
 		int rd = RealmSuppression.diff(h, mob);

@@ -94,9 +94,33 @@ public class HeartDemon extends UpperBoss {
 		return beastTurns > 0 ? Math.round(d * 1.4f) : d;
 	}
 
+	//0.43: law of the heart demon (the hero's qi doesn't flow back on its own while it hunts) and every 25 turns a heart
+	//phantom (a weaker copy of the hero, at most two) stepping out of the hero's doubts
+	@Override public boolean realmBoss() { return true; }
+	@Override protected boolean lawBlocksQi() { return true; }
+
 	@Override protected boolean act() {
 		if (beastTurns > 0) beastTurns--;
+		if (realmBoss() && state == HUNTING && isAlive() && fightTurns > 0 && fightTurns % 25 == 0) callPhantom();
 		return super.act();
+	}
+
+	private void callPhantom() {
+		com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero h = Dungeon.hero;
+		if (h == null || !h.isAlive()) return;
+		int alive = 0;
+		for (com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob m : Dungeon.level.mobs) if (m instanceof TribulationPhantom && m.isAlive()) alive++;
+		if (alive >= 2) return;
+		java.util.ArrayList<Integer> spots = new java.util.ArrayList<>();
+		for (int c = 0; c < Dungeon.level.length(); c++) {
+			int d = Dungeon.level.distance(h.pos, c);
+			if (d >= 2 && d <= 3 && Dungeon.level.passable[c] && com.shatteredpixel.shatteredpixeldungeon.actors.Actor.findChar(c) == null) spots.add(c);
+		}
+		if (spots.isEmpty()) return;
+		TribulationPhantom p = TribulationPhantom.make(h, 7);
+		com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(p, BossMinion.class);
+		summon(p, spots.get(com.watabou.utils.Random.Int(spots.size())));
+		yell(Messages.get(HeartDemon.class, "phantom"));
 	}
 
 	private boolean usable(int skill) {

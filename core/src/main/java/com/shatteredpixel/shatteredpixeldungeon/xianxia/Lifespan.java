@@ -234,6 +234,7 @@ public class Lifespan extends Buff {
 			return;
 		}
 		burn(h, burnCost(h));
+		HeavenWatch.onForbidden(h, 15f); //0.43: a forbidden art
 		Buff.affect(h, BurningLife.class, BurningLife.DURATION);
 		Qi q = Qi.get(h);
 		if (q != null) q.refill();

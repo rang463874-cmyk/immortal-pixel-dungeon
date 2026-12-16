@@ -28,14 +28,33 @@ public class BloodSeaPatriarch extends UpperBoss {
 		spriteClass = NpcSprites.UpBloodSeaPatriarch.class;
 		properties.add(Property.DEMONIC);
 	}
-	private static final int SEA = 0, CHAIN = 1, CORPSES = 2, FEAST = 3;
+	private static final int SEA = 0, CHAIN = 1, CORPSES = 2, FEAST = 3, MOON = 4;
+	//0.43: law of the blood sea (no natural regeneration for the hero while it hunts) and the blood moon: the whole hall
+	//around it floods with blood but for one small island the hero must reach
+	@Override public boolean realmBoss() { return true; }
+	@Override protected boolean lawBlocksRegen() { return true; }
 	@Override public Faction faction() { return Faction.DEMONIC; }
 	@Override public int tintColor() { return 0x8B0000; }
 	@Override public float tintStrength() { return 0.6f; }
 	@Override public float tintScale() { return 1.5f; }
-	@Override protected int skillCount() { return 4; }
-	@Override protected String skillKey(int s) { return s == SEA ? "sea" : s == CHAIN ? "chain" : s == CORPSES ? "corpses" : "feast"; }
-	@Override protected int cooldown(int s) { return s == CORPSES ? 10 : s == FEAST ? 12 : 4; }
+	@Override protected int skillCount() { return 5; }
+	@Override protected String skillKey(int s) { return s == SEA ? "sea" : s == CHAIN ? "chain" : s == CORPSES ? "corpses" : s == FEAST ? "feast" : "moon"; }
+	@Override protected int cooldown(int s) { return s == CORPSES ? 10 : s == FEAST ? 12 : s == MOON ? 14 : 4; }
+	private int[] bloodMoon(Char target) {
+		ArrayList<Integer> island = new ArrayList<>();
+		for (int c = 0; c < Dungeon.level.length(); c++) {
+			int d = Dungeon.level.distance(target.pos, c);
+			if (d >= 3 && d <= 5 && Dungeon.level.passable[c] && Dungeon.level.distance(pos, c) <= 8 && Dungeon.level.distance(pos, c) >= 2) island.add(c);
+		}
+		if (island.isEmpty()) return null;
+		int safe = island.get(Random.Int(island.size()));
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int c = 0; c < Dungeon.level.length(); c++) {
+			if (c == pos || Dungeon.level.distance(pos, c) > 8 || Dungeon.level.distance(safe, c) <= 1) continue;
+			addIfOpen(cells, c);
+		}
+		return toArray(cells);
+	}
 	@Override protected int[] prepare(int s, Char target) {
 		switch (s) {
 			case SEA: return checker(target.pos, 4);
@@ -44,11 +63,18 @@ public class BloodSeaPatriarch extends UpperBoss {
 				int[] l = line(target.pos, 8);
 				return l.length > 0 ? l : null;
 			case CORPSES: return countMinions() < 4 && !freeNeighbours().isEmpty() ? new int[0] : null;
+			case MOON: return HP * 4 < HT * 3 ? bloodMoon(target) : null;
 			default: return enraged() && HP < HT && countMinions() > 0 ? new int[0] : null;
 		}
 	}
 	@Override protected void release(int s, int[] cells) {
-		if (s == SEA) {
+		if (s == MOON) {
+			for (int c : cells) {
+				Char ch = strike(c, 1.4f);
+				if (ch != null && ch.isAlive()) Buff.affect(ch, Bleeding.class).set(skillMin() / 2f);
+				if (Random.Int(3) == 0) CellEmitter.get(c).burst(BloodParticle.BURST, 3);
+			}
+		} else if (s == SEA) {
 			for (int c : cells) {
 				Char ch = strike(c, 1f);
 				if (ch != null && ch.isAlive()) Buff.affect(ch, Bleeding.class).set(skillMin() / 2f);

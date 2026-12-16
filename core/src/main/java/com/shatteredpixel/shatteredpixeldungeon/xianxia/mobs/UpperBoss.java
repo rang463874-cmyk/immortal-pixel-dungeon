@@ -56,6 +56,103 @@ public abstract class UpperBoss extends UpperMob {
 	protected int[] waveMarked = null;
 	protected ArrayList<int[]> waveQueue = new ArrayList<>();
 
+	// ---- 0.43 (owner): the realm bosses (30/34/38/42) get a law and a time limit instead of bigger numbers ----
+	public static final int LIMIT_WARN = 100, LIMIT_TURNS = 150;
+	protected int fightTurns = 0;
+	private int[] doomMarked = null;
+	private boolean berserkTold = false;
+
+	/** the upper realm's band bosses (not the lower bosses, art spirits, raid bosses or past-life echoes) */
+	public boolean realmBoss() { return false; }
+
+	/** past the time limit: heaven's patience is gone */
+	public boolean berserk() { return realmBoss() && fightTurns >= LIMIT_TURNS; }
+
+	/** the law's multiplier on what the hero takes from this boss's skills and blows */
+	protected float lawTaken(Char ch) { return 1f; }
+
+	/** the share of the hero's armor that counts against this boss's skills */
+	protected float strikeArmor() { return 1f; }
+
+	/** the realm boss fighting on this floor, if any (its law holds while it hunts) */
+	public static UpperBoss activeLaw() {
+		if (Dungeon.level == null) return null;
+		for (Mob m : Dungeon.level.mobs) {
+			if (m instanceof UpperBoss && m.isAlive() && ((UpperBoss) m).realmBoss() && m.state == m.HUNTING) return (UpperBoss) m;
+		}
+		return null;
+	}
+
+	/** Regeneration.regenOn: the blood sea's law */
+	public static boolean blocksRegen() {
+		UpperBoss b = activeLaw();
+		return b != null && b.lawBlocksRegen();
+	}
+
+	/** Qi.act: the heart demon's law */
+	public static boolean blocksQi() {
+		UpperBoss b = activeLaw();
+		return b != null && b.lawBlocksQi();
+	}
+
+	protected boolean lawBlocksRegen() { return false; }
+	protected boolean lawBlocksQi() { return false; }
+
+	private void tickLimit() {
+		fightTurns++;
+		if (doomMarked != null) {
+			int[] cells = doomMarked;
+			doomMarked = null;
+			lightningAt(cells);
+			for (int c : cells) strike(c, 0.8f);
+		}
+		if (fightTurns == LIMIT_WARN) GLog.w(Messages.get(UpperBoss.class, "limit_warn", name(), LIMIT_TURNS - LIMIT_WARN));
+		if (fightTurns >= LIMIT_TURNS) {
+			if (!berserkTold) {
+				berserkTold = true;
+				GLog.n(Messages.get(UpperBoss.class, "limit_berserk", name()));
+				BossHealthBar.bleed(true);
+				Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+			}
+			if (skillCooldown > 0) skillCooldown -= 1f;
+			if (fightTurns % 3 == 0 && Dungeon.hero != null && Dungeon.hero.isAlive()) {
+				doomMarked = scatter(Dungeon.hero.pos, 2, 3 + Math.min(6, (fightTurns - LIMIT_TURNS) / 30));
+				for (int c : doomMarked) {
+					com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell tc = GameScene.targetedCell(c, 1f);
+					if (tc != null) tc.hardlight(0.6f, 0.8f, 1f);
+				}
+			}
+		}
+	}
+
+	protected void lightningAt(int[] cells) {
+		if (sprite == null || sprite.parent == null) return;
+		ArrayList<com.shatteredpixel.shatteredpixeldungeon.effects.Lightning.Arc> arcs = new ArrayList<>();
+		for (int c : cells) {
+			com.watabou.utils.PointF to = com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap.tileCenterToWorld(c);
+			arcs.add(new com.shatteredpixel.shatteredpixeldungeon.effects.Lightning.Arc(new com.watabou.utils.PointF(to.x + Random.Float(-6, 6), to.y - 80), to));
+		}
+		sprite.parent.addToFront(new com.shatteredpixel.shatteredpixeldungeon.effects.Lightning(arcs, null));
+		Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
+	}
+
+	/** drags a char up to steps tiles toward a cell (stops at walls and other chars) */
+	protected void pullToward(Char ch, int center, int steps) {
+		if (ch == null || ch == this || !ch.isAlive() || ch.properties().contains(Property.IMMOVABLE)) return;
+		Ballistica path = new Ballistica(ch.pos, center, Ballistica.PROJECTILE);
+		int dest = ch.pos;
+		for (int i = 1; i < path.path.size() && i <= steps; i++) {
+			int p = path.path.get(i);
+			if (Actor.findChar(p) != null || !Dungeon.level.passable[p]) break;
+			dest = p;
+		}
+		if (dest == ch.pos) return;
+		if (ch.sprite != null) ch.sprite.move(ch.pos, dest);
+		ch.move(dest);
+		Dungeon.level.occupyCell(ch);
+		if (ch == Dungeon.hero) Dungeon.observe();
+	}
+
 	@Override
 	protected void applyStats(boolean setHP) {
 		if (setHP) {
@@ -131,6 +228,10 @@ public abstract class UpperBoss extends UpperMob {
 		if (sealed && skillCooldown < 1) skillCooldown = 1; //0.11: sealed meridians, no skills
 		advanceWaves();
 		if (!isAlive()) return true;
+		if (realmBoss() && state == HUNTING) {
+			tickLimit();
+			if (!isAlive()) return true;
+		}
 		return super.act();
 	}
 
@@ -367,7 +468,7 @@ public abstract class UpperBoss extends UpperMob {
 		Char ch = Actor.findChar(cell);
 		if (ch == null || ch == this || ch.alignment == alignment) return null;
 		if (ch == Dungeon.hero && LowerBosses.CalamityDodge.consume(Dungeon.hero)) return null; //0.18: tribulation-dodging qi
-		int dmg = Math.max(0, Math.round(Random.NormalIntRange(skillMin(), skillMax()) * mult) - ch.drRoll());
+		int dmg = Math.max(0, Math.round(Random.NormalIntRange(skillMin(), skillMax()) * mult * lawTaken(ch)) - Math.round(ch.drRoll() * strikeArmor()));
 		ch.damage(dmg, this);
 		if (ch.sprite != null) ch.sprite.flash();
 		if (ch == Dungeon.hero && !ch.isAlive()) {
@@ -403,6 +504,7 @@ public abstract class UpperBoss extends UpperMob {
 		if (!greeted) {
 			greeted = true;
 			yell(Messages.get(this, "notice"));
+			if (realmBoss()) GLog.w(Messages.get(UpperBoss.class, "law", Messages.get(this, "law"), LIMIT_TURNS)); //0.43
 		}
 	}
 
@@ -489,6 +591,9 @@ public abstract class UpperBoss extends UpperMob {
 		bundle.put("wave_skill", waveSkill);
 		if (waveMarked != null) bundle.put("wave_marked", waveMarked);
 		bundle.put("wave_count", waveQueue.size());
+		bundle.put("fight_turns", fightTurns);
+		if (doomMarked != null) bundle.put("doom", doomMarked);
+		bundle.put("berserk_told", berserkTold);
 		for (int i = 0; i < waveQueue.size(); i++) bundle.put("wave_" + i, waveQueue.get(i));
 	}
 
@@ -507,6 +612,9 @@ public abstract class UpperBoss extends UpperMob {
 		int wc = bundle.getInt("wave_count");
 		for (int i = 0; i < wc; i++) waveQueue.add(bundle.getIntArray("wave_" + i));
 		if (waveMarked == null) waveSkill = NONE;
+		fightTurns = bundle.getInt("fight_turns");
+		doomMarked = bundle.contains("doom") ? bundle.getIntArray("doom") : null;
+		berserkTold = bundle.getBoolean("berserk_told");
 		if (state == HUNTING) {
 			BossHealthBar.assignBoss(this);
 			if (enraged()) BossHealthBar.bleed(true);

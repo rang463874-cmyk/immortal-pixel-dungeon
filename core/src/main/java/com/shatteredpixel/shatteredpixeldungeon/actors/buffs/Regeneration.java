@@ -115,6 +115,7 @@ public class Regeneration extends Buff {
 	public static boolean regenOn(){
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidTouched.on(Dungeon.hero)) return false; //Xianxia: the ancient remnant's void
 		if (Dungeon.hero != null && Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.Tribulation.class) != null) return false; //Xianxia 0.28: no rest under the tribulation
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperBoss.blocksRegen()) return false; //Xianxia 0.43: the blood sea's law
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
 		if (lock != null && !lock.regenOn()){
 			return false;

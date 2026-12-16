@@ -20,6 +20,8 @@ import com.watabou.utils.Random;
  */
 public class PastLifeEcho extends HeartDemon {
 
+	@Override public boolean realmBoss() { return false; } //0.43: no law or time limit in the samsara hall
+
 	private int depth;
 
 	public PastLifeEcho() {

@@ -218,6 +218,15 @@ public class WndDevTools extends Window {
 				});
 			}
 		});
+		addBtn(new RedButton("천기 게이지 +50 (상계)") {
+			@Override
+			protected void onClick() {
+				hide();
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.HeavenWatch w = com.shatteredpixel.shatteredpixeldungeon.xianxia.HeavenWatch.get(Dungeon.hero);
+				w.gauge = Math.min(com.shatteredpixel.shatteredpixeldungeon.xianxia.HeavenWatch.MAX, w.gauge + 50);
+				GLog.p("천기 게이지: " + (int) w.gauge + " (상계 일반 층에서만 작동)");
+			}
+		});
 		addBtn(new RedButton("보이는 적을 정예로") {
 			@Override
 			protected void onClick() {

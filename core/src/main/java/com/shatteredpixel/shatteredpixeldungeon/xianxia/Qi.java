@@ -93,6 +93,7 @@ public class Qi extends Buff {
 		amount = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.qiCost(target, amount); //0.18: turbid taint, the lotus mirror
 		if (qi < amount) return false;
 		qi -= amount;
+		HeavenWatch.onQi(target, amount); //0.43: strong arts draw heaven's eye
 		if (target instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FactionMobs.BloodDebt.collect((com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) target); //0.21: the blood debt
 		BuffIndicator.refreshHero();
 		return true;
@@ -122,6 +123,7 @@ public class Qi extends Buff {
 		rate += com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.HeartVictory.qiBonus(target); //0.14: the heart demon overcome
 		rate += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.qiTick(target); //0.18: the lotus mirror
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidTouched.on(target)) rate = 0; //the ancient remnant's void
+		if (target instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero && com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperBoss.blocksQi()) rate = 0; //0.43: the heart demon's law
 		if (GimmickRooms.reversed(target)){ //0.18: in the reverse vein qi drains away while it isn't used
 			drain(1);
 			spend(TICK);

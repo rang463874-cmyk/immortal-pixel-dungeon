@@ -166,10 +166,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 16 2026 (0.42): after a balance curve audit (headless sim: the upper realm's foes could barely get through armor, floor 27
   was the easiest point of the game) the owner chose armor piercing for the upper realm instead of bigger numbers, and elite
   monsters for difficulty (affixes, chances and rewards Claude's).
+- Dec 16 2026 (0.43): 천도의 감시 (a heaven's-secret gauge for the upper realm with heavenly lightning and heavenly soldiers) and
+  stronger realm bosses through patterns and gimmicks, not stats (laws, a time limit, new skills; all design and numbers Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.42.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1090 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.43.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1091 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -857,6 +859,22 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   turn, QiDrain 3 + depth/6 qi, Swift evasion/accuracy x1.3) + `Mark` (count, HT x(1.5 + 0.3 per extra affix) once, saved). `Char.name`
   (//Xianxia) prefixes "정예 <affixes>"; Mob.die exp x(1 + 1.5n) (`exp`); `onDeath` (XianxiaHooks.onEnemyDeath): n rolls of pill/herb/
   talisman/manual, spirit pill 15%n (upper 30%n), treasure 6%n², qi 3n. Strings `xianxia.mobs.elites.*`. Dev menu "보이는 적을 정예로".
+- 0.43.0 (Dec 16 2026): `xianxia/HeavenWatch` (hero buff, revivePersists, made on the first gain; `watching()` = xianxia hero, branch 0,
+  upper floor): `gauge` 0..100 += qi paid x0.06 (`onQi` from Qi.pay), kills 1.2 (+1.8 within 5 turns of the last, +2 per elite affix;
+  `onKill` from XianxiaHooks.onEnemyDeath), lifespan burning 15 (`onForbidden` from Lifespan.burnLife); x1.3 demonic/ghost, x0.8 Buddhist;
+  -0.04 a turn, -0.16 more while resting. With no UpperBoss alive: >= 45 one warning, >= 60 three waves of marked lightning (hero tile +
+  4 + depth/10 within 2; 12% HT to the hero, never lethal; mobs HT/6) and -20, >= 100 `HeavenlySoldier`s (SwordCultivator x1.25 HP,
+  x1.15 damage, gold-tinted orthodox pursuer sprite; 2 + (d-27)/8, 5..10 tiles away) and gauge 45; a soldier slain = -8, qi 5, 30% spirit pill.
+  Icon LIGHT with the number. `UpperBoss.realmBoss()` (FloodDragonKing, BloodSeaPatriarch, SwordImmortal, HeartDemon; not PastLifeEcho):
+  law line on notice (`law` keys), `fightTurns` while hunting: warning at `LIMIT_WARN` 100, from `LIMIT_TURNS` 150 berserk (cooldowns
+  tick twice, every 3 turns lightning on the hero + 3..9 cells within 2 next turn, x0.8); `lawTaken(ch)`/`strikeArmor()` in `strike`,
+  `activeLaw()`, `blocksRegen()` (Regeneration.regenOn, //Xianxia) and `blocksQi()` (Qi.act); helpers `pullToward`, `lightningAt`.
+  Dragon: water law x1.3 (skills and melee), heals in water from the start (HT/100, enraged /50), WHIRLPOOL (3x3 on the hero, pulls all within
+  3 two steps in, floods), at half health 3 `DragonPearl`s (immovable, HT/15, BossMinion; each heals HT/200 a turn, any = damage x0.7).
+  Blood sea: no regeneration law, MOON below 75% (everything within 8 of it but a 3x3 island 3..5 from the hero, x1.4 + bleeding, cd 14).
+  Sword immortal: skills count half the armor, CURTAIN (hero within 2: 3 acts of turning aside every blow from an adjacent hero with a x1.2
+  riposte), SEAL when enraged (waves: cross then X through the hero, r8). Heart demon: no natural qi law, a `TribulationPhantom` (realm 7,
+  BossMinion) every 25 fight turns, at most 2. Dev menu "천기 게이지 +50 (상계)".
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
