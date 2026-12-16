@@ -171,7 +171,7 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.43.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1091 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.43.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1092 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -875,6 +875,9 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   Sword immortal: skills count half the armor, CURTAIN (hero within 2: 3 acts of turning aside every blow from an adjacent hero with a x1.2
   riposte), SEAL when enraged (waves: cross then X through the hero, r8). Heart demon: no natural qi law, a `TribulationPhantom` (realm 7,
   BossMinion) every 25 fight turns, at most 2. Dev menu "천기 게이지 +50 (상계)".
+- 0.43.1 (Dec 16 2026): crash fix: talking to an encounter NPC (the beggar, the abode stele, the hidden master, the seated sage) built
+  its WndOptions on the actor thread ("Text measured from the actor thread!"); `Encounters.show` takes a `WndMaker` and builds the
+  window inside `Game.runOnRenderThread`. Every window opened from `interact`/`act`/traps must be constructed on the render thread.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

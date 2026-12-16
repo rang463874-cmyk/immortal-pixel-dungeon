@@ -229,8 +229,11 @@ public class Encounters {
 		m.destroy();
 	}
 
-	static void show(final WndOptions w) {
-		Game.runOnRenderThread(() -> GameScene.show(w));
+	/** 0.43.1: windows are built on the render thread too (text can't be measured from the actor thread) */
+	interface WndMaker { WndOptions make(); }
+
+	static void show(final WndMaker maker) {
+		Game.runOnRenderThread(() -> GameScene.show(maker.make()));
 	}
 
 	static WndOptions options(Mob m, String text, String... opts) {
@@ -298,7 +301,7 @@ public class Encounters {
 			final Hero h = (Hero) c;
 			switch (stage) {
 				case 0:
-					show(new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(AbodeStele.class, "intro"),
+					show(() -> new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(AbodeStele.class, "intro"),
 							Messages.get(AbodeStele.class, "offer"), Messages.get(AbodeStele.class, "leave")) {
 						@Override protected void onSelect(int index) {
 							if (index == 0) offerQi(h);
@@ -383,7 +386,7 @@ public class Encounters {
 				takeLegacy(h);
 				return;
 			}
-			show(new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(AbodeStele.class, "dark_choice"),
+			show(() -> new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(AbodeStele.class, "dark_choice"),
 					Messages.get(AbodeStele.class, "take_legacy"), Messages.get(AbodeStele.class, "absorb")) {
 				@Override protected void onSelect(int index) {
 					if (index == 0) takeLegacy(h);
@@ -487,7 +490,7 @@ public class Encounters {
 			if (c != hero()) return true;
 			final Hero h = (Hero) c;
 			final Item food = gift(h);
-			show(new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(Beggar.class, "plea"),
+			show(() -> new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(Beggar.class, "plea"),
 					Messages.get(Beggar.class, "give"), Messages.get(Beggar.class, "ignore"), Messages.get(Beggar.class, "attack")) {
 				@Override protected boolean enabled(int index) { return index != 0 || food != null; }
 				@Override protected void onSelect(int index) {
@@ -537,7 +540,7 @@ public class Encounters {
 		public boolean interact(Char c) {
 			if (c != hero()) return true;
 			final Hero h = (Hero) c;
-			show(new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(HiddenMaster.class, "reveal"),
+			show(() -> new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(HiddenMaster.class, "reveal"),
 					Messages.get(HiddenMaster.class, "manual"), Messages.get(HiddenMaster.class, "insight")) {
 				@Override protected void onSelect(int index) {
 					if (index == 0) {
@@ -558,7 +561,7 @@ public class Encounters {
 			for (int i = 0; i < arts.length; i++) {
 				opts[i] = Messages.get(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Epiphany.class, "art_opt", arts[i].title(), Math.round(book.exp(arts[i])));
 			}
-			show(new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(HiddenMaster.class, "insight_prompt"), opts) {
+			show(() -> new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(HiddenMaster.class, "insight_prompt"), opts) {
 				@Override protected boolean enabled(int index) { return book.exp(arts[index]) < Art.MAX_EXP; }
 				@Override protected void onSelect(int index) {
 					if (index < 0 || index >= arts.length) return;
@@ -783,7 +786,7 @@ public class Encounters {
 				GLog.i(Messages.get(SeatedSage.class, "still"));
 				return true;
 			}
-			show(new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(SeatedSage.class, "words"),
+			show(() -> new WndOptions(sprite(), Messages.titleCase(name()), Messages.get(SeatedSage.class, "words"),
 					Messages.get(SeatedSage.class, "vigil", Vigil.TURNS), Messages.get(SeatedSage.class, "bow"),
 					Messages.get(SeatedSage.class, "rob")) {
 				@Override protected void onSelect(int index) {
