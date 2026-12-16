@@ -8,9 +8,11 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.watabou.noosa.ui.Component;
 
-/** 0.45: the karmic burden picker on the hero select screen (< level >, confirm) */
+/** 0.45: the karmic burden picker on the hero select screen (< level >, confirm); 0.47: the text scrolls */
 public class WndKarma extends Window {
 
 	private static final int WIDTH = 132, BTN_H = 18, GAP = 2;
@@ -19,6 +21,8 @@ public class WndKarma extends Window {
 	private int level;
 
 	private final RenderedTextBlock title, body;
+	private final Component content;
+	private final ScrollPane pane;
 	private final RedButton prev, nextBtn, confirm;
 
 	public WndKarma(Runnable next) {
@@ -32,7 +36,10 @@ public class WndKarma extends Window {
 
 		body = PixelScene.renderTextBlock(6);
 		body.maxWidth(WIDTH);
-		add(body);
+		content = new Component();
+		content.add(body);
+		pane = new ScrollPane(content);
+		add(pane);
 
 		prev = new RedButton("<") {
 			@Override protected void onClick() { if (level > 0) { level--; refresh(); } }
@@ -60,9 +67,12 @@ public class WndKarma extends Window {
 		title.setPos((WIDTH - title.width()) / 2f, 0);
 
 		body.text(Messages.get(this, "intro", Karma.maxUnlocked()) + "\n\n" + Karma.describe(level) + Karma.contentOf(level));
-		body.setPos(0, title.bottom() + 4);
+		body.setPos(0, 0);
+		content.setSize(WIDTH, body.height() + 2);
+		float top = title.bottom() + 4;
+		float paneH = Math.min(body.height() + 2, ScrollText.room(top + 6 + BTN_H));
 
-		float y = body.bottom() + 6;
+		float y = top + paneH + 6;
 		prev.enable(level > 0);
 		nextBtn.enable(level < Karma.maxUnlocked());
 		prev.setRect(0, y, 24, BTN_H);
@@ -70,5 +80,8 @@ public class WndKarma extends Window {
 		confirm.setRect(24 + GAP, y, WIDTH - 2 * (24 + GAP), BTN_H);
 
 		resize(WIDTH, (int) (y + BTN_H));
+		//the pane's camera follows the window's, so only after resize
+		pane.setRect(0, top, WIDTH, paneH);
+		pane.scrollTo(0, 0);
 	}
 }

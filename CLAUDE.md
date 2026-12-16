@@ -171,10 +171,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 16 2026 (0.44): a movement art (둔술) for every element (design and numbers Claude's).
 - Dec 16 2026 (0.45): karma levels (업장 단계) for replays, like an ascension ladder (levels, rules, unlock and score: Claude's).
 - Dec 16 2026 (0.46): content opened by higher karma levels (what opens at which level: Claude's).
+- Dec 16 2026 (0.47): the karma avatar gets its own skill patterns, and long window texts (the karma window, option windows such as the
+  rebirth offer) scroll (skills Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.46.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1095 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.47.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1096 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -907,6 +909,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `karmaOnly()` keeps it out of FactionShops/DaoLoot; `Mark.methodGiven`); 6 `Origin.Kind.KARMA_BEARER` (unlocked only at karma >= 6, damage/
   max HP/meditation +3% per level, lifespan -25%, `locked_karma`); 7 `Rebirth.reincarnate` raises the perk by `Karma.perkSteps()` 2; 9 two
   crystals per avatar and the 15 cap.
+- 0.47.0 (Dec 16 2026): `KarmaAvatar` skills (telegraphed a turn ahead like `LowerMobs.Charger`, saved `k_skill/k_pending/k_cd/k_reflect`,
+  cooldown 4, 3 from karma 7): LOTUS (plus of radius 2 on the hero's tile, x1.3 + burning), CHAIN (line up to 6, also from range via
+  `canAttack`: x0.8, pulled beside it, cripple 2 + weakness 4), RETRIBUTION (below 75%: 3 acts of returning half of every foe's blow in
+  `damage`), WAVE (below 50%: ring 2..3 around itself, x1.5). `xianxia/ScrollText` (`place(parent, text, top, width, maxH)` puts a text in a
+  ScrollPane only when taller than maxH, `room(reserved)` = 85% of the screen minus the rest, `layout()` after resize): vanilla
+  `WndOptions.layoutBody` uses it (//Xianxia), so every option window with a long message scrolls; WndKarma's body is always in a ScrollPane.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

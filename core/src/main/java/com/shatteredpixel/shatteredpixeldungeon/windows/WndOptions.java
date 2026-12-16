@@ -78,10 +78,12 @@ public class WndOptions extends Window {
 
 		RenderedTextBlock tfMesage = PixelScene.renderTextBlock( 6 );
 		tfMesage.text(message, width);
-		tfMesage.setPos( 0, pos );
-		add( tfMesage );
+		//Xianxia: a long message scrolls instead of pushing the buttons off the screen
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.ScrollText scroll =
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.ScrollText.place(this, tfMesage, pos, width,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.ScrollText.room(pos + 2*MARGIN + options.length * (BUTTON_HEIGHT + MARGIN)));
 
-		pos = tfMesage.bottom() + 2*MARGIN;
+		pos = scroll.bottom() + 2*MARGIN;
 
 		for (int i=0; i < options.length; i++) {
 			final int index = i;
@@ -116,6 +118,7 @@ public class WndOptions extends Window {
 		}
 
 		resize( width, (int)(pos - MARGIN) );
+		scroll.layout(); //Xianxia
 	}
 
 	protected boolean enabled( int index ){
