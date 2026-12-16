@@ -138,7 +138,17 @@ public enum Spell {
 	FERTILE_EARTH   (Element.EARTH,   2, Form.PLANT,  12,  50, 4f,   Effect.PLANT,    2),
 	MYRIAD_GROWTH   (Element.WOOD,    3, Form.PLANT,  16,  60, 5f,   Effect.BLOOM,    2),
 	HUNDRED_HERBS   (Element.WOOD,    4, Form.PLANT,  22,  70, 7f,   Effect.GROWTH,   2),
-	IMMORTAL_GARDEN (Element.WOOD,    5, Form.PLANT,  28,  80, 9f,   Effect.BLOOM,    3);
+	IMMORTAL_GARDEN (Element.WOOD,    5, Form.PLANT,  28,  80, 9f,   Effect.BLOOM,    3),
+
+	//0.44 (owner): a movement art (둔술) for every element, each with its own trick
+	WOOD_ESCAPE     (Element.WOOD,    0, Form.BLINK,  4,   8,  1.0f, Effect.VINE_STEP,    4),
+	WATER_ESCAPE    (Element.WATER,   0, Form.BLINK,  4,   8,  1.0f, Effect.MIST_STEP,    4),
+	SWORD_FLIGHT    (Element.METAL,   1, Form.BLINK,  7,   7,  1.0f, Effect.SWORD_DASH,   6),
+	EARTH_ESCAPE    (Element.EARTH,   1, Form.BLINK,  8,   12, 1.0f, Effect.EARTH_WALK,   6),
+	FROST_GLIDE     (Element.ICE,     1, Form.BLINK,  6,   6,  1.0f, Effect.FROST_GLIDE,  5),
+	THUNDER_ESCAPE  (Element.THUNDER, 2, Form.BLINK,  10,  8,  1.3f, Effect.THUNDER_STEP, 8),
+	GALE_STEP       (Element.WIND,    2, Form.BLINK,  9,   10, 1.0f, Effect.GALE_STEP,    6),
+	BLAZE_DESCENT   (Element.FIRE,    3, Form.BLINK,  16,  12, 2.2f, Effect.FLAME_BURST,  7);
 
 	public enum Form { BOLT, BLAST, LINE, NOVA, RAIN, SELF, BLINK, SUMMON, PLANT;
 		public boolean targeted() { return this != NOVA && this != SELF && this != SUMMON; }
@@ -149,7 +159,18 @@ public enum Spell {
 		//0.9 spirit arts
 		FIRE_STEP, SHOCK, PULL, TORNADO, QI_SPRING, GOLEM, FLOWER, INSECT,
 		//0.22 planting
-		PLANT, GROWTH, BLOOM }
+		PLANT, GROWTH, BLOOM,
+		//0.44 movement arts
+		VINE_STEP, MIST_STEP, SWORD_DASH, EARTH_WALK, FROST_GLIDE, THUNDER_STEP, GALE_STEP, FLAME_BURST }
+
+	/** 0.44: how far a movement art reaches now (the water escape goes further from water) */
+	public int blinkRange(Hero h) {
+		if (effect == Effect.MIST_STEP && h != null && Dungeon.level != null && h.pos >= 0
+				&& h.pos < Dungeon.level.length() && Dungeon.level.water[h.pos]) return size + WATER_BONUS;
+		return size;
+	}
+
+	public static final int WATER_BONUS = 3;
 
 	/** 0.22: planting spells are always at hand, without a slot */
 	public boolean freeSlot() {
@@ -300,6 +321,10 @@ public enum Spell {
 				sb.append("\n").append(Messages.get(Spell.class, "e_blink", size));
 				sb.append("\n").append(Messages.get(Spell.class, "e_fire_step", Math.round(fireBodyBonus(h) * 100), Math.round(dur(h, 6))));
 				break;
+			case VINE_STEP: case MIST_STEP: case SWORD_DASH: case EARTH_WALK: case FROST_GLIDE: case THUNDER_STEP: case GALE_STEP: case FLAME_BURST:
+				sb.append("\n").append(Messages.get(Spell.class, effect == Effect.EARTH_WALK ? "e_earth_walk" : "e_blink", blinkRange(h)));
+				sb.append("\n").append(moveLine(h));
+				break;
 			case PLANT: case GROWTH: case BLOOM:
 				sb.append("\n").append(Messages.get(Spell.class, "e_plant", Math.round(power), size, Herbalism.growTurns(h, this)));
 				if (effect != Effect.PLANT) sb.append("\n").append(Messages.get(Spell.class, "e_" + effect.name().toLowerCase()));
@@ -428,13 +453,24 @@ public enum Spell {
 				hero.spendAndNext(1f);
 				return;
 
-			case BLINK:
-				if (cell < 0 || !Dungeon.level.heroFOV[cell] || !Dungeon.level.passable[cell]
-						|| Actor.findChar(cell) != null || Dungeon.level.distance(hero.pos, cell) > size) {
+			case BLINK: {
+				boolean known = cell >= 0 && cell < Dungeon.level.length() && (Dungeon.level.heroFOV[cell]
+						|| (effect == Effect.EARTH_WALK && (Dungeon.level.visited[cell] || Dungeon.level.mapped[cell]))); //0.44: through rock
+				if (!known || !Dungeon.level.passable[cell]
+						|| Actor.findChar(cell) != null || Dungeon.level.distance(hero.pos, cell) > blinkRange(hero)) {
 					GLog.w(Messages.get(Technique.class, "bad_cell"));
 					return;
 				}
+				Ballistica glide = null;
+				if (effect == Effect.SWORD_DASH || effect == Effect.FROST_GLIDE) { //0.44: these fly a straight, open line
+					glide = new Ballistica(hero.pos, cell, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID);
+					if (glide.collisionPos != cell) {
+						GLog.w(Messages.get(Spell.class, "no_path"));
+						return;
+					}
+				}
 				paid(hero);
+				final int from = hero.pos;
 				CellEmitter.get(hero.pos).burst(burst(), 6);
 				if (effect == Effect.FIRE_STEP) {
 					//a trail of flame behind, and the fire body
@@ -447,11 +483,14 @@ public enum Spell {
 					FireBody fb = Buff.affect(hero, FireBody.class, dur(hero, 6));
 					fb.bonus = fireBodyBonus(hero);
 				}
+				moveBefore(hero, from, cell, glide);
 				ScrollOfTeleportation.appear(hero, cell);
+				moveAfter(hero, from, cell);
 				Dungeon.observe();
 				GameScene.updateFog();
-				hero.spendAndNext(1f);
+				hero.spendAndNext(effect == Effect.GALE_STEP ? 0f : 1f); //0.44: the gale step takes no time
 				return;
+			}
 
 			case SUMMON: {
 				ArrayList<Integer> spots = new ArrayList<>();
@@ -547,6 +586,119 @@ public enum Spell {
 				});
 				Sample.INSTANCE.play(Assets.Sounds.ZAP);
 			}
+		}
+	}
+
+	// ---- 0.44 movement arts ----
+
+	private String moveLine(Hero h) {
+		switch (effect) {
+			case VINE_STEP: return Messages.get(Spell.class, "e_vine_step", Math.round(dur(h, 3)));
+			case MIST_STEP: return Messages.get(Spell.class, "e_mist_step", WATER_BONUS);
+			case SWORD_DASH: return Messages.get(Spell.class, "e_sword_dash", damage(h));
+			case EARTH_WALK: return Messages.get(Spell.class, "e_earth_walk_shield", barrier(h) / 2);
+			case FROST_GLIDE: return Messages.get(Spell.class, "e_frost_glide", Math.round(dur(h, 4)));
+			case THUNDER_STEP: return Messages.get(Spell.class, "e_thunder_step", damage(h));
+			case GALE_STEP: return Messages.get(Spell.class, "e_gale_step", Math.round(dur(h, 3)));
+			case FLAME_BURST: return Messages.get(Spell.class, "e_flame_burst", damage(h));
+			default: return "";
+		}
+	}
+
+	private static boolean foe(Hero hero, Char ch) {
+		return ch != null && ch != hero && ch.isAlive() && ch.alignment != Char.Alignment.ALLY;
+	}
+
+	/** what a movement art does where the hero leaves and along its way */
+	private void moveBefore(Hero hero, int from, int to, Ballistica glide) {
+		switch (effect) {
+			case VINE_STEP:
+				for (int n : com.watabou.utils.PathFinder.NEIGHBOURS8) {
+					Char ch = Actor.findChar(from + n);
+					if (foe(hero, ch)) Buff.prolong(ch, Roots.class, dur(hero, 3));
+				}
+				if (Dungeon.level.map[from] == com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.EMPTY) {
+					com.shatteredpixel.shatteredpixeldungeon.levels.Level.set(from, com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.GRASS);
+					GameScene.updateMap(from);
+				}
+				if (Dungeon.level.heroFOV[from]) CellEmitter.get(from).burst(LeafParticle.GENERAL, 10);
+				break;
+			case MIST_STEP:
+				GameScene.add(com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob.seed(from, 60,
+						com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SmokeScreen.class));
+				Buff.detach(hero, Burning.class);
+				Buff.detach(hero, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze.class);
+				break;
+			case SWORD_DASH:
+				for (int c : glide.subPath(1, glide.dist)) {
+					if (c == to) continue;
+					HeroFx.impact(element, c, false);
+					Char ch = Actor.findChar(c);
+					if (foe(hero, ch)) {
+						ch.damage(rollDamage(hero, 1f), this);
+						if (ch.isAlive()) Buff.affect(ch, Bleeding.class).set(Math.max(1, damage(hero) / 3f));
+					}
+				}
+				Sample.INSTANCE.play(Assets.Sounds.HIT_SLASH);
+				break;
+			case FROST_GLIDE: {
+				java.util.HashSet<Char> chilled = new java.util.HashSet<>();
+				for (int c : glide.subPath(0, glide.dist)) {
+					if (Dungeon.level.heroFOV[c]) CellEmitter.get(c).burst(SnowParticle.FACTORY, 3);
+					for (int n : com.watabou.utils.PathFinder.NEIGHBOURS9) {
+						Char ch = Actor.findChar(c + n);
+						if (foe(hero, ch) && chilled.add(ch)) Buff.prolong(ch, Chill.class, dur(hero, 4));
+					}
+				}
+				break;
+			}
+			case EARTH_WALK:
+				if (Dungeon.level.heroFOV[from]) CellEmitter.get(from).burst(EarthParticle.FACTORY, 10);
+				Sample.INSTANCE.play(Assets.Sounds.ROCKS);
+				break;
+			default: break;
+		}
+	}
+
+	/** what a movement art does where the hero lands */
+	private void moveAfter(Hero hero, int from, int to) {
+		switch (effect) {
+			case EARTH_WALK:
+				CellEmitter.get(to).burst(EarthParticle.FACTORY, 10);
+				Buff.affect(hero, Barrier.class).setShield(Math.max(1, barrier(hero) / 2));
+				break;
+			case THUNDER_STEP:
+				for (int n : com.watabou.utils.PathFinder.NEIGHBOURS8) {
+					Char ch = Actor.findChar(to + n);
+					if (!foe(hero, ch)) continue;
+					HeroFx.impact(element, ch.pos, false);
+					ch.damage(rollDamage(hero, 1f), this);
+					if (ch.isAlive()) Buff.prolong(ch, Paralysis.class, 1f);
+				}
+				CellEmitter.center(to).burst(SparkParticle.FACTORY, 12);
+				PixelScene.shake(1, 0.3f);
+				Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
+				break;
+			case GALE_STEP:
+				Buff.prolong(hero, Haste.class, dur(hero, 3));
+				hero.sprite.emitter().burst(Speck.factory(Speck.JET), 8);
+				break;
+			case FLAME_BURST:
+				for (int c : area(to, 2)) {
+					if (c == to) continue;
+					HeroFx.impact(element, c, false);
+					if (Dungeon.level.heroFOV[c]) CellEmitter.get(c).burst(FlameParticle.FACTORY, 4);
+					Char ch = Actor.findChar(c);
+					if (foe(hero, ch)) {
+						ch.damage(rollDamage(hero, 1f), this);
+						if (ch.isAlive()) Buff.affect(ch, Burning.class).reignite(ch);
+					}
+				}
+				HeroFx.impact(element, to, true);
+				PixelScene.shake(2, 0.4f);
+				Sample.INSTANCE.play(Assets.Sounds.BLAST);
+				break;
+			default: break;
 		}
 	}
 

@@ -168,10 +168,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   monsters for difficulty (affixes, chances and rewards Claude's).
 - Dec 16 2026 (0.43): 천도의 감시 (a heaven's-secret gauge for the upper realm with heavenly lightning and heavenly soldiers) and
   stronger realm bosses through patterns and gimmicks, not stats (laws, a time limit, new skills; all design and numbers Claude's).
+- Dec 16 2026 (0.44): a movement art (둔술) for every element (design and numbers Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.43.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1092 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.44.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1093 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -878,6 +879,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.43.1 (Dec 16 2026): crash fix: talking to an encounter NPC (the beggar, the abode stele, the hidden master, the seated sage) built
   its WndOptions on the actor thread ("Text measured from the actor thread!"); `Encounters.show` takes a `WndMaker` and builds the
   window inside `Game.runOnRenderThread`. Every window opened from `interact`/`act`/traps must be constructed on the render thread.
+- 0.44.0 (Dec 16 2026): eight `Spell`s `Form.BLINK` appended (saves keep spells by name), each its own `Effect`: WOOD_ESCAPE 목둔술 (wood 0,
+  r4: foes next to the start rooted, grass there), WATER_ESCAPE 수둔술 (water 0, r4 +`WATER_BONUS` 3 from water via `blinkRange`; SmokeScreen
+  at the start, burning/ooze off), SWORD_FLIGHT 어검비행 (metal 1, r6: straight open line, damage + bleeding on it), EARTH_ESCAPE 토둔술 (earth 1,
+  r6: any visited/mapped passable tile, through walls; half a barrier on arrival), FROST_GLIDE 빙면활보 (ice 1, r5: open line, chill within 1),
+  THUNDER_ESCAPE 뇌둔술 (thunder 2, r8: damage + paralysis 1 to adjacent foes on landing), GALE_STEP 질풍보 (wind 2, r6: takes no time, haste),
+  BLAZE_DESCENT 염천강림 (fire 3, r7: damage + burning within 2 on landing). `moveBefore/moveAfter/moveLine` in Spell; line arts refuse a blocked
+  line (`no_path`). Strings `xianxia.spell.*` under the 0.44 header.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
