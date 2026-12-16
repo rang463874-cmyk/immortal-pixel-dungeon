@@ -163,10 +163,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 15 2026 (0.41): faction shops sell more kinds of method manuals, always the planting (영식) spell one grade above the
   hero's, and pills; the fate picker and the hero window's fates tab no longer show the fates' grey flavour lines.
 - Dec 15 2026 (0.41.1): selling to a faction shop gives more contribution.
+- Dec 16 2026 (0.42): after a balance curve audit (headless sim: the upper realm's foes could barely get through armor, floor 27
+  was the easiest point of the game) the owner chose armor piercing for the upper realm instead of bigger numbers, and elite
+  monsters for difficulty (affixes, chances and rewards Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.41.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1089 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.42.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1090 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -845,6 +848,15 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   WndDestiny rows and FatesTab no longer show `Fate.line()` (the ruliweb line; the strings stay).
 - 0.41.1 (Dec 15 2026): `FactionShops.sellValue`: method manual 15 + 15 x grade, spell slip 10 + 12 x grade (half the shop's price),
   anything else value/5 (was value/10 for all; `sellConfirm`'s one-of-a-stack too).
+- 0.42.0 (Dec 16 2026): `xianxia/mobs/Elites`: `pierce(attacker, defender, dr)` in Char.attack right after the DR roll (//Xianxia; xianxia
+  hero defenders only): on upper floors enemies ignore 35% + 2% per legacy floor past 27 (max 65%) of the hero's armor, the SUNDER affix
+  +40% (max 90%). Elites: `roll(m)` from `Level.createMob` after the champion roll (xianxia heroes, enemies, not boss/miniboss/NPC/vanilla
+  champion; `chance` 4% + 0.6%/floor from floor 3 (max 20%), upper 22% + 1%/floor (max 40%); `affixCount` 2 at 25% from 16, upper 2 at 40%
+  from 31, 3 at 20% from 39). `make(m, n)`: n different `Affix`es (ChampionEnemy subclasses: Ironhide x0.6 taken + HP x1.2, Frenzy x1.35 /
+  acc x1.1, Vampiric heal HT/12 a hit, Sunder x1.1 + 25% vulnerable 3, Thunder 20% paralysis 1, Venom poison 2 + depth/6, Regen 3% HT a
+  turn, QiDrain 3 + depth/6 qi, Swift evasion/accuracy x1.3) + `Mark` (count, HT x(1.5 + 0.3 per extra affix) once, saved). `Char.name`
+  (//Xianxia) prefixes "정예 <affixes>"; Mob.die exp x(1 + 1.5n) (`exp`); `onDeath` (XianxiaHooks.onEnemyDeath): n rolls of pill/herb/
+  talisman/manual, spirit pill 15%n (upper 30%n), treasure 6%n², qi 3n. Strings `xianxia.mobs.elites.*`. Dev menu "보이는 적을 정예로".
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

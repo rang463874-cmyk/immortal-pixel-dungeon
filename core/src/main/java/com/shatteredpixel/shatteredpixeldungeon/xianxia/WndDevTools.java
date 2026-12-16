@@ -218,6 +218,28 @@ public class WndDevTools extends Window {
 				});
 			}
 		});
+		addBtn(new RedButton("보이는 적을 정예로") {
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions("정예 몬스터", "시야 안의 일반 적(보스 제외, 이미 정예가 아닌 것)을 정예로 바꿉니다.",
+						"접사 1개", "접사 2개", "접사 3개") {
+					@Override
+					protected void onSelect(int index) {
+						if (index < 0) return;
+						int made = 0;
+						for (com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob m : Dungeon.level.mobs.toArray(new com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob[0])) {
+							if (m.alignment != com.shatteredpixel.shatteredpixeldungeon.actors.Char.Alignment.ENEMY || !Dungeon.level.heroFOV[m.pos]) continue;
+							if (m.properties().contains(com.shatteredpixel.shatteredpixeldungeon.actors.Char.Property.BOSS)) continue;
+							if (m.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Elites.Mark.class) != null) continue;
+							com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Elites.make(m, index + 1);
+							made++;
+						}
+						GLog.p("정예로 바뀐 적: " + made);
+					}
+				});
+			}
+		});
 		addBtn(new RedButton("이 층에 기연 만들기") {
 			@Override
 			protected void onClick() {

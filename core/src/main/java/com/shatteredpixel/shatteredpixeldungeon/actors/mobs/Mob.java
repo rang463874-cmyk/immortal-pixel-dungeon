@@ -996,6 +996,7 @@ public abstract class Mob extends Char {
 				
 				int exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0;
 				exp = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.killExp(EXP, maxLvl, exp); //Xianxia: kills give less, cultivation more
+				exp = com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Elites.exp(this, exp); //Xianxia 0.42: elites give more
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onEnemyDeath(this); //Xianxia: class resource, medicine drops
 
 				//during ascent, under-levelled enemies grant 10 xp each until level 30

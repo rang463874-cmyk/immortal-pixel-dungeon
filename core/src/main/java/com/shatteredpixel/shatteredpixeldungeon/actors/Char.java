@@ -226,6 +226,7 @@ public abstract class Char extends Actor {
 	}
 
 	public String name(){
+		if (this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) return com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Elites.name(this, Messages.get(this, "name")); //Xianxia 0.42: elites' prefix
 		return Messages.get(this, "name");
 	}
 
@@ -388,6 +389,7 @@ public abstract class Char extends Actor {
 		} else if (hit( this, enemy, accMulti, false )) {
 			
 			int dr = Math.round(enemy.drRoll() * AscensionChallenge.statModifier(enemy));
+			dr = com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Elites.pierce(this, enemy, dr); //Xianxia 0.42: the upper realm's foes and sundering elites cut through armor
 			
 			if (this instanceof Hero){
 				Hero h = (Hero)this;
